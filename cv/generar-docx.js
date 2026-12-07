@@ -37,6 +37,9 @@ function estructura(cv, vacante) {
   if (hab.length || idi.length) S.habilidades = { titulo: "Habilidades y herramientas", items: [
     ...(hab.length ? [{ texto: hab.join(" · ") }] : []),
     ...(idi.length ? [{ texto: "Idiomas: " + idi.map(i => `${i.idioma}${i.nivel ? " (" + i.nivel + ")" : ""}`).join(" · ") }] : [])] };
+  // Habilidades blandas, siempre con su evidencia
+  const bl = (cv.blandas || []).filter(b => b.h && b.ej);
+  if (bl.length) S.blandas = { titulo: "Habilidades blandas", items: [{ vinetas: bl.map(b => `${b.h}: ${b.ej}`) }] };
   if (exps.length) S.experiencia = { titulo: hayEstadia ? "Estadías y experiencia" : "Experiencia", items: exps.map(e => ({
     titulo: [e.puesto, e.empresa].filter(Boolean).join(" · "), sub: e.ciudad || "", fechas: rango(e), vinetas: e.acts })) };
   const edu = [];
@@ -49,8 +52,8 @@ function estructura(cv, vacante) {
   if (cer.length) S.certs = { titulo: "Certificaciones y cursos", items: cer.map(c => ({ titulo: c.nombre, sub: c.inst || "", fechas: c.anio || "" })) };
 
   const sinExpFormal = cv.sinExp || !exps.length || (cv.situacion === "Estudiante" && !exps.length);
-  const orden = sinExpFormal ? ["perfil", "educacion", "proyectos", "habilidades", "experiencia", "certs"]
-                             : ["perfil", "habilidades", "experiencia", "educacion", "proyectos", "certs"];
+  const orden = sinExpFormal ? ["perfil", "educacion", "proyectos", "blandas", "habilidades", "experiencia", "certs"]
+                             : ["perfil", "habilidades", "blandas", "experiencia", "educacion", "proyectos", "certs"];
   return { encabezado, secciones: orden.map(k => S[k]).filter(Boolean), nivel };
 }
 
@@ -65,7 +68,7 @@ function vistaPrevia(cv, vacante) {
       ${it.titulo || it.fechas ? `<div class="cvv-row"><b>${e(it.titulo || "")}</b><span>${e(it.fechas || "")}</span></div>` : ""}
       ${it.sub ? `<p class="cvv-sub">${e(it.sub)}</p>` : ""}
       ${it.texto ? `<p>${e(it.texto)}</p>` : ""}
-      ${it.vinetas && it.vinetas.length ? `<ul>${it.vinetas.map(v => `<li>${e(v)}</li>`).join("")}</ul>` : ""}`).join("")}</section>`).join("")}
+      ${it.vinetas && it.vinetas.length ? `<ul>${it.vinetas.map(v => `<li>${s.titulo === "Habilidades blandas" ? e(v).replace(/^([^:]+:)/, "<b>$1</b>") : e(v)}</li>`).join("")}</ul>` : ""}`).join("")}</section>`).join("")}
   </div>`;
 }
 
@@ -103,7 +106,11 @@ async function generarDocx(cv, vacante) {
         children: [run(it.titulo || "", { bold: true }), ...(it.fechas ? [run("\t" + it.fechas)] : [])] }));
       if (it.sub) kids.push(new Paragraph({ children: [run(it.sub, { italics: true })], spacing: { after: 20 } }));
       if (it.texto) kids.push(new Paragraph({ children: [run(it.texto)], spacing: { after: 40 } }));
-      (it.vinetas || []).forEach(v => kids.push(new Paragraph({ numbering: { reference: "vinetas", level: 0 }, children: [run(v)], spacing: { after: 20 } })));
+      (it.vinetas || []).forEach(v => {
+        const m = s.titulo === "Habilidades blandas" && v.match(/^([^:]+:)(.*)$/);
+        kids.push(new Paragraph({ numbering: { reference: "vinetas", level: 0 }, spacing: { after: 20 },
+          children: m ? [run(m[1], { bold: true }), run(m[2])] : [run(v)] }));
+      });
     }
   }
   const doc = new Document({

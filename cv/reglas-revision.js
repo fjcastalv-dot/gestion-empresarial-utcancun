@@ -19,6 +19,22 @@ const CV_CONFIG = {
   situaciones: ["Estudiante", "En estadía", "Egresado(a) reciente", "Con experiencia laboral"],
   herramientas: ["Excel", "Word", "PowerPoint", "Canva", "Google Workspace", "Meta Business Suite", "Photoshop", "Opera PMS", "SAP", "CRM"],
   nivelesIdioma: ["A1", "A2", "B1", "B2", "C1", "C2", "Nativo"],
+  // Habilidades blandas: lo que más piden hoy las empresas. Cada una con un ejemplo «con evidencia».
+  blandas: {
+    "Comunicación": "Presenté el proyecto integrador ante 3 docentes y 40 compañeros.",
+    "Trabajo en equipo": "Coordiné con 4 compañeros la logística de la feria de emprendimiento.",
+    "Liderazgo": "Dirigí a un equipo de 5 personas para organizar un evento de 150 asistentes.",
+    "Resolución de problemas": "Resolví quejas de huéspedes en recepción en menos de 10 minutos.",
+    "Servicio al cliente": "Atendí a 30 clientes al día en temporada alta, sin quejas registradas.",
+    "Organización y manejo del tiempo": "Combiné estudios y trabajo de medio tiempo entregando todos mis proyectos a tiempo.",
+    "Adaptabilidad": "Cubrí 3 áreas distintas del hotel durante mi estadía según la necesidad del día.",
+    "Negociación": "Negocié con 2 proveedores un descuento del 10 % para la feria escolar.",
+    "Pensamiento crítico": "Analicé las ventas del mes y propuse cambiar el horario de promociones.",
+    "Creatividad": "Diseñé una campaña en Instagram que duplicó los seguidores del negocio familiar.",
+    "Iniciativa": "Propuse un formato digital de inventario que se adoptó en toda el área.",
+    "Tolerancia a la presión": "Atendí el mostrador en días de alta afluencia con más de 200 visitantes."
+  },
+  maxBlandas: 4,
   verbos: ["Coordiné", "Gestioné", "Diseñé", "Elaboré", "Implementé", "Atendí", "Organicé", "Analicé", "Reduje", "Aumenté", "Capacité", "Negocié", "Lancé", "Presenté", "Vendí", "Apoyé"],
   contacto: { correo: "bolsadetrabajo@utcancun.edu.mx", telefono: "(998) 881 1900 ext. 1151" },
   storageKey: "cesarVictorCV",
@@ -27,8 +43,8 @@ const CV_CONFIG = {
 
 /* ---------- Pesos de la calificación (suman 100) ---------- */
 const PESOS = {
-  secciones: 14, contacto: 12, sensibles: 12, debiles: 8, genericas: 6, logros: 12,
-  fechas: 6, extension: 8, perfil: 6, correo: 4, diseno: 6, ortografia: 6
+  secciones: 12, contacto: 12, sensibles: 12, debiles: 8, genericas: 6, logros: 10,
+  fechas: 6, extension: 8, perfil: 6, correo: 4, diseno: 6, ortografia: 6, blandas: 4
 };
 
 /* ---------- «¿Por qué?» de cada alerta o regla ---------- */
@@ -49,6 +65,7 @@ const POR_QUE = {
   ortografia: "Un error ortográfico puede dar la impresión de descuido, aunque seas muy capaz.",
   todaviaNo: "Poner algo que no tienes se descubre en la entrevista o en el trabajo; la honestidad te da credibilidad.",
   palabrasClave: "Las empresas buscan candidatos con las mismas palabras de su anuncio; usarlas (solo si es verdad) te ayuda a aparecer.",
+  blandas: "Las empresas contratan por lo que sabes, pero también por cómo te comunicas, resuelves problemas y trabajas con otros. Un ejemplo concreto las hace creíbles.",
   logros: "Los números hacen tu experiencia concreta y creíble: «30 clientes al día» dice más que «atendí clientes»."
 };
 
@@ -70,6 +87,7 @@ const LECCION = {
   diseno: "Diseño de una sola columna",
   ortografia: "Revisa la ortografía",
   todaviaNo: "Sé honesto(a) con tus requisitos",
+  blandas: "Demuestra tus habilidades blandas con un ejemplo",
   palabrasClave: "Usa las palabras de la vacante (si es verdad)"
 };
 
@@ -78,23 +96,21 @@ const DEBILES = ["responsable de", "encargado de", "encargada de", "encargado(a)
 const GENERICAS = ["proactivo", "proactiva", "trabajo en equipo", "apasionado", "apasionada", "orientado a resultados", "orientada a resultados", "responsable y puntual", "ganas de aprender"];
 const PALABRAS_SENSIBLES = ["años de edad", "fecha de nacimiento", "estado civil", "edad", "soltero", "soltera", "casado", "casada", "NSS"];
 // Palabras frecuentes en correos poco profesionales (apodos). Edita la lista libremente.
-const APODOS = ["baby", "bebe", "bby", "nena", "nene", "princes", "princesa", "sexy", "hot", "loco", "loca", "crazy", "lind", "kitty", "angel", "diabl", "chido", "love", "lover", "gamer", "xx", "bonit", "guap", "cool", "dark", "killer", "boss", "reina", "rey", "flaca", "gordo", "chiquit", "muñec", "hello", "panda", "pandita", "bichota"];
+const APODOS = ["baby", "bebe", "bby", "nena", "princes", "sexy", "loquit", "crazy", "kitty", "diablit", "chido", "lover", "gamer", "killer", "bichota", "papi", "mami", "bonita", "guapa", "guapo", "swag", "chikit", "chiquit", "muñequit", "pandita", "gatit", "ositobimbo", "rockstar"];
 // Errores frecuentes → corrección
 const ORTOGRAFIA = {
   exelente: "excelente", administracion: "administración", informacion: "información", atencion: "atención",
   comunicacion: "comunicación", gestion: "gestión", educacion: "educación", formacion: "formación",
-  organizacion: "organización", direccion: "dirección", produccion: "producción", operacion: "operación",
-  capacitacion: "capacitación", planeacion: "planeación", supervision: "supervisión", relacion: "relación",
-  practicas: "prácticas", tecnico: "técnico", tecnica: "técnica", basico: "básico", basica: "básica",
-  ingles: "inglés", tambien: "también", analisis: "análisis", logistica: "logística", turistico: "turístico",
-  mercadotecnia: null, // correcta: se deja para que no se marque por error
-  experiencia: null, telefono: "teléfono", electronico: "electrónico", atendi: "atendí", elabore: "elaboré",
-  coordine: "coordiné", gestione: "gestioné", diseñe: "diseñé", organice: "organicé", analice: "analicé",
-  implemente: "implementé", capacite: "capacité", negocie: "negocié", presente: null, lance: "lancé",
-  aumente: "aumenté", reduje: null, habilidades: null, area: "área", areas: "áreas", ultimo: "último",
-  publico: "público", numero: "número", credito: "crédito", economico: "económico", academico: "académico",
-  cientifico: null, linea: "línea", pagina: "página", camara: "cámara", rapido: "rápido", util: "útil"
+  organizacion: "organización", produccion: "producción", operacion: "operación", capacitacion: "capacitación",
+  planeacion: "planeación", supervision: "supervisión", relacion: "relación", tecnico: "técnico", tecnica: "técnica",
+  basico: "básico", basica: "básica", ingles: "inglés", tambien: "también", analisis: "análisis", logistica: "logística",
+  turistico: "turístico", telefono: "teléfono", electronico: "electrónico", area: "área", areas: "áreas",
+  numero: "número", academico: "académico", economico: "económico", pagina: "página", linea: "línea", dia: "día", dias: "días", mas: "más"
 };
+/* Verbos en pasado sin acento: solo se marcan al inicio de una actividad (sin acento también son subjuntivo). */
+const ORTO_VERBOS = { atendi: "Atendí", elabore: "Elaboré", coordine: "Coordiné", gestione: "Gestioné", organice: "Organicé",
+  analice: "Analicé", implemente: "Implementé", capacite: "Capacité", negocie: "Negocié", aumente: "Aumenté", disene: "Diseñé",
+  lance: "Lancé", presente: "Presenté", apoye: "Apoyé", vendi: "Vendí", participe: "Participé", colabore: "Colaboré" };
 
 /* ---------- Utilidades ---------- */
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -186,7 +202,10 @@ function revisarTexto(e) {
 
   // 1 Secciones
   const titulos = lineas.filter(esTitulo).map(norm);
-  const falt = Object.entries(SECCIONES).filter(([, alias]) => !titulos.some(t => alias.some(a => t === a || t.startsWith(a + " ") || t.endsWith(" " + a) || t.replace(/[:•|]/g, "").trim() === a)));
+  const tiene = alias => titulos.some(t => alias.some(a => t === a || t.startsWith(a + " ") || t.endsWith(" " + a) || t.replace(/[:•|]/g, "").trim() === a));
+  const estudiante = /^estudiante$/.test(norm(e.situacion || ""));
+  // Un estudiante sin experiencia formal que muestra proyectos no se penaliza por no tener «Experiencia».
+  const falt = Object.entries(SECCIONES).filter(([k, alias]) => !tiene(alias) && !(k === "Experiencia" && estudiante && tiene(["proyectos"])));
   if (falt.length) falt.forEach(([s]) => add("secciones", 1 - falt.length / 4, `No encontré la sección de ${s}. Agregarla ayuda a que te entiendan rápido.`));
   else ok.push("Tu CV tiene las secciones que buscan las empresas: perfil, experiencia, educación y habilidades.");
 
@@ -213,11 +232,18 @@ function revisarTexto(e) {
   if (!deb.length) ok.push("Tus actividades no empiezan con frases débiles como «Responsable de».");
 
   // 5 Frases genéricas
-  const gen = [...new Set(GENERICAS.filter(g => n.includes(norm(g))))];
-  gen.forEach(g => add("genericas", 0, `«${g}» aparece en muchísimos CV. Cámbiala por un ejemplo de algo que hiciste.`, g));
+  const gen = [];
+  for (const c of contenido) {
+    const g = GENERICAS.find(x => norm(c.l).includes(norm(x)));
+    // Si la línea trae un hecho (8+ palabras con un verbo en pasado o un número), la cualidad ya está demostrada
+    const conHecho = words(c.l).length >= 8 && (/\d/.test(sinFechas(c.l)) || /[a-zñ][éíó](?![a-záéíóúñ])/i.test(c.l));
+    if (g && !conHecho && !gen.includes(g)) { gen.push(g); add("genericas", 0, `«${g}» aparece en muchísimos CV. Cámbiala por un ejemplo de algo que hiciste.`, c.l); }
+  }
 
   // 6 Logros medibles (líneas de la sección de experiencia)
-  const exp = contenido.filter(c => SECCIONES["Experiencia"].some(a => c.seccion.includes(a)) && words(c.l).length >= 4 && !EMAIL_RX.test(c.l));
+  DATE_RX.lastIndex = 0;
+  const conFecha = l => { DATE_RX.lastIndex = 0; return DATE_RX.test(l); };
+  const exp = contenido.filter(c => SECCIONES["Experiencia"].some(a => c.seccion.includes(a)) && words(c.l).length >= 4 && !EMAIL_RX.test(c.l) && !conFecha(c.l));
   if (exp.length) {
     const con = exp.filter(c => /\d/.test(sinFechas(c.l))).length;
     if (con / exp.length < .5) add("logros", con / exp.length, `Solo ${con} de ${exp.length} actividades tienen datos. Agrega cantidades, frecuencia o alcance donde puedas.`);
@@ -259,6 +285,15 @@ function revisarTexto(e) {
     if (k && ORTOGRAFIA[k] && !vistos.has(k)) { vistos.add(k); add("ortografia", 0, `Revisa: «${w}» → «${ORTOGRAFIA[k]}».`, w); }
     if (vistos.size >= 6) break;
   }
+  for (const l of lineas) {
+    const w = (l.replace(/^[•\-*▪●◦·–]\s*/, "").match(/^[A-Za-zñÑ]+/) || [""])[0], k = w.toLowerCase();
+    if (ORTO_VERBOS[k] && !vistos.has(k) && vistos.size < 8) { vistos.add(k); add("ortografia", 0, `Revisa: «${w}» → «${ORTO_VERBOS[k]}».`, l); }
+  }
+
+  // 13 Habilidades blandas
+  const blandas = Object.keys(CV_CONFIG.blandas).concat(["actitud de servicio", "trabajo bajo presion", "proactividad", "empatia", "responsabilidad"]);
+  if (!blandas.some(b => n.includes(norm(b)))) add("blandas", 0, "No encontré habilidades blandas (comunicación, trabajo en equipo, liderazgo, servicio al cliente…). Las empresas las buscan: agrega 2 o 3, cada una con un ejemplo.");
+  else ok.push("Mencionas habilidades blandas, algo que las empresas valoran mucho.");
 
   // Calificación: cada regla con fallas aporta su fracción una sola vez (la menor)
   const peor = {};
@@ -277,20 +312,24 @@ function revisarTexto(e) {
 /* ---------- Match con la vacante ----------
    modo crear: respuestas { req: "si"|"poco"|"no" }; modo PDF: busca en el texto */
 const limpiaReq = r => String(r || "").replace(/\s*\((indispensable|deseable|obligatorio|obligatoria)\)\s*/gi, " ").replace(/\s+/g, " ").trim();
-function contiene(texto, termino) {
+/* Qué tanto aparece un requisito en el texto: 1 completo, 0.5 en parte, 0 no aparece */
+const VACIAS = ["manejo", "conocimiento", "conocimientos", "experiencia", "nivel", "minimo", "deseable", "indispensable", "concluida", "concluido", "para", "como", "entre", "sobre", "desde"];
+function cobertura(texto, termino) {
   const t = norm(texto), q = norm(limpiaReq(termino));
-  if (!q) return false;
-  if (t.includes(q)) return true;
-  // Coincidencia por palabras clave del requisito (todas las palabras de 4+ letras)
-  const ws = q.split(/[^a-z0-9+#]+/).filter(w => w.length >= 4 && !["manejo", "conocimiento", "conocimientos", "experiencia", "nivel", "minimo", "deseable", "indispensable", "disponibilidad"].includes(w));
-  return ws.length > 0 && ws.every(w => t.includes(w));
+  if (!q) return 0;
+  if (t.includes(q)) return 1;
+  const ws = [...new Set(q.split(/[^a-z0-9+#]+/).filter(w => w.length >= 4 && !VACIAS.includes(w)))];
+  if (!ws.length) return 0;
+  const r = ws.filter(w => t.includes(w.length > 6 ? w.slice(0, -1) : w)).length / ws.length;   // tolera plural/singular
+  return r >= .67 ? 1 : r >= .3 ? .5 : 0;
 }
+const contiene = (texto, termino) => cobertura(texto, termino) === 1;
 function matchVacante(v, { texto = "", respuestas = null } = {}) {
   const reqs = [...(v.obligatorios || []).map(r => ({ r, tipo: "obligatorio" })), ...(v.deseables || []).map(r => ({ r, tipo: "deseable" }))];
   const items = reqs.map(({ r, tipo }) => {
     let estado;
     if (respuestas) { const a = respuestas[r]; estado = a === "si" ? "si" : a === "poco" ? "poco" : "no"; }
-    else estado = contiene(texto, r) ? "si" : "no";
+    else { const c = cobertura(texto, r); estado = c === 1 ? "si" : c ? "poco" : "no"; }
     return { req: limpiaReq(r), tipo, estado };
   });
   const kws = v.palabrasClave || [];
@@ -298,7 +337,7 @@ function matchVacante(v, { texto = "", respuestas = null } = {}) {
   return { items, palabras: kws.map(k => ({ k, ok: enc.includes(k) })), pct: kws.length ? Math.round(enc.length / kws.length * 100) : null };
 }
 
-window.CV_REGLAS = { CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
+window.CV_REGLAS = { ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
   norm, words, datosSensibles, pareceDireccion, correoPocoProfesional, alertasLinea, cambiarInicio,
   revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX };
 })();

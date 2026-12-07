@@ -153,3 +153,4 @@
 .cvv-doc p{margin:2px 0}
 
 @media (prefers-reduced-motion:reduce){.cv-panel,.cv-msg{animation:none}.cv-fab,.cv-prog .bar i{transition:none}}
+.cv-nav [data-nav=sig]{margin-left:auto}

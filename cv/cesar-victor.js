@@ -15,11 +15,11 @@ const PDF_SRC = "vendor/pdfjs/pdf.min.js", PDF_WORKER = "vendor/pdfjs/pdf.worker
 
 /* ---------------- Guardado (localStorage con try/catch) ---------------- */
 const nuevoCV = () => ({ nombreCompleto: "", situacion: "", objetivo: "", carrera: "", nivel: "", egreso: null, estudios: [], experiencias: [], sinExp: false,
-  proyectos: [], skills: [], idiomas: [], certs: [], ciudad: "", tel: "", correo: "", link: "", perfil: "", perfilEditado: false });
+  proyectos: [], blandas: [], skills: [], idiomas: [], certs: [], ciudad: "", tel: "", correo: "", link: "", perfil: "", perfilEditado: false });
 const nuevo = () => ({ v: 1, nombre: "", modo: "", vacId: "", step: "inicio", hist: [], cv: nuevoCV(), req: {}, donde: {}, lessons: {}, terminado: false, sitRev: "", final: false, editando: "", res: null, cheer: 0 });
 const KEY = CFG.storageKey;
-function cargar() { try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); return s && s.v === 1 ? Object.assign(nuevo(), s) : null; } catch (_) { return null; } }
-function guardar() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (_) {} }
+function cargar() { try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (!s || s.v !== 1) return null; const o = Object.assign(nuevo(), s); o.cv = Object.assign(nuevoCV(), s.cv || {}); return o; } catch (_) { return null; } }
+function guardar() { try { localStorage.setItem(KEY, JSON.stringify({ ...S, res: null, eco: "", flash: "" })); } catch (_) {} }
 function borrarTodo() { try { localStorage.removeItem(KEY); } catch (_) {} }
 let S = cargar() || nuevo();
 
@@ -49,10 +49,10 @@ const ICON = {
 document.body.insertAdjacentHTML("beforeend", `
 <button class="cv-fab" id="cvFab" type="button" aria-haspopup="dialog" aria-controls="cvPanel"><span class="cv-av" aria-hidden="true">CV</span><span class="long">Arma tu CV con César Víctor</span><span class="short">Arma tu CV</span></button>
 <section class="cv-panel" id="cvPanel" role="dialog" aria-modal="false" aria-labelledby="cvTitle" hidden>
-  <header class="cv-head"><span class="cv-av" aria-hidden="true">CV</span><div><b id="cvTitle">César Víctor</b><small>Tu asistente de CV · Gestión Empresarial</small></div>
+  <header class="cv-head"><span class="cv-av" aria-hidden="true">CV</span><div><b id="cvTitle">César Víctor</b><small>Asistente de CV · UT Cancún</small></div>
     <button class="cv-x" type="button" id="cvClose" aria-label="Cerrar el asistente">${ICON.x}</button></header>
   <div class="cv-prog" id="cvProg"><div class="lbl"><span id="cvBlock"></span><span id="cvPct"></span></div><div class="bar" role="progressbar" aria-labelledby="cvBlock" aria-valuemin="0" aria-valuemax="100" id="cvBarWrap"><i id="cvBar"></i></div></div>
-  <div class="cv-body" id="cvBody" aria-live="polite"></div>
+  <div class="cv-body" id="cvBody" role="log" aria-live="polite" aria-relevant="additions"></div>
   <div class="cv-foot"><div id="cvCtl" class="cv-ctl"></div>
     <p class="cv-legal">Tu información se queda en este dispositivo; no se envía a ningún servidor. Si usas una computadora compartida, presiona «Borrar mis datos» al terminar.
     <a href="#privacidad" data-cv-priv>Aviso de privacidad</a> · <button class="cv-link" type="button" data-cv-borrar style="font-size:.72rem;padding:0">Borrar mis datos</button></p></div>
@@ -61,7 +61,7 @@ const $ = id => document.getElementById(id);
 const panel = $("cvPanel"), fab = $("cvFab"), body = $("cvBody"), ctl = $("cvCtl");
 
 /* ---------------- Bloques y progreso ---------------- */
-const BLOQUES_CREAR = ["Sobre ti", "Educación", "Requisitos", "Experiencia", "Proyectos", "Habilidades", "Contacto", "Perfil", "Tu CV"];
+const BLOQUES_CREAR = ["Sobre ti", "Educación", "Requisitos", "Experiencia", "Proyectos", "Habilidades blandas", "Habilidades", "Contacto", "Perfil", "Tu CV"];
 const BLOQUES_REV = ["Tu situación", "Tu PDF", "Resultado"];
 function progreso(bloque) {
   const crear = BLOQUES_CREAR.includes(bloque), rev = BLOQUES_REV.includes(bloque);
@@ -129,7 +129,7 @@ function navegacion({ siguiente, textoSig = "Continuar", ejemplo, extra = "" } =
   d.addEventListener("click", ev => {
     const b = ev.target.closest("[data-nav]"); if (!b) return;
     if (b.dataset.nav === "atras") atras();
-    if (b.dataset.nav === "ej") { bot(ejemplo); body.scrollTop = body.scrollHeight; }
+    if (b.dataset.nav === "ej") { if (!body.querySelector(".cv-ej")) bot(ejemplo, "cv-ej"); body.scrollTop = body.scrollHeight; b.setAttribute("aria-expanded", "true"); }
   });
   return d;
 }
@@ -167,9 +167,9 @@ function vigilarSensibles(el, cont) {
 }
 
 /* Alertas en vivo para actividades (una por línea), con verbos tocables */
-function alertasVivas(ta, cont, { maxLineas = 5 } = {}) {
+function alertasVivas(ta, cont, { maxLineas = 5, omitir = [] } = {}) {
   const box = document.createElement("div"); box.className = "cv-alerts"; ta.closest("label").insertAdjacentElement("afterend", box);
-  let t;
+  let t, masVerbos = false;
   const upd = () => {
     const lineas = ta.value.split("\n");
     let html = "";
@@ -177,21 +177,22 @@ function alertasVivas(ta, cont, { maxLineas = 5 } = {}) {
     if (llenas > maxLineas) html += `<div class="cv-alert">Escribe máximo ${maxLineas} ${maxLineas === 1 ? "línea" : "líneas"}: elige las más importantes.</div>`;
     lineas.forEach((l, i) => {
       if (!l.trim()) return;
-      R.alertasLinea(l).forEach(a => {
-        html += `<div class="cv-alert"><span class="ln">Línea ${i + 1}:</span> ${e(a.msg)}${porQue(a.clave)}${a.verbos ? `<div class="cv-verbs" aria-label="Verbos sugeridos">${CFG.verbos.map(v => `<button type="button" data-line="${i}" data-verb="${e(v)}">${e(v)}</button>`).join("")}</div>` : ""}</div>`;
+      R.alertasLinea(l).filter(a => !omitir.includes(a.clave)).forEach(a => {
+        html += `<div class="cv-alert"><span class="ln">Línea ${i + 1}:</span> ${e(a.msg)}${porQue(a.clave)}${a.verbos ? `<div class="cv-verbs" aria-label="Verbos sugeridos: toca uno para cambiar el inicio">${CFG.verbos.map((v, k) => `<button type="button" data-line="${i}" data-verb="${e(v)}" ${k >= 6 && !masVerbos ? "hidden" : ""}>${e(v)}</button>`).join("")}${masVerbos ? "" : '<button type="button" data-mas>Más verbos…</button>'}</div>` : ""}</div>`;
       });
     });
     box.innerHTML = html;
   };
   ta.addEventListener("input", () => { clearTimeout(t); t = setTimeout(upd, 450); });
   box.addEventListener("click", ev => {
+    if (ev.target.closest("[data-mas]")) { masVerbos = true; upd(); return; }
     const b = ev.target.closest("[data-verb]"); if (!b) return;
     const ls = ta.value.split("\n"); ls[+b.dataset.line] = R.cambiarInicio(ls[+b.dataset.line], b.dataset.verb);
     ta.value = ls.join("\n"); upd(); ta.focus();
   });
   upd();
 }
-const contarAlertas = lineas => lineas.forEach(l => [...new Set(R.alertasLinea(l).map(a => a.clave))].forEach(leccion));
+const contarAlertas = (lineas, omitir = []) => lineas.forEach(l => [...new Set(R.alertasLinea(l).map(a => a.clave))].filter(k => !omitir.includes(k)).forEach(leccion));
 
 /* Etiquetas (herramientas) */
 function etiquetas(arr, sugerencias, { label = "Agrega una herramienta" } = {}) {
@@ -243,13 +244,14 @@ function aprendiste() {
 }
 
 /* Bloque «Match con la vacante» */
-function matchHTML(m) {
+function matchHTML(m, pdf = false) {
   if (!m) return "";
   const ic = { si: "✅", poco: "🟡", no: "⬜" };
   const faltan = m.items.filter(i => i.estado === "no");
   return `<b>Match con la vacante</b><ul class="cv-match">${m.items.map(i => `<li>${ic[i.estado]} ${e(i.req)}${i.tipo === "deseable" ? ' <span class="muted">(deseable)</span>' : ""}</li>`).join("")}</ul>
     ${faltan.length ? `<p style="margin-top:6px">Para lo que aún no cubres: busca un curso gratuito, practícalo en un proyecto o menciona en la entrevista que estás aprendiendo.${porQue("todaviaNo")}</p>` : ""}
-    ${m.pct !== null ? `<p style="margin-top:6px">Palabras clave de la vacante en tu CV: <b>${m.pct}%</b>${porQue("palabrasClave")}</p>${m.palabras.some(p => !p.ok) ? `<p class="muted" style="font-size:.84rem">No aparecen: ${e(m.palabras.filter(p => !p.ok).map(p => p.k).join(", "))}. Agrégalas solo si de verdad las tienes.</p>` : ""}` : ""}`;
+    ${m.pct !== null ? `<p style="margin-top:6px">Palabras clave de la vacante en tu CV: <b>${m.pct}%</b>${porQue("palabrasClave")}</p>${m.palabras.some(p => !p.ok) ? `<p class="muted" style="font-size:.84rem">No aparecen: ${e(m.palabras.filter(p => !p.ok).map(p => p.k).join(", "))}.</p>` : ""}` : ""}
+    ${pdf && (faltan.length || m.palabras.some(p => !p.ok)) ? `<p class="muted" style="font-size:.84rem;margin-top:4px">Agrégalos solo si de verdad los tienes.</p>` : ""}`;
 }
 
 /* Perfil automático */
@@ -260,7 +262,9 @@ function perfilAuto() {
   [...c.experiencias.flatMap(x => x.tools || []), ...c.skills].forEach(t => { const k = t.trim(); if (k) cuenta[k] = (cuenta[k] || 0) + 1; });
   const top = Object.entries(cuenta).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
   const vineta = [...c.experiencias.flatMap(x => x.acts || []), ...c.proyectos.flatMap(p => (p.logro || "").split("\n"))].map(s => s.trim()).find(l => /\d/.test(l));
-  return `${sit} de ${c.carrera || "tu carrera"}${c.nivel ? ` (${c.nivel})` : ""} en la UT Cancún${top.length ? `, con experiencia en ${lista(top)}` : ""}.${vineta ? " " + vineta.replace(/\.$/, "") + "." : ""}`;
+  const bl = (c.blandas || []).filter(b => b.ej).slice(0, 2).map(b => b.h.toLowerCase());
+  const conExp = c.experiencias.some(x => x.puesto);
+  return `${sit} de ${c.carrera || "tu carrera"}${c.nivel ? ` (${c.nivel})` : ""} en la UT Cancún${top.length ? `, con ${conExp ? "experiencia en" : "manejo de"} ${lista(top)}` : ""}.${bl.length ? ` Destaco en ${lista(bl)}.` : ""}${vineta ? " " + vineta.replace(/\.$/, "") + "." : ""}`;
 }
 
 /* ---------------- Lectura de PDF con pdf.js (en el navegador) ---------------- */
@@ -290,11 +294,13 @@ async function leerPdf(file) {
     filas.sort((a, b) => b.y - a.y);
     for (const f of filas) {
       f.items.sort((a, b) => a.x - b.x);
-      let txt = "", fin = null, hueco = false;
+      let txt = "", fin = null, hueco = false, segs = [[]];
       for (const it of f.items) {
-        if (fin !== null) { const g = it.x - fin; if (g > vp.width * .16) hueco = true; txt += g > 1.5 ? " " : ""; }
-        txt += it.s; fin = it.x + it.w;
+        if (fin !== null) { const g = it.x - fin; if (g > vp.width * .12) segs.push([]); txt += g > 1.5 ? " " : ""; }
+        segs[segs.length - 1].push(it); txt += it.s; fin = it.x + it.w;
       }
+      // Hay columnas si después de un hueco grande sigue un bloque de 3+ palabras que empieza a media página
+      if (segs.length > 1) hueco = segs.slice(1).some(sg => { const t = sg.map(x => x.s).join(" ").trim(); return sg[0].x < vp.width * .72 && t.split(/\s+/).length >= 3 && !/(19|20)\d{2}|actual/i.test(t); });
       const t = txt.replace(/\s+/g, " ").trim(); if (!t) continue;
       lineas.push(t); total++; if (hueco && t.split(" ").length > 1) conHueco++;
     }
@@ -545,7 +551,7 @@ STEPS.b4_si = { bloque: "Proyectos", run() {
   bot("¿Hiciste algún proyecto escolar, integrador, concurso, feria o evento del que estés orgulloso(a)?");
   const ps = S.cv.proyectos.filter(p => p.nombre); S.cv.proyectos = ps;
   listaEditable(ps, p => p.nombre, i => go("b4_nombre:" + i), i => { ps.splice(i, 1); pintar(); });
-  botones(ps.length ? [["Agregar otro proyecto", "si"], ["Continuar", "no"]] : [["Sí", "si"], ["No", "no"]], (o, t) => { S.eco = t; go(o === "si" ? "b4_nombre:" + ps.length : "b5_tools"); });
+  botones(ps.length ? [["Agregar otro proyecto", "si"], ["Continuar", "no"]] : [["Sí", "si"], ["No", "no"]], (o, t) => { S.eco = t; go(o === "si" ? "b4_nombre:" + ps.length : "bl_elige"); });
   ctl.appendChild(navegacion());
 } };
 STEPS.b4_nombre = pasoTexto("Proyectos", { msg: "¿Cómo se llama el proyecto?", label: "Nombre del proyecto", get: i => proy(i).nombre, set: (v, i) => { proy(i).nombre = v; }, ph: "Ejemplo: Feria de emprendimiento UT 2026", sig: i => "b4_desc:" + i });
@@ -563,14 +569,63 @@ STEPS.b4_logro = { bloque: "Proyectos", run(i) {
 } };
 STEPS.b4_otro = { bloque: "Proyectos", run() {
   bot("¿Tienes otro proyecto?");
-  botones([["Sí", "si"], ["No", "no"]], (o, t) => { S.eco = t; go(o === "si" ? "b4_nombre:" + S.cv.proyectos.filter(p => p.nombre).length : "b5_tools"); });
+  botones([["Sí", "si"], ["No", "no"]], (o, t) => { S.eco = t; go(o === "si" ? "b4_nombre:" + S.cv.proyectos.filter(p => p.nombre).length : "bl_elige"); });
   ctl.appendChild(navegacion());
+} };
+
+/* ---- Bloque 4b · Habilidades blandas (con evidencia) ---- */
+const BLANDAS = Object.keys(CFG.blandas);
+const PALABRAS_BLANDAS = { "Servicio al cliente": ["actitud de servicio", "servicio al cliente", "trato amable", "atencion personalizada", "atencion al cliente"], "Comunicación": ["comunicacion"], "Trabajo en equipo": ["trabajo en equipo"], "Liderazgo": ["liderazgo", "liderar"], "Resolución de problemas": ["resolver", "resolucion de problemas", "incidencias", "quejas"], "Organización y manejo del tiempo": ["organizacion", "manejo del tiempo"], "Adaptabilidad": ["adaptabilidad", "rolar turnos"], "Negociación": ["negociacion"], "Tolerancia a la presión": ["presion"], "Iniciativa": ["proactiv", "iniciativa"] };
+function blandasDeVacante() {
+  const v = vac(); if (!v) return [];
+  const txt = R.norm([...(v.obligatorios || []), ...(v.deseables || []), ...(v.funciones || [])].join(" "));
+  return BLANDAS.filter(b => (PALABRAS_BLANDAS[b] || [R.norm(b)]).some(w => txt.includes(w)));
+}
+STEPS.bl_elige = { bloque: "Habilidades blandas", run() {
+  const sel = (S.cv.blandas || []).map(b => b.h);
+  bot(`Ahora, algo que las empresas piden muchísimo: tus <b>habilidades blandas</b>. Elige hasta ${CFG.maxBlandas} en las que eres bueno(a) de verdad.`);
+  const sug = blandasDeVacante();
+  if (sug.length) bot(`La vacante busca, sobre todo: <b>${e(sug.join(", "))}</b>.`);
+  const d = document.createElement("div"); d.className = "cv-opts"; d.setAttribute("role", "group"); d.setAttribute("aria-label", "Habilidades blandas");
+  const orden = [...sug, ...BLANDAS.filter(b => !sug.includes(b))];
+  d.innerHTML = orden.map(b => `<button class="chip-btn" type="button" aria-pressed="${sel.includes(b)}" data-b="${e(b)}">${e(b)}</button>`).join("");
+  ctl.appendChild(d);
+  const f = formulario("", { onSig(f) {
+    const elegidas = [...d.querySelectorAll('[aria-pressed="true"]')].map(b => b.dataset.b);
+    if (!elegidas.length) return err(f, "Elige al menos una. Todos tenemos alguna. 😉");
+    S.cv.blandas = elegidas.map(h => (S.cv.blandas || []).find(b => b.h === h) || { h, ej: "" });
+    S.eco = elegidas.join(", "); go("bl_ej:0");
+  } });
+  d.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-b]"); if (!b) return;
+    const on = b.getAttribute("aria-pressed") === "true", n = d.querySelectorAll('[aria-pressed="true"]').length;
+    if (!on && n >= CFG.maxBlandas) return err(f, `Elige máximo ${CFG.maxBlandas}: las que mejor te describen.`);
+    err(f, ""); b.setAttribute("aria-pressed", String(!on));
+  });
+} };
+STEPS.bl_ej = { bloque: "Habilidades blandas", run(i) {
+  const b = S.cv.blandas[i]; if (!b) return go("b5_tools");
+  bot(`<b>${e(b.h)}</b>: cuéntame una vez en que lo demostraste, en una línea. Un hecho dice más que un adjetivo. 💡`);
+  const f = formulario(campo(`Ejemplo de ${e(b.h)}`, `<textarea name="v" rows="2" placeholder="${e(CFG.blandas[b.h] || "")}">${e(b.ej)}</textarea>`, "Puede ser de la escuela, tu estadía, un trabajo, un proyecto o un voluntariado."), {
+    ejemplo: `❌ ${e(b.h)}.<br>✅ ${e(CFG.blandas[b.h] || "")}`,
+    extra: '<button class="cv-link" type="button" data-omit>Quitar esta habilidad</button>',
+    onSig(f) {
+      const v = f.elements.v.value.replace(/\s+/g, " ").trim();
+      if (!v) return err(f, "Escribe tu ejemplo o toca «Quitar esta habilidad».");
+      contarAlertas([v], ["genericas"]); b.ej = v; S.eco = v;
+      go(i + 1 < S.cv.blandas.length ? "bl_ej:" + (i + 1) : "b5_tools");
+    } });
+  alertasVivas(f.elements.v, f, { maxLineas: 1, omitir: ["genericas"] });
+  f.querySelector("[data-omit]").addEventListener("click", () => {
+    S.cv.blandas.splice(i, 1);
+    S.step = S.cv.blandas[i] ? "bl_ej:" + i : S.step; if (!S.cv.blandas[i]) { go("b5_tools"); return; } guardar(); pintar();
+  });
 } };
 
 /* ---- Bloque 5 · Habilidades e idiomas ---- */
 STEPS.b5_tools = { bloque: "Habilidades", run() {
-  bot("¿Qué programas o herramientas dominas? Agrega solo las que podrías demostrar en una entrevista.");
-  const deVac = reqsDe(vac()).filter(x => S.req[x.r] === "si" || S.req[x.r] === "poco").map(x => R.limpiaReq(x.r)).filter(r => r.split(" ").length <= 4);
+  bot("Ahora tus habilidades técnicas: ¿qué programas o herramientas dominas? Agrega solo las que podrías demostrar en una entrevista.");
+  const deVac = reqsDe(vac()).filter(x => S.req[x.r] === "si" || S.req[x.r] === "poco").map(x => R.limpiaReq(x.r)).filter(r => r.split(" ").length <= 4 && !BLANDAS.some(b => R.norm(r).includes(R.norm(b))));
   if (deVac.length) bot(`De la vacante, dijiste que tienes: <b>${e(deVac.join(", "))}</b>. Tócalos abajo si quieres agregarlos.`);
   ctl.appendChild(etiquetas(S.cv.skills, [...deVac, ...CFG.herramientas]));
   formulario("", { onSig() { if (S.cv.skills.length) S.eco = S.cv.skills.join(", "); go("b5_idioma"); } });
@@ -651,13 +706,13 @@ STEPS.b7_perfil = { bloque: "Perfil", run() {
 STEPS.b8_preview = { bloque: "Tu CV", run() {
   const v = vac();
   bot(`¿Todo está correcto, ${nom()}? Así quedará tu CV:`);
-  bot(`<div class="cv-preview">${DX.vistaPrevia(S.cv, v)}</div>`).style.maxWidth = "100%";
+  body.insertAdjacentHTML("beforeend", `<div class="cv-preview" aria-label="Vista previa de tu CV">${DX.vistaPrevia(S.cv, v)}</div>`);
   if (v && reqsDe(v).length) bot(matchHTML(R.matchVacante(v, { texto: DX.textoPlano(S.cv, v), respuestas: S.req })));
   const ap = aprendiste(); if (ap) body.insertAdjacentHTML("beforeend", ap);
   const ed = document.createElement("div"); ed.className = "cv-field";
   ed.innerHTML = `<span>¿Quieres editar algo?</span>`;
   ctl.appendChild(ed);
-  botones([["Sobre ti", "b1_nombre|Sobre ti"], ["Educación", "b2_carrera|Educación"], ["Experiencia", "b3_intro|Experiencia"], ["Proyectos", "b4_si|Proyectos"], ["Habilidades", "b5_tools|Habilidades"], ["Contacto", "b6_ciudad|Contacto"], ["Perfil", "b7_perfil|Perfil"]], o => {
+  botones([["Sobre ti", "b1_nombre|Sobre ti"], ["Educación", "b2_carrera|Educación"], ["Experiencia", "b3_intro|Experiencia"], ["Proyectos", "b4_si|Proyectos"], ["Habilidades blandas", "bl_elige|Habilidades blandas"], ["Habilidades técnicas", "b5_tools|Habilidades"], ["Contacto", "b6_ciudad|Contacto"], ["Perfil", "b7_perfil|Perfil"]], o => {
     const [id, bl] = o.split("|"); S.editando = bl; go(id);
   });
   const d = document.createElement("div"); d.className = "cv-nav";
@@ -672,6 +727,7 @@ STEPS.cierre = { bloque: "", run() {
   bot(`¡Felicidades, ${nom()}! 🎉 Tu CV está listo.<br>Antes de enviarlo, revisa: nombres de empresas, fechas, tu correo y tu teléfono.`);
   bot("Ábrelo en Google Docs o Word y guárdalo como PDF. Si lo pasas a Canva, mantén una sola columna para que los sistemas de las empresas lo lean bien.");
   bot(`Cuando lo tengas en PDF, <b>súbelo aquí para una última revisión</b> y te ayudo a postularte. 😉<br>¿Dudas? Escríbenos a <a href="mailto:${CFG.contacto.correo}">${CFG.contacto.correo}</a> o llama al ${e(CFG.contacto.telefono)}. ¡Mucho éxito! 🍀`);
+  if ((S.cv.blandas || []).length) bot(`💼 Tip de reclutador: en la entrevista te preguntarán por tus habilidades blandas. Prepara cada ejemplo así: <b>qué pasó, qué hiciste y qué lograste</b>.`);
   botones([["Subir mi PDF para la revisión final", "pdf"], ["Descargar de nuevo", "dl"], ["Preparar para otra vacante", "otra"], ["Borrar mis datos", "borrar"]], async (o, t) => {
     if (o === "pdf") { S.final = true; S.eco = t; go("rev_pdf"); }
     if (o === "dl") descargar();
@@ -716,7 +772,7 @@ STEPS.rev_pdf = { bloque: "Tu PDF", run() {
   d.addEventListener("drop", ev => { ev.preventDefault(); d.classList.remove("over"); tomar(ev.dataTransfer.files[0]); });
 } };
 STEPS.rev_res = { bloque: "Resultado", run() {
-  const r = S.res, v = vac(); if (!r) return go("rev_pdf");
+  const r = S.res, v = vac(); if (!r) { S.step = "rev_pdf"; return pintar(); }
   if (S.final) bot("<b>Revisión final</b> 🔍");
   if (r.bien.length) bot(`✅ <b>Lo que ya está muy bien</b><ul>${r.bien.map(b => `<li>${e(b)}</li>`).join("")}</ul>`);
   bot(`<div class="cv-score"><span class="cv-ring" style="--v:${r.score}"><b>${r.score}</b></span><span>📊 <b>Calificación general: ${r.score} de 100</b><br><small class="muted">Esta calificación revisa la forma de tu CV, no el valor de tu experiencia.</small></span></div>`);
@@ -724,7 +780,7 @@ STEPS.rev_res = { bloque: "Resultado", run() {
   if (S.final && prio.length) bot(`<b>Antes de postularte, te recomiendo corregir esto:</b><ul>${prio.map(m => `<li>${e(m.msg)}${porQue(m.clave)}</li>`).join("")}</ul>`);
   const resto = r.mejoras.filter(m => !(S.final && prio.includes(m)));
   if (resto.length) bot(`🔧 <b>Mejoras puntuales</b>, de la más importante a la menos:<ul>${resto.slice(0, 12).map(m => `<li>${e(m.msg)}${m.cita ? `<span class="cv-quote">«${e(m.cita)}»</span>` : ""}${porQue(m.clave)}</li>`).join("")}</ul>`);
-  if (r.match && reqsDe(v).length) bot(matchHTML(r.match) + `<p class="muted" style="font-size:.84rem;margin-top:6px">Agrégalos solo si de verdad los tienes.</p>`);
+  if (r.match && reqsDe(v).length) bot(matchHTML(r.match, true));
   const ap = aprendiste(); if (ap) body.insertAdjacentHTML("beforeend", ap);
   if (!S.final) {
     bot("¿Quieres rehacerlo con todo corregido? Te llevo a «Crear mi CV» y te guío paso a paso. 🚀");
@@ -801,6 +857,13 @@ function abrirConVacante(id) {
   pintar();
 }
 fab.addEventListener("click", abrir);
+(function ocultarAlBajar() {
+  let y = scrollY, t = false;
+  addEventListener("scroll", () => {
+    if (t) return; t = true;
+    requestAnimationFrame(() => { const n = scrollY; if (panel.hidden) fab.classList.toggle("is-hidden", n > y + 4 && n > 200); if (Math.abs(n - y) > 4) y = n; t = false; });
+  }, { passive: true });
+})();
 $("cvClose").addEventListener("click", cerrar);
 panel.addEventListener("keydown", ev => { if (ev.key === "Escape") cerrar(); });
 document.addEventListener("click", ev => {
