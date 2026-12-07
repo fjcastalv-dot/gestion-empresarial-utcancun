@@ -47,13 +47,26 @@ const ANIMO = ["¡Vas muy bien, {nombre}! 💪", "¡Eso suma muchísimo en tu CV
 const vez = k => { if (S.vistos[k]) return false; S.vistos[k] = 1; return true; };
 
 /* ---------------- Personaje: una hoja de CV con cara ---------------- */
-const CARA = `<svg class="cv-face" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-  <path class="hoja" d="M15 7h14l8 8v22a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3z"/><path class="dobl" d="M29 7v6a2 2 0 0 0 2 2h6z"/>
-  <g class="mira"><g class="ojos"><ellipse cx="19.5" cy="21" rx="1.9" ry="2.4"/><ellipse cx="28.5" cy="21" rx="1.9" ry="2.4"/></g></g>
-  <circle class="mej" cx="16.6" cy="26" r="1.7"/><circle class="mej" cx="31.4" cy="26" r="1.7"/>
-  <path class="boca b-feliz" d="M20.5 26.2q3.5 3.4 7 0"/><path class="boca b-piensa" d="M21.4 27.2q2.6 1.4 5.2-.4"/>
-  <ellipse class="boca b-wow" cx="24" cy="27.4" rx="1.8" ry="2.1"/><path class="boca b-fiesta" d="M19.5 25.4q4.5 5.8 9 0z"/>
-  <path class="mono" d="M20.5 33.2l3.5 1.9 3.5-1.9v3.8l-3.5-1.9-3.5 1.9z"/></svg>`;
+/* Expresiones: feliz · saluda · guino (tip) · piensa (algo por revisar) · wow (cuidado) · fiesta (logro) */
+const CARA = `<svg class="cv-face" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><g transform="translate(31 33) scale(.3)">
+  <g class="spark"><path d="M-40 -84l-4 -9M0 -88v-9M40 -84l4 -9M-66 -52l-8 -4M66 -52l8 -4"/></g>
+  <path class="hoja" d="M-48 -70h66l30 30v104a8 8 0 0 1-8 8h-88a8 8 0 0 1-8-8v-126a8 8 0 0 1 8-8z"/><path class="dobl" d="M18 -70v22a8 8 0 0 0 8 8h22"/>
+  <path class="renglon" d="M-38 -52h30M-38 -42h20"/>
+  <g class="cejas c-piensa"><path d="M-24 -30h13M9 -33q7 -6 14 -1"/></g><g class="cejas c-wow"><path d="M-24 -32q7 -6 14 0M9 -32q7 -6 14 0"/></g>
+  <g class="ojos o-sonrie"><path d="M-23 -12q7 -10 14 0M9 -12q7 -10 14 0"/></g>
+  <g class="ojos o-abiertos"><g class="parpado"><circle cx="-16" cy="-14" r="6"/><circle cx="16" cy="-14" r="6"/></g><circle class="brillo" cx="-14" cy="-16.5" r="2"/><circle class="brillo" cx="18" cy="-16.5" r="2"/></g>
+  <g class="ojos o-guino"><circle cx="-16" cy="-14" r="6"/><path d="M9 -13q7 -8 14 0"/></g>
+  <ellipse class="mej" cx="-29" cy="3" rx="8" ry="5"/><ellipse class="mej" cx="29" cy="3" rx="8" ry="5"/>
+  <g class="boca b-abierta"><path d="M-13 0q13 16 26 0z"/><path class="lengua" d="M-7 7q7 5 14 0"/></g>
+  <path class="boca b-sonrisa" d="M-14 1q14 14 28 0"/>
+  <path class="boca b-piensa" d="M-4 7q6 -4 12 0"/>
+  <ellipse class="boca b-wow" cx="0" cy="7" rx="6" ry="8"/>
+  <path class="corbata" d="M-6 24h12l-2.5 6 7 27-10.5 10-10.5-10 7-27z"/>
+  <g class="brazo br-saluda"><path d="M56 18q16 -4 18 -22"/><path class="dedos" d="M66 -10l-2 -14m6 12l1 -16m5 16l4 -14m-1 18l7 -9"/><circle class="mano" cx="74" cy="-6" r="8"/></g>
+  <g class="brazo br-pulgar"><path d="M56 20q14 0 16 -14"/><path class="mano" d="M66 -6v-14a5 5 0 0 1 10 0v12h6a5 5 0 0 1 0 10h-12z"/></g>
+  <g class="brazo br-piensa"><circle class="mano" cx="60" cy="-22" r="4"/><circle class="mano" cx="70" cy="-38" r="6"/><circle class="mano" cx="78" cy="-60" r="9"/></g>
+  <g class="brazo br-fiesta"><path d="M-56 0q-14 -10 -14 -32M56 0q14 -10 14 -32"/><circle class="mano" cx="-70" cy="-38" r="7"/><circle class="mano" cx="70" cy="-38" r="7"/></g>
+</g></svg>`;
 const avatar = (mood = "feliz", cls = "") => `<span class="cv-av ${cls}" data-mood="${mood}" aria-hidden="true">${CARA}</span>`;
 
 /* ---------------- Estructura del asistente ---------------- */
@@ -64,7 +77,7 @@ const ICON = {
   dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>'
 };
 document.body.insertAdjacentHTML("beforeend", `
-<button class="cv-fab" id="cvFab" type="button" aria-haspopup="dialog" aria-controls="cvPanel">${avatar("feliz", "wave")}<span class="long">Arma tu CV con Carlos Veraza</span><span class="short">Arma tu CV</span><span class="cv-tease" aria-hidden="true">¿Te ayudo con tu CV? 👋</span></button>
+<button class="cv-fab" id="cvFab" type="button" aria-haspopup="dialog" aria-controls="cvPanel">${avatar("saluda")}<span class="long">Arma tu CV con Carlos Veraza</span><span class="short">Arma tu CV</span><span class="cv-tease" aria-hidden="true">¿Te ayudo con tu CV? 👋</span></button>
 <section class="cv-panel" id="cvPanel" role="dialog" aria-modal="false" aria-labelledby="cvTitle" hidden>
   <header class="cv-head">${avatar("feliz", "big")}<div><b id="cvTitle">Carlos Veraza</b><small id="cvStatus"><i class="cv-online"></i><span>Asistente de CV · UT Cancún</span></small></div>
     <button class="cv-x cv-home" type="button" id="cvHome" aria-label="Ir al menú principal" title="Menú principal">${ICON.home}</button>
@@ -77,7 +90,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <div class="cv-foot"><p class="cv-legal">🔒 Tus datos se quedan solo en este dispositivo (si es compartido, bórralos al terminar).
     <a href="#privacidad" data-cv-priv>Aviso de privacidad</a> · <button class="cv-link" type="button" data-cv-borrar>Borrar mis datos</button></p></div>
 </section>`);
-document.querySelectorAll(".cv-invite .cv-av").forEach(a => { a.innerHTML = CARA; a.dataset.mood = "feliz"; a.classList.add("wave"); });
+document.querySelectorAll(".cv-invite .cv-av").forEach(a => { a.innerHTML = CARA; a.dataset.mood = "saluda"; });
 const $ = id => document.getElementById(id);
 const panel = $("cvPanel"), fab = $("cvFab"), body = $("cvBody"), msgs = $("cvMsgs"), ctl = $("cvCtl"), dock = $("cvDock");
 const headAv = panel.querySelector(".cv-head .cv-av");
@@ -229,7 +242,7 @@ function navegacion({ siguiente, textoSig = "Continuar", ejemplo, extra = "" } =
   d.addEventListener("click", ev => {
     const b = ev.target.closest("[data-nav]"); if (!b) return;
     if (b.dataset.nav === "atras") atras();
-    if (b.dataset.nav === "ej") { if (!msgs.querySelector(".cv-ej")) bot(ejemplo, "cv-ej", "piensa"); abajo(); b.setAttribute("aria-expanded", "true"); }
+    if (b.dataset.nav === "ej") { if (!msgs.querySelector(".cv-ej")) bot(ejemplo, "cv-ej", "guino"); abajo(); b.setAttribute("aria-expanded", "true"); }
   });
   return d;
 }
@@ -244,7 +257,7 @@ function formulario(html, { onSig, textoSig, ejemplo, extra } = {}) {
   f.addEventListener("input", () => { const p = f.querySelector("[data-err]"); if (p.textContent) p.textContent = ""; });
   return f;
 }
-const err = (f, m) => { const p = f.querySelector("[data-err]"); p.textContent = m; if (m) { p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake"); p.scrollIntoView({ block: "nearest", behavior: reduce() ? "auto" : "smooth" }); } };
+const err = (f, m) => { const p = f.querySelector("[data-err]"); p.textContent = m; if (m) { p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake"); p.scrollIntoView({ block: "nearest", behavior: reduce() ? "auto" : "smooth" }); animo("piensa"); } };
 /* Aviso que se muestra una sola vez: si el estudiante vuelve a presionar Continuar con el mismo valor, avanza. */
 function avisoUnaVez(f, clave, valor, msg) {
   if (f.dataset["ok" + clave] === String(valor)) return false;
@@ -284,6 +297,7 @@ function coachActividades(ta, { maxLineas = 5, actual = false } = {}) {
     if (!llenas.length) { box.innerHTML = ""; return; }
     cache = lineas.map(l => R.coachLinea(l, { actual }));
     const fuertes = cache.filter((c, i) => lineas[i].trim() && !c.some(x => !x.opcional)).length;
+    animo(fuertes === llenas.length ? "guino" : "piensa");
     let html = `<div class="cv-coach-head"><span>✍️ Carlos Veraza revisa tu redacción</span><span class="cv-pill ${fuertes === llenas.length ? "ok" : ""}">${fuertes} de ${llenas.length} ${llenas.length === 1 ? "lista" : "listas"}</span></div>`;
     if (llenas.length > maxLineas) html += `<div class="cv-alert">Escribe máximo ${maxLineas} ${maxLineas === 1 ? "línea" : "líneas"}: elige las más importantes.</div>`;
     const rep = R.verbosRepetidos(llenas);
@@ -325,6 +339,7 @@ function coachEjemplo(ta, habilidad) {
     const c = R.coachBlanda(ta.value, habilidad), s = c.star, vacio = !ta.value.trim();
     const pill = (ok, ic, txt) => `<span class="cv-sp ${ok ? "on" : ""}">${ok ? "✓" : ic} ${txt}</span>`;
     const [ic, lbl] = NIVEL_STAR[c.nivel];
+    if (!vacio) animo(c.nivel >= 3 ? "fiesta" : c.tips.some(x => x.clave === "incompleta" || x.clave === "ortografia") || c.nivel <= 1 ? "piensa" : "feliz");
     box.innerHTML = `<div class="cv-star-top"><b>${vacio ? "Tu ejemplo necesita 3 partes" : `${ic} ${lbl}`}</b>${porQue("star")}</div>
       <div class="cv-meter" style="--n:${c.nivel}"><i></i></div>
       <div class="cv-sps">${pill(s.situacion, "📍", "Situación")}${pill(s.accion, "🛠️", "Tu acción")}${pill(s.resultado, "🏆", "Resultado")}${pill(s.dato, "🔢", "Dato <small>(opcional)</small>")}</div>
@@ -678,7 +693,7 @@ function pasoTexto(bloque, { msg, label, get, set, ph, sig, ayuda, opcional, val
 /* ---- Inicio y menú ---- */
 STEPS.inicio = { bloque: "", run() {
   const v = vac();
-  bloque(`<div class="cv-hero">${avatar("feliz", "hero wave")}<h3>¡Hola! Soy Carlos Veraza</h3><p>Pero mis amigos me dicen <b>CV</b> 😉 Soy el asistente de CV de Gestión Empresarial de la UT Cancún.</p>
+  bloque(`<div class="cv-hero">${avatar("saluda", "hero")}<h3>¡Hola! Soy Carlos Veraza</h3><p>Pero mis amigos me dicen <b>CV</b> 😉 Soy el asistente de CV de Gestión Empresarial de la UT Cancún.</p>
     <div class="cv-feat"><span>✍️ Crea tu CV</span><span>🔍 Revisa tu PDF</span><span>🎯 Postúlate</span></div></div>`);
   bot(v ? `Veo que te interesa la vacante de <b>${e(v.puesto)}</b> en <b>${e(v.empresa)}</b>. ¡Vamos a preparar tu CV para ella! ¿Cómo te llamas?` : "Te voy a ayudar a tener un CV que te abra puertas. Para empezar, ¿cómo te llamas?");
   formulario(campo("Tu nombre", inTxt("v", S.nombre, { ph: "Escribe tu nombre", ac: "given-name" })), { onSig(f) {
@@ -689,7 +704,7 @@ STEPS.inicio = { bloque: "", run() {
   } });
 } };
 STEPS.menu = { bloque: "", run() {
-  bot(`¡Mucho gusto, ${nom()}! 🙌 ¿Qué hacemos hoy?`, "", "fiesta");
+  bot(`¡Mucho gusto, ${nom()}! 🙌 ¿Qué hacemos hoy?`, "", "saluda");
   const n = vacantes().length, ret = S.retomar && STEPS[base(S.retomar)] ? S.retomar : "";
   if (ret) botones([["Seguir donde me quedé", "seguir", `Íbamos en ${STEPS[base(ret)].bloque}; tu avance está guardado.`, "↩️"]], () => { S.retomar = ""; S.eco = "Seguir donde me quedé"; go(ret); }, { col: true });
   botones([["Crear mi CV desde cero", "crear", "Te guío paso a paso y lo descargas en Word.", "✍️"], ["Revisar el CV que ya tengo", "revisar", "Sube tu PDF y te digo qué mejorar.", "🔍"],
@@ -704,7 +719,7 @@ STEPS.menu = { bloque: "", run() {
 } };
 STEPS.reanudar = { bloque: "", run() {
   if (S.terminado) {
-    bot(`¡Qué bueno verte de nuevo, ${nom()}! 👋 ¿Ya tienes tu CV en PDF? ¡Súbelo para la revisión final!`, "", "fiesta");
+    bot(`¡Qué bueno verte de nuevo, ${nom()}! 👋 ¿Ya tienes tu CV en PDF? ¡Súbelo para la revisión final!`, "", "saluda");
     botones([["Subir mi PDF para la revisión final", "pdf", "", "🔍"], ["Descargar de nuevo mi CV", "dl", "", "⬇️"], ["Empezar de nuevo", "nuevo", "", "🔄"]].map(x => [x[0], x[1], "", x[3]]), o => {
       if (o === "pdf") { S.final = true; S.hist = []; go("rev_pdf"); }
       if (o === "dl") { S.hist = []; go("cierre"); }
@@ -712,7 +727,7 @@ STEPS.reanudar = { bloque: "", run() {
     }, { col: true });
   } else {
     const bl = (STEPS[base(S.resume)] || {}).bloque;
-    bot(`¡Qué bueno verte de nuevo, ${nom()}! 👋 Guardé tu avance${bl ? ` (íbamos en <b>${e(bl)}</b>)` : ""}. ¿Seguimos donde nos quedamos o empezamos de nuevo?`, "", "fiesta");
+    bot(`¡Qué bueno verte de nuevo, ${nom()}! 👋 Guardé tu avance${bl ? ` (íbamos en <b>${e(bl)}</b>)` : ""}. ¿Seguimos donde nos quedamos o empezamos de nuevo?`, "", "saluda");
     botones([["Seguir donde nos quedamos", "seguir"], ["Empezar de nuevo", "nuevo"]], o => {
       if (o === "seguir") { const s = S.resume || "menu"; S.resume = ""; S.step = s; guardar(); pintar(); }
       else reiniciar(true);
@@ -767,7 +782,7 @@ STEPS.b1_sit = { bloque: "Sobre ti", run() {
 STEPS.b1_obj = { bloque: "Sobre ti", run() {
   const vs = vacantes(), v = vac();
   bot("¿Qué puesto o área te gustaría?");
-  if (vs.length) bot(`💡 Hay <b>${vs.length} ${vs.length === 1 ? "vacante abierta" : "vacantes abiertas"}</b> en la Bolsa de Trabajo. Si una te interesa, tócala y preparo tu CV para ella. Si no, escribe el puesto que buscas.`, "", "piensa");
+  if (vs.length) bot(`💡 Hay <b>${vs.length} ${vs.length === 1 ? "vacante abierta" : "vacantes abiertas"}</b> en la Bolsa de Trabajo. Si una te interesa, tócala y preparo tu CV para ella. Si no, escribe el puesto que buscas.`, "", "guino");
   if (vs.length) {
     const h = document.createElement("p"); h.className = "cv-sub"; h.textContent = "Vacantes abiertas ahora"; ctl.appendChild(h);
     tarjetasVacantes(x => { elegirVacante(x); S.eco = `${x.puesto} · ${x.empresa}`;
@@ -1004,7 +1019,7 @@ STEPS.bl_elige = { bloque: "Habilidades blandas", run() {
   const sel = (S.cv.blandas || []).map(b => b.h);
   bot(`Ahora, algo que las empresas piden muchísimo: tus <b>habilidades blandas</b> 🤝 Elige hasta ${CFG.maxBlandas} en las que eres bueno(a) de verdad. Después te pediré un ejemplo de cada una.`);
   const sug = blandasDeVacante();
-  if (sug.length) bot(`🎯 La vacante busca, sobre todo: <b>${e(sug.join(", "))}</b>. Las marqué con una estrella.`, "", "piensa");
+  if (sug.length) bot(`🎯 La vacante busca, sobre todo: <b>${e(sug.join(", "))}</b>. Las marqué con una estrella.`, "", "guino");
   const d = document.createElement("div"); d.className = "cv-opts cv-bl"; d.setAttribute("role", "group"); d.setAttribute("aria-label", "Habilidades blandas");
   const orden = [...sug, ...BLANDAS.filter(b => !sug.includes(b))];
   d.innerHTML = orden.map((b, i) => `<button class="chip-btn" type="button" style="--i:${i}" aria-pressed="${sel.includes(b)}" data-b="${e(b)}"><span aria-hidden="true">${(GUIA[b] || {}).icono || "⭐"}</span>${e(b)}${sug.includes(b) ? ' <span class="cv-star-ic" title="La pide la vacante">★</span>' : ""}</button>`).join("");
@@ -1215,7 +1230,7 @@ STEPS.rev_sit = { bloque: "Tu situación", run() {
   ctl.appendChild(navegacion());
 } };
 STEPS.rev_pdf = { bloque: "Tu PDF", run() {
-  if (S.final) bot(`¡Excelente, ${nom()}! Vamos a darle una última revisada a tu CV antes de que lo envíes. 🔍`, "", "piensa");
+  if (S.final) bot(`¡Excelente, ${nom()}! Vamos a darle una última revisada a tu CV antes de que lo envíes. 🔍`, "", "guino");
   bot(`${S.final ? "Sube" : `¡Perfecto, ${nom()}! Sube`} tu CV en PDF 📄 Si lo tienes en Drive, descárgalo primero como PDF y súbelo aquí.`);
   const d = document.createElement("label"); d.className = "cv-drop";
   const zona = () => { d.innerHTML = `${ICON.up}<b>Toca para elegir tu PDF</b><small>o arrástralo aquí · máximo ${CFG.maxPdfMB} MB</small><input type="file" accept="application/pdf,.pdf" hidden>`; };

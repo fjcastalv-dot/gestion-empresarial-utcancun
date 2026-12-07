@@ -3,26 +3,49 @@
    Usa los mismos tokens, botones y tarjetas del sitio (css/styles.css).
    ========================================================= */
 
-/* ---------- Personaje (hoja de CV con cara) ---------- */
-.cv-av{flex:none;display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;
-  background:radial-gradient(circle at 30% 25%,var(--mint),var(--green) 70%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 4px 10px -4px rgba(0,128,108,.5)}
-.cv-face{width:82%;height:82%;overflow:visible}
-.cv-face .hoja{fill:#fff}
-.cv-face .dobl{fill:#D3F1E6}
-.cv-face .ojos{fill:var(--navy);transform-origin:24px 21px;animation:cvBlink 5s infinite}
-.cv-face .mira{transition:transform .3s var(--ease)}
-.cv-face .mej{fill:#FF9E8F;opacity:.55}
-.cv-face .boca{stroke:var(--navy);stroke-width:1.8;fill:none;stroke-linecap:round;display:none}
-.cv-face .b-wow,.cv-face .b-fiesta{fill:var(--navy);stroke:none}
-.cv-face .mono{fill:var(--green-ink)}
-.cv-av[data-mood=feliz] .b-feliz,.cv-av[data-mood=piensa] .b-piensa,.cv-av[data-mood=wow] .b-wow,.cv-av[data-mood=fiesta] .b-fiesta{display:block}
-.cv-av[data-mood=piensa] .mira{transform:translate(1.2px,-1.6px)}
-.cv-av[data-mood=wow] .ojos{animation:none;transform:scale(1.15)}
-.cv-av[data-mood=fiesta]{animation:cvHop .7s var(--ease)}
+/* ---------- Personaje: Carlos Veraza (hoja de CV de línea, cálida) ---------- */
+.cv-av{--sw:1.5px;flex:none;display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#FFF1E4;overflow:visible;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 4px 10px -5px rgba(26,38,64,.45)}
+.cv-face{width:100%;height:100%;overflow:visible}
+.cv-face path,.cv-face circle,.cv-face ellipse{vector-effect:non-scaling-stroke}
+.cv-face .hoja{fill:#FFFDF9;stroke:#1A2640;stroke-width:var(--sw);stroke-linejoin:round}
+.cv-face .dobl{fill:none;stroke:#1A2640;stroke-width:var(--sw);stroke-linejoin:round}
+.cv-face .renglon{stroke:#39BEA3;stroke-width:var(--sw);stroke-linecap:round}
+.cv-face .corbata{fill:#39BEA3;stroke:#1A2640;stroke-width:calc(var(--sw) * .8);stroke-linejoin:round}
+.cv-face .mej{fill:#FF9E8F;opacity:.75}
+.cv-face .ojos path,.cv-face .cejas path,.cv-face .b-sonrisa,.cv-face .b-piensa,.cv-face .brazo path{fill:none;stroke:#1A2640;stroke-width:var(--sw);stroke-linecap:round}
+.cv-face .ojos circle{fill:#1A2640}.cv-face .ojos .brillo{fill:#fff}
+.cv-face .b-abierta path:first-child{fill:#1A2640;stroke:#1A2640;stroke-width:calc(var(--sw) * .8);stroke-linejoin:round}.cv-face .lengua{fill:#FF8A7A}
+.cv-face .b-wow{fill:#1A2640}
+.cv-face .brazo .mano{fill:#FFFDF9;stroke:#1A2640;stroke-width:calc(var(--sw) * .8);stroke-linejoin:round}
+.cv-face .brazo .dedos{stroke-width:calc(var(--sw) * .8)}
+.cv-face .spark path{fill:none;stroke:#F2B544;stroke-width:var(--sw);stroke-linecap:round}
+.cv-face .ojos,.cv-face .cejas,.cv-face .boca,.cv-face .brazo,.cv-face .spark{display:none}
+.cv-head .cv-av.big,.cv-fab .cv-av{--sw:1.8px}.cv-invite .cv-av{--sw:2.2px}.cv-hero .cv-av.hero{--sw:2.8px}.cv-scan .cv-av{--sw:2.2px}
+/* Qué se ve en cada expresión */
+[data-mood=feliz] .o-sonrie,[data-mood=feliz] .b-abierta,
+[data-mood=saluda] .o-sonrie,[data-mood=saluda] .b-abierta,[data-mood=saluda] .br-saluda,
+[data-mood=guino] .o-guino,[data-mood=guino] .b-sonrisa,[data-mood=guino] .br-pulgar,
+[data-mood=piensa] .o-abiertos,[data-mood=piensa] .c-piensa,[data-mood=piensa] .b-piensa,[data-mood=piensa] .br-piensa,
+[data-mood=wow] .o-abiertos,[data-mood=wow] .c-wow,[data-mood=wow] .b-wow,
+[data-mood=fiesta] .o-sonrie,[data-mood=fiesta] .b-abierta,[data-mood=fiesta] .br-fiesta,[data-mood=fiesta] .spark{display:inline}
+[data-mood=piensa] .o-abiertos{transform:translate(0,-1.5px)}
+/* Animaciones */
+.cv-face .parpado{transform-box:fill-box;transform-origin:center;animation:cvBlink 4.5s infinite}
+.cv-face .br-saluda{transform-box:fill-box;transform-origin:0% 100%;animation:cvWave 1.6s ease-in-out infinite}
+.cv-face .br-pulgar{transform-box:fill-box;transform-origin:0% 100%;animation:cvThumb 1.8s ease-in-out infinite}
+.cv-face .br-piensa .mano{animation:cvSpark 1.2s ease-in-out infinite alternate}.cv-face .br-piensa .mano:nth-child(2){animation-delay:.3s}.cv-face .br-piensa .mano:nth-child(3){animation-delay:.6s}
+.cv-face .spark{animation:cvSpark 1s ease-in-out infinite alternate}
+.cv-av[data-mood=fiesta]{animation:cvHop .8s var(--ease) 2}
+.cv-av[data-mood=wow]{animation:cvShakeAv .45s}
 @keyframes cvBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes cvWave{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(10deg)}}
+@keyframes cvThumb{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes cvTap{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes cvSpark{from{opacity:.4}to{opacity:1}}
 @keyframes cvHop{0%{transform:none}35%{transform:translateY(-4px) rotate(-6deg)}70%{transform:translateY(0) rotate(4deg)}100%{transform:none}}
-@keyframes cvWave{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(-12deg)}20%,40%{transform:rotate(10deg)}}
-.cv-av.wave{animation:cvWave 2.6s ease-in-out 1s 2;transform-origin:50% 90%}
+@keyframes cvShakeAv{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+@keyframes cvWaveAv{0%,60%,100%{transform:rotate(0)}10%,30%{transform:rotate(-12deg)}20%,40%{transform:rotate(10deg)}}
 
 /* ---------- Botón flotante ---------- */
 .cv-fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:70;
@@ -111,7 +134,7 @@
 /* Bienvenida */
 .cv-hero{text-align:center;padding:18px 16px 16px;border-radius:20px;background:linear-gradient(160deg,var(--mist),#fff 70%);border:1px solid #CFEDE1}
 .cv-hero .cv-av.hero{width:84px;height:84px;margin-bottom:8px;animation:cvFloat 3.2s ease-in-out infinite}
-.cv-hero .cv-av.hero.wave{animation:cvWave 2.6s ease-in-out .6s 1,cvFloat 3.2s ease-in-out 3.2s infinite}
+
 @keyframes cvFloat{50%{transform:translateY(-5px)}}
 .cv-hero h3{font-size:1.2rem}
 .cv-hero p{font-size:.9rem;color:var(--muted);margin-top:4px}
@@ -348,7 +371,7 @@
 .cvv-doc p{margin:2px 0}
 
 @media (prefers-reduced-motion:reduce){
-  .cv-panel,.cv-msg,.cv-blk,.cv-opt,.cv-vac,.cv-opts .chip-btn,.cv-ctl > *,.cv-alert,.cv-line,.cv-tag.pop,.cv-fab,.cv-av,.cv-face .ojos,.cv-steps li.cur,.cv-prog .bar i,.cv-online,.cv-hero .cv-av.hero,.cv-mbar i{animation:none!important}
+  .cv-panel,.cv-msg,.cv-blk,.cv-opt,.cv-vac,.cv-opts .chip-btn,.cv-ctl > *,.cv-alert,.cv-line,.cv-tag.pop,.cv-fab,.cv-av,.cv-face *,.cv-steps li.cur,.cv-prog .bar i,.cv-online,.cv-hero .cv-av.hero,.cv-mbar i{animation:none!important}
   .cv-fab,.cv-prog .bar i,.cv-meter i,.cv-sp{transition:none}
 }
 
