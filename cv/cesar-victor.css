@@ -68,8 +68,11 @@
 .cv-online{width:8px;height:8px;border-radius:50%;background:#4BE0B5;box-shadow:0 0 0 0 rgba(75,224,181,.6);animation:cvDot 2s infinite}
 #cvStatus.typing span{font-style:italic}
 @keyframes cvDot{0%{box-shadow:0 0 0 0 rgba(75,224,181,.6)}70%{box-shadow:0 0 0 7px rgba(75,224,181,0)}100%{box-shadow:0 0 0 0 rgba(75,224,181,0)}}
-.cv-head .cv-x{margin-left:auto;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;display:grid;place-items:center;flex:none;transition:background .2s,transform .2s}
+.cv-head .cv-x{margin-left:6px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;display:grid;place-items:center;flex:none;transition:background .2s,transform .2s}
 .cv-head .cv-x:hover{background:rgba(255,255,255,.26);transform:rotate(90deg)}
+.cv-head > div{flex:1;min-width:0}
+.cv-head .cv-home:hover{transform:translateY(-2px)}
+.cv-head .cv-x[hidden]{display:none}
 .cv-head .cv-x svg{width:18px;height:18px}
 
 /* Progreso: pasos con íconos + barra */

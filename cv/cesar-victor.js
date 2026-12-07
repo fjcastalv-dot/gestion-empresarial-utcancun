@@ -58,6 +58,7 @@ const avatar = (mood = "feliz", cls = "") => `<span class="cv-av ${cls}" data-mo
 
 /* ---------------- Estructura del asistente ---------------- */
 const ICON = {
+  home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3-3 3 3"/></svg>',
   dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>'
@@ -66,7 +67,8 @@ document.body.insertAdjacentHTML("beforeend", `
 <button class="cv-fab" id="cvFab" type="button" aria-haspopup="dialog" aria-controls="cvPanel">${avatar("feliz", "wave")}<span class="long">Arma tu CV con Carlos Veraza</span><span class="short">Arma tu CV</span><span class="cv-tease" aria-hidden="true">¿Te ayudo con tu CV? 👋</span></button>
 <section class="cv-panel" id="cvPanel" role="dialog" aria-modal="false" aria-labelledby="cvTitle" hidden>
   <header class="cv-head">${avatar("feliz", "big")}<div><b id="cvTitle">Carlos Veraza</b><small id="cvStatus"><i class="cv-online"></i><span>Asistente de CV · UT Cancún</span></small></div>
-    <button class="cv-x" type="button" id="cvClose" aria-label="Cerrar el asistente">${ICON.x}</button></header>
+    <button class="cv-x cv-home" type="button" id="cvHome" aria-label="Ir al menú principal" title="Menú principal">${ICON.home}</button>
+    <button class="cv-x" type="button" id="cvClose" aria-label="Cerrar el asistente" title="Cerrar">${ICON.x}</button></header>
   <div class="cv-prog" id="cvProg"><div class="lbl"><span id="cvBlock"></span><span id="cvPct"></span></div>
     <ol class="cv-steps" id="cvSteps" aria-hidden="true"></ol>
     <div class="bar" role="progressbar" aria-labelledby="cvBlock" aria-valuemin="0" aria-valuemax="100" id="cvBarWrap"><i id="cvBar"></i></div></div>
@@ -188,6 +190,7 @@ function pintar() {
   colaHasta = performance.now() + (S.eco ? 220 : 0);
   msgs.innerHTML = ""; ctl.innerHTML = ""; dock.innerHTML = ""; body.scrollTop = 0; ancla = null; animo("feliz");
   progreso(st.bloque);
+  $("cvHome").hidden = ["inicio", "menu"].includes(base(S.step)) || !S.nombre;
   if (S.eco) { yo(S.eco); S.eco = ""; }
   if (S.flash) { bot(S.flash, "cheer", S.flashMood || "fiesta"); S.flash = ""; S.flashMood = ""; }
   if (S.animo) { bot(e(ANIMO[S.cheer++ % ANIMO.length].replace("{nombre}", S.nombre || "")), "cheer", "fiesta"); S.animo = false; }
@@ -687,10 +690,12 @@ STEPS.inicio = { bloque: "", run() {
 } };
 STEPS.menu = { bloque: "", run() {
   bot(`¡Mucho gusto, ${nom()}! 🙌 ¿Qué hacemos hoy?`, "", "fiesta");
-  const n = vacantes().length;
+  const n = vacantes().length, ret = S.retomar && STEPS[base(S.retomar)] ? S.retomar : "";
+  if (ret) botones([["Seguir donde me quedé", "seguir", `Íbamos en ${STEPS[base(ret)].bloque}; tu avance está guardado.`, "↩️"]], () => { S.retomar = ""; S.eco = "Seguir donde me quedé"; go(ret); }, { col: true });
   botones([["Crear mi CV desde cero", "crear", "Te guío paso a paso y lo descargas en Word.", "✍️"], ["Revisar el CV que ya tengo", "revisar", "Sube tu PDF y te digo qué mejorar.", "🔍"],
     ["Preparar mi CV para una vacante", "vacante", n ? `${n} ${n === 1 ? "vacante abierta" : "vacantes abiertas"} en la Bolsa de Trabajo.` : "Ajusta tu CV a lo que pide la empresa.", "🎯"]], (o, t) => {
     S.eco = t; S.final = false;
+    S.retomar = "";
     if (o === "crear") { S.modo = "crear"; S.vacId = ""; go("b1_nombre"); }
     if (o === "revisar") { S.modo = "revisar"; S.vacId = ""; go("rev_sit"); }
     if (o === "vacante") { S.modo = "vacante"; go("vac_lista"); }
@@ -1350,6 +1355,13 @@ function revisarSeccion() {
 if (vistaBolsa) new MutationObserver(revisarSeccion).observe(vistaBolsa, { attributes: true, attributeFilter: ["hidden"] });
 revisarSeccion();
 $("cvClose").addEventListener("click", cerrar);
+/* Botón de inicio: vuelve al menú principal sin borrar nada (el avance y el CV siguen guardados) */
+$("cvHome").addEventListener("click", () => {
+  const st = STEPS[base(S.step)];
+  if (st && (BLOQUES_CREAR.includes(st.bloque) || BLOQUES_REV.includes(st.bloque)) && base(S.step) !== "rev_res") S.retomar = S.step;
+  S.hist = []; S.editando = ""; S.final = false; S.resume = ""; S.eco = ""; S.flash = "";
+  S.step = S.nombre ? "menu" : "inicio"; guardar(); ultimo = ""; pintar();
+});
 panel.addEventListener("keydown", ev => { if (ev.key === "Escape") cerrar(); });
 document.addEventListener("click", ev => {
   const b = ev.target.closest("[data-cv-vac]"); if (b) { abrirConVacante(b.dataset.cvVac); return; }
