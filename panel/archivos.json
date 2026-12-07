@@ -1,6 +1,10 @@
 [
  "README.md",
  "css/styles.css",
+ "cv/cesar-victor.css",
+ "cv/cesar-victor.js",
+ "cv/generar-docx.js",
+ "cv/reglas-revision.js",
  "docs/Agenda-Estadias-ENE-ABR-2027.pdf",
  "docs/Carta-de-Liberacion-de-Estadias-Profesionales.doc",
  "img/beneficios/city-express-junior-1.jpg",
@@ -33,5 +37,10 @@
  "panel/index.html",
  "panel/panel.css",
  "panel/panel.js",
- "panel/zip.js"
+ "panel/zip.js",
+ "vendor/docx/LICENSE",
+ "vendor/docx/docx.umd.js",
+ "vendor/pdfjs/LICENSE",
+ "vendor/pdfjs/pdf.min.js",
+ "vendor/pdfjs/pdf.worker.min.js"
 ]

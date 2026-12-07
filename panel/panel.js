@@ -380,6 +380,10 @@ const VAC_FIELDS = () => [
   { k: "sueldo", label: "Sueldo", half: true, ph: "$12,000 mensuales" },
   { k: "dirigida", label: "Dirigida a", half: true, ph: "Egresados, estudiantes…" },
   { k: "fecha", type: "date", label: "Fecha de publicación", half: true },
+  { k: "activa", type: "check", label: "Vacante activa (si la desmarcas, se oculta de la página y de César Víctor sin borrarla)" },
+  { k: "obligatorios", type: "lines", label: "Requisitos obligatorios (para César Víctor)", help: "Uno por renglón. César Víctor preguntará por cada uno." },
+  { k: "deseables", type: "lines", label: "Requisitos deseables (para César Víctor)", help: "Uno por renglón. Opcional." },
+  { k: "palabrasClave", type: "lines", label: "Palabras clave", help: "Una por renglón: las palabras del anuncio que César Víctor buscará en el CV." },
   { k: "funciones", type: "lines", label: "Funciones", help: "Una por renglón. Opcional." },
   { k: "requisitos", type: "lines", label: "Requisitos", help: "Una por renglón. Opcional." },
   { k: "ofrecemos", type: "lines", label: "Ofrecemos", help: "Una por renglón. Opcional." }
@@ -402,13 +406,20 @@ RENDER.vacantes = el => {
     howto(["Haz clic en <b>Agregar vacante</b>.", "Sube el <b>cartel</b> (imagen JPG o PNG). El panel lo optimiza para que cargue rápido.", "Escribe el <b>puesto</b> y la <b>empresa</b>, y marca las <b>divisiones</b> afines.", "Haz clic en <b>Guardar</b>. Para quitar una vacante vencida usa <b>Eliminar</b>.", "Cuando termines, revisa con <b>Ver como</b> y luego <b>Publicar cambios</b>."]) +
     (L.length ? `<div class="cards">${L.map((v, i) => `<article class="card">
       <div class="thumb">${v.flyer ? `<img src="${esc(srcOf(v.flyer))}" alt="" loading="lazy">` : `<span class="none">Sin cartel</span>`}</div>
-      <div class="info">${v.fecha ? `<span class="tag">Publicada ${esc(fmtDate(v.fecha))}</span>` : ""}<h3>${esc(v.puesto)}</h3><p>${esc(v.empresa)}</p><p>${[].concat(v.div || []).map(k => esc(S.data.DIVS[k]?.n || k)).join(" · ")}</p></div>
+      <div class="info">${v.activa === false ? `<span class="tag" style="background:var(--band);color:var(--muted)">Inactiva</span>` : ""}${v.fecha ? `<span class="tag">Publicada ${esc(fmtDate(v.fecha))}</span>` : ""}<h3>${esc(v.puesto)}</h3><p>${esc(v.empresa)}</p><p>${[].concat(v.div || []).map(k => esc(S.data.DIVS[k]?.n || k)).join(" · ")}</p></div>
       <div class="acts"><button class="btn sm ghost" data-a="edit" data-i="${i}">${ICON.edit}Editar</button><button class="btn sm ghost" data-a="up" data-i="${i}" title="Subir">${ICON.up}</button><button class="btn sm ghost" data-a="down" data-i="${i}" title="Bajar">${ICON.down}</button><button class="btn sm ghost" data-a="del" data-i="${i}" style="color:var(--danger)">${ICON.del}Eliminar</button></div>
     </article>`).join("")}</div>` : `<div class="empty">No hay vacantes. La página mostrará un aviso de que pronto habrá nuevas.</div>`);
   const form = i => openForm({
     title: i == null ? "Nueva vacante" : "Editar vacante", fields: VAC_FIELDS(),
-    values: i == null ? { fecha: todayISO() } : L[i],
-    onSave: (out, files) => saveItem({ list: L, i, out, files, folder: "img/vacantes", file: "js/datos.js", what: "Vacante", name: `${out.empresa} ${out.puesto}` }) || RENDER.vacantes(el)
+    values: i == null ? { fecha: todayISO(), activa: true } : { ...L[i], activa: L[i].activa !== false },
+    onSave: (out, files) => {
+      const activa = !!out.activa;
+      saveItem({ list: L, i, out, files, folder: "img/vacantes", file: "js/datos.js", what: "Vacante", name: `${out.empresa} ${out.puesto}` });
+      const v = L[i == null ? 0 : i];
+      v.activa = activa;                                   // se guarda true o false explícito
+      if (!v.id) v.id = `${slug(v.puesto)}-${uid()}`;      // identificador para César Víctor
+      RENDER.vacantes(el);
+    }
   });
   $("#vAdd").onclick = () => form(null);
   el.querySelector(".cards")?.addEventListener("click", async e => {

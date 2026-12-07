@@ -34,38 +34,57 @@ const BENEFICIOS = [
   {empresa:"Mr. Pampas", tipo:"Restaurantes", detalle:"Rodizio adulto a $399", flyer:"img/beneficios/mr-pampas.jpg"}
 ];
 
-/* Vacantes publicadas. Campos:
-   puesto, empresa  → obligatorios
-   div              → división o divisiones afines: "eca", "ing", "tur", "gas" (una o varias entre corchetes)
-   ubicacion, sueldo, dirigida, fecha ("AAAA-MM-DD", fecha de publicación) → opcionales
-   flyer            → opcional: ruta del cartel en img/vacantes/ (se muestra completo y se amplía al hacer clic)
-   funciones, requisitos, ofrecemos → listas opcionales; se muestran en "Ver detalles" solo si la vacante no tiene cartel
-   Para quitar una vacante, borra su bloque { ... } completo (incluida la coma final). */
+/* Vacantes publicadas (sección Bolsa de trabajo y asistente César Víctor).
+   PLANTILLA para una vacante nueva (copia, pega y llena; los campos marcados con * son obligatorios):
+   {
+     id:"puesto-empresa-001",          // * identificador único, sin espacios ni acentos
+     activa:true,                       // false = se oculta de la página y del asistente sin borrarla
+     puesto:"Auxiliar de Mercadotecnia", empresa:"Nombre de la empresa",   // *
+     flyer:"img/vacantes/archivo.jpg",  // cartel (imagen) de la vacante
+     div:["eca"],                       // divisiones: eca, ing, tur, gas
+     ubicacion:"Cancún, Q. Roo", modalidad:"Presencial", sueldo:"", dirigida:"", fecha:"AAAA-MM-DD",
+     obligatorios:["Excel intermedio"], deseables:["Canva"],                 // requisitos que pregunta César Víctor
+     funciones:["Crear contenido para redes"], requisitos:[], ofrecemos:[],
+     palabrasClave:["Excel","redes sociales"]                                // palabras que buscará en el CV
+   }
+   Si una vacante no tiene obligatorios ni deseables, César Víctor solo usa el puesto y la empresa. */
 const VACANTES = [
   {
+    id:"vanderlande-tecnico-electromecanico", activa:true,
     puesto:"Técnico electromecánico y auxiliar de mantenimiento", empresa:"Vanderlande", flyer:"img/vacantes/vanderlande-tecnico-electromecanico.jpg", div:["ing"],
     ubicacion:"Aeropuerto de Cancún", sueldo:"$12,000 a $13,200 brutos al mes", fecha:"2026-11-05",
     requisitos:["Mantenimiento preventivo y correctivo (deseable)","Disponibilidad para rolar turnos"],
-    ofrecemos:["Primeros 3 meses: prestaciones de ley (seguro social, 12 días de vacaciones el primer año, 15 días de aguinaldo y 25 % de prima vacacional)","Apoyo de transporte de $54 netos por día laborado","Apoyo de reubicación de $3,500 netos mensuales por 2 meses","A partir del 4.º mes: vales de despensa de $1,000 mensuales, fondo de ahorro de $300 mensuales, bono de asistencia y puntualidad del 5 % del sueldo y seguro de vida"]
+    ofrecemos:["Primeros 3 meses: prestaciones de ley (seguro social, 12 días de vacaciones el primer año, 15 días de aguinaldo y 25 % de prima vacacional)","Apoyo de transporte de $54 netos por día laborado","Apoyo de reubicación de $3,500 netos mensuales por 2 meses","A partir del 4.º mes: vales de despensa de $1,000 mensuales, fondo de ahorro de $300 mensuales, bono de asistencia y puntualidad del 5 % del sueldo y seguro de vida"],
+    obligatorios:["Disponibilidad para rolar turnos"], deseables:["Mantenimiento preventivo y correctivo"],
+    palabrasClave:["mantenimiento preventivo","mantenimiento correctivo","electromecánico","turnos"]
   },
   {
+    id:"aguakan-analista-capacitacion", activa:true,
     puesto:"Analista de capacitación y desarrollo organizacional", empresa:"Aguakan", flyer:"img/vacantes/aguakan-analista-capacitacion.jpg", div:["eca"],
     dirigida:"Egresados", fecha:"2026-11-05",
     requisitos:["Licenciatura concluida en Psicología, Psicopedagogía o Administración (indispensable)","Manejo de vehículo estándar (indispensable)","Manejo de Excel avanzado","Experiencia en NOM-035, clima laboral, programas de salud mental laboral, manejo de estrés laboral, planes de sucesión y metodología GPTW","Disponibilidad de horario"],
-    ofrecemos:["90 días de utilidades","Fondo de ahorro","Plan de desarrollo","Vales de despensa"]
+    ofrecemos:["90 días de utilidades","Fondo de ahorro","Plan de desarrollo","Vales de despensa"],
+    obligatorios:["Licenciatura concluida en Psicología, Psicopedagogía o Administración","Manejo de vehículo estándar","Manejo de Excel avanzado","Experiencia en NOM-035, clima laboral, programas de salud mental laboral, manejo de estrés laboral, planes de sucesión y metodología GPTW","Disponibilidad de horario"], deseables:[],
+    palabrasClave:["Excel","NOM-035","clima laboral","capacitación","desarrollo organizacional","planes de sucesión","GPTW"]
   },
   {
+    id:"aguakan-tecnico-administrativo", activa:true,
     puesto:"Técnico administrativo", empresa:"Aguakan", flyer:"img/vacantes/aguakan-tecnico-administrativo.jpg", div:["eca"],
     ubicacion:"Cancún, Q. Roo", fecha:"2026-11-05",
     requisitos:["Bachillerato concluido","Experiencia administrativa","Manejo de paquetería Office","Licencia de conducir vigente","Manejo de motocicleta estándar y automóvil (indispensable)","Disponibilidad para trabajo en campo y oficina","Radicar en Cancún, Q. Roo"],
-    ofrecemos:["90 días de utilidades","Fondo de ahorro","Plan de desarrollo","Vales de despensa"]
+    ofrecemos:["90 días de utilidades","Fondo de ahorro","Plan de desarrollo","Vales de despensa"],
+    obligatorios:["Bachillerato concluido","Experiencia administrativa","Manejo de paquetería Office","Licencia de conducir vigente","Manejo de motocicleta estándar y automóvil","Disponibilidad para trabajo en campo y oficina","Radicar en Cancún, Q. Roo"], deseables:[],
+    palabrasClave:["administrativo","Office","licencia de conducir","trabajo en campo"]
   },
   {
+    id:"avasa-customer-experience", activa:true,
     puesto:"Customer Experience", empresa:"AVASA (Hertz, Dollar, Thrifty, Firefly)", flyer:"img/vacantes/avasa-customer-experience.jpg", div:["tur","eca"],
     ubicacion:"Cancún", fecha:"2026-11-05",
     funciones:["Brindar atención personalizada a los clientes","Verificar reservaciones y documentación","Atender dudas e incidencias y dar seguimiento","Orientar al cliente durante la entrega del vehículo"],
     requisitos:["Inglés intermedio-avanzado (indispensable)","Disponibilidad de horario","Actitud de servicio y trato amable con el cliente"],
-    ofrecemos:["Prestaciones de ley","Capacitación continua","Oportunidades de crecimiento","Excelente ambiente de trabajo"]
+    ofrecemos:["Prestaciones de ley","Capacitación continua","Oportunidades de crecimiento","Excelente ambiente de trabajo"],
+    obligatorios:["Inglés intermedio-avanzado","Disponibilidad de horario","Actitud de servicio y trato amable con el cliente"], deseables:[],
+    palabrasClave:["inglés","atención personalizada","reservaciones","incidencias","servicio al cliente"]
   }
 ];
 const TEL = "+529988811900";

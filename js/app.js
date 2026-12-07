@@ -129,6 +129,17 @@ document.querySelectorAll("[data-fecha-lista]").forEach(el => el.textContent = F
 })();
 
 /* ================= VACANTES ================= */
+/* Postulación por correo: única función que arma el enlace «Postularme».
+   La usan las tarjetas de vacantes y el asistente César Víctor (cv/cesar-victor.js). */
+function postularHref(v){
+  const subj=encodeURIComponent(`Postulación para vacante ${v.puesto}`);
+  const body=encodeURIComponent(`Hola, equipo de Bolsa de Trabajo UT Cancún:\r\n\r\nMe interesa postularme a la vacante "${v.puesto}" de ${v.empresa}.\r\n\r\nAutorizo que se comparta mi CV para la vacante.\r\n\r\n>> IMPORTANTE: antes de enviar este correo, anexa tu CV en formato PDF.\r\n`);
+  return `mailto:bolsadetrabajo@utcancun.edu.mx?subject=${subj}&body=${body}`;
+}
+window.postularHref = postularHref;
+/* Vacantes visibles: las que no tienen activa:false */
+const vacantesActivas = () => VACANTES.filter(v => v.activa !== false);
+window.vacantesActivas = vacantesActivas;
 (function vacantes(){
   let f="";
   const chips=$("#vacChips");
@@ -138,12 +149,10 @@ document.querySelectorAll("[data-fecha-lista]").forEach(el => el.textContent = F
   const fFecha = iso => { const d=day(iso); return `${d.getDate()} ${MESES[d.getMonth()]} ${d.getFullYear()}`; };
   const lista = (t,arr) => arr&&arr.length ? `<div class="vac-block"><h4>${t}</h4><ul>${arr.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
   const render=()=>{
-    const list = VACANTES.filter(v=>!f||divsOf(v).includes(f));
+    const list = vacantesActivas().filter(v=>!f||divsOf(v).includes(f));
     $("#vacCount").textContent = `${list.length} ${list.length===1?"vacante":"vacantes"}`;
     $("#vacList").innerHTML = list.length ? list.map((v,i)=>{
       const ds=divsOf(v); const c=ds.length?DIVS[ds[0]].c:"var(--green)";
-      const subj=encodeURIComponent(`Postulación para vacante ${v.puesto}`);
-      const body=encodeURIComponent(`Hola, equipo de Bolsa de Trabajo UT Cancún:\r\n\r\nMe interesa postularme a la vacante "${v.puesto}" de ${v.empresa}.\r\n\r\nAutorizo que se comparta mi CV para la vacante.\r\n\r\n>> IMPORTANTE: antes de enviar este correo, anexa tu CV en formato PDF.\r\n`);
       const pills=[v.ubicacion,v.modalidad,v.dirigida].filter(Boolean).map(x=>`<span class="pill">${esc(x)}</span>`).join("");
       // Si la vacante tiene cartel, la información ya está en él y no se muestra "Ver detalles"
       const det = lista("Funciones",v.funciones)+lista("Requisitos",v.requisitos)+lista("Ofrecemos",v.ofrecemos);
@@ -154,7 +163,7 @@ document.querySelectorAll("[data-fecha-lista]").forEach(el => el.textContent = F
         ${v.sueldo?`<p class="pay num">${esc(v.sueldo)}</p>`:""}
         ${pills?`<div class="facts">${pills}</div>`:""}
         ${det && !v.flyer?`<details class="vac-more"><summary>Ver detalles</summary><div class="vac-body">${det}</div></details>`:""}
-        <div class="vac-foot"><a class="btn btn-primary" href="mailto:bolsadetrabajo@utcancun.edu.mx?subject=${subj}&body=${body}" aria-label="Postularme a ${esc(v.puesto)}">Postularme</a><p class="note">Se abre tu correo con el asunto listo. Recuerda anexar tu CV. <a href="#privacidad">Aviso de privacidad</a></p></div></div></article>`;
+        <div class="vac-foot"><div class="vac-acts"><a class="btn btn-primary" href="${postularHref(v)}" aria-label="Postularme a ${esc(v.puesto)}">Postularme</a><button class="btn btn-ghost cv-vac-btn" type="button" data-cv-vac="${esc(v.id||"")}" aria-label="Preparar mi CV para la vacante ${esc(v.puesto)} con César Víctor">Preparar mi CV para esta vacante</button></div><p class="note">Se abre tu correo con el asunto listo. Recuerda anexar tu CV. <a href="#privacidad">Aviso de privacidad</a></p></div></div></article>`;
     }).join("") : `<div class="empty" style="grid-column:1/-1">No hay vacantes publicadas para esta división por ahora. Únete al canal de WhatsApp de Bolsa de Trabajo para enterarte primero.</div>`;
   };
   // Visor del cartel a pantalla completa

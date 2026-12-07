@@ -116,6 +116,18 @@ git push
 
 ---
 
+## 🤖 César Víctor, asistente de CV (carpeta `cv/`)
+
+Asistente para crear y revisar CV, sin IA, sin servidor y sin costo: todo corre en el navegador del estudiante.
+
+- `cv/cesar-victor.js` → conversación, pasos, guardado y postulación.
+- `cv/reglas-revision.js` → ✏️ **todo lo editable**: catálogo de carreras (`[COMPLETAR CATÁLOGO OFICIAL]`), pesos de la calificación, explicaciones «¿Por qué?», verbos, frases genéricas, datos sensibles y ortografía.
+- `cv/generar-docx.js` → orden del CV y archivo .docx.
+- `cv/cesar-victor.css` → estilos (usa los colores del sitio).
+- `vendor/pdfjs/` (Mozilla pdf.js, Apache 2.0) y `vendor/docx/` (docx, MIT): librerías guardadas en el proyecto, sin CDN.
+
+Las vacantes ahora aceptan `id`, `activa`, `obligatorios`, `deseables` y `palabrasClave` (ver la plantilla en `js/datos.js`). El panel ya tiene esos campos.
+
 ## Cómo actualizar el contenido
 
 Para editar un archivo desde GitHub: ábrelo, haz clic en el ícono del lápiz (✏️ **Edit this file**), haz el cambio y guarda con **Commit changes**. El sitio se actualiza solo en 1 a 3 minutos.
