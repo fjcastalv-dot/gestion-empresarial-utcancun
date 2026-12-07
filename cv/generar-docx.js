@@ -34,9 +34,19 @@ function estructura(cv, vacante) {
   const S = {};
   if (cv.perfil) S.perfil = { titulo: "Perfil profesional", items: [{ texto: cv.perfil }] };
   const hab = (cv.skills || []).filter(Boolean), idi = (cv.idiomas || []).filter(i => i.idioma);
-  if (hab.length || idi.length) S.habilidades = { titulo: "Habilidades y herramientas", items: [
-    ...(hab.length ? [{ texto: hab.join(" · ") }] : []),
-    ...(idi.length ? [{ texto: "Idiomas: " + idi.map(i => `${i.idioma}${i.nivel ? " (" + i.nivel + ")" : ""}`).join(" · ") }] : [])] };
+  if (hab.length || idi.length) {
+    // Agrupa por categoría (Ofimática, Inteligencia artificial…) cuando hay variedad
+    const R = window.CV_REGLAS, cats = Object.keys(R.CV_CONFIG.herramientas).concat("Otras"), grupos = {};
+    hab.forEach(h => { const c = R.categoriaDe(h); (grupos[c] ||= []).push(h); });
+    const usos = (cv.usosIA || []).filter(Boolean).map(u => u.charAt(0).toLowerCase() + u.slice(1));
+    const conUsos = (c, lst) => lst.join(" · ") + (c === "Inteligencia artificial" && usos.length ? ` (${usos.join(", ")})` : "");
+    const usadas = cats.filter(c => grupos[c]);
+    const items = usadas.length > 1 || (usadas[0] === "Inteligencia artificial")
+      ? usadas.map(c => ({ etiqueta: c === "Otras" ? "Otras herramientas" : c, texto: conUsos(c, grupos[c]) }))
+      : (hab.length ? [{ texto: hab.join(" · ") }] : []);
+    if (idi.length) items.push({ etiqueta: "Idiomas", texto: idi.map(i => `${i.idioma}${i.nivel ? " (" + i.nivel + ")" : ""}`).join(" · ") });
+    S.habilidades = { titulo: "Habilidades y herramientas", items };
+  }
   // Habilidades blandas, siempre con su evidencia
   const bl = (cv.blandas || []).filter(b => b.h && b.ej);
   if (bl.length) S.blandas = { titulo: "Habilidades blandas", items: [{ vinetas: bl.map(b => `${b.h}: ${b.ej}`) }] };
@@ -67,7 +77,7 @@ function vistaPrevia(cv, vacante) {
     ${d.secciones.map(s => `<section><h4>${e(s.titulo)}</h4>${s.items.map(it => `
       ${it.titulo || it.fechas ? `<div class="cvv-row"><b>${e(it.titulo || "")}</b><span>${e(it.fechas || "")}</span></div>` : ""}
       ${it.sub ? `<p class="cvv-sub">${e(it.sub)}</p>` : ""}
-      ${it.texto ? `<p>${e(it.texto)}</p>` : ""}
+      ${it.texto ? `<p>${it.etiqueta ? `<b>${e(it.etiqueta)}:</b> ` : ""}${e(it.texto)}</p>` : ""}
       ${it.vinetas && it.vinetas.length ? `<ul>${it.vinetas.map(v => `<li>${s.titulo === "Habilidades blandas" ? e(v).replace(/^([^:]+:)/, "<b>$1</b>") : e(v)}</li>`).join("")}</ul>` : ""}`).join("")}</section>`).join("")}
   </div>`;
 }
@@ -105,7 +115,7 @@ async function generarDocx(cv, vacante) {
       if (it.titulo || it.fechas) kids.push(new Paragraph({ tabStops: [{ type: TabStopType.RIGHT, position: ANCHO }], spacing: { before: 80, after: 0 },
         children: [run(it.titulo || "", { bold: true }), ...(it.fechas ? [run("\t" + it.fechas)] : [])] }));
       if (it.sub) kids.push(new Paragraph({ children: [run(it.sub, { italics: true })], spacing: { after: 20 } }));
-      if (it.texto) kids.push(new Paragraph({ children: [run(it.texto)], spacing: { after: 40 } }));
+      if (it.texto) kids.push(new Paragraph({ children: [...(it.etiqueta ? [run(it.etiqueta + ": ", { bold: true })] : []), run(it.texto)], spacing: { after: 40 } }));
       (it.vinetas || []).forEach(v => {
         const m = s.titulo === "Habilidades blandas" && v.match(/^([^:]+:)(.*)$/);
         kids.push(new Paragraph({ numbering: { reference: "vinetas", level: 0 }, spacing: { after: 20 },
@@ -134,7 +144,7 @@ function nombreArchivo(cv, vacante) {
 /* Texto plano del CV (para palabras clave y revisión) */
 function textoPlano(cv, vacante) {
   const d = estructura(cv, vacante);
-  return [d.encabezado.nombre, d.encabezado.objetivo, d.encabezado.contacto, ...d.secciones.flatMap(s => [s.titulo, ...s.items.flatMap(i => [i.titulo, i.sub, i.fechas, i.texto, ...(i.vinetas || [])])])].filter(Boolean).join("\n");
+  return [d.encabezado.nombre, d.encabezado.objetivo, d.encabezado.contacto, ...d.secciones.flatMap(s => [s.titulo, ...s.items.flatMap(i => [i.titulo, i.sub, i.fechas, i.etiqueta ? i.etiqueta + ": " + i.texto : i.texto, ...(i.vinetas || [])])])].filter(Boolean).join("\n");
 }
 
 window.CV_DOCX = { estructura, vistaPrevia, generarDocx, nombreArchivo, textoPlano, futuro, fecha };

@@ -17,28 +17,92 @@ const CV_CONFIG = {
   ],
   niveles: ["TSU", "Licenciatura", "Ingeniería"],
   situaciones: ["Estudiante", "En estadía", "Egresado(a) reciente", "Con experiencia laboral"],
-  herramientas: ["Excel", "Word", "PowerPoint", "Canva", "Google Workspace", "Meta Business Suite", "Photoshop", "Opera PMS", "SAP", "CRM"],
+  // Herramientas por categoría. El orden de las categorías se ajusta a la carrera (ver herramientasPorCarrera).
+  herramientas: {
+    "Ofimática": ["Excel", "Word", "PowerPoint", "Google Workspace", "Microsoft Teams"],
+    "Inteligencia artificial": ["ChatGPT", "Microsoft Copilot", "Gemini", "Claude", "Canva IA", "Meta AI", "Perplexity"],
+    "Diseño y contenido": ["Canva", "Photoshop", "Illustrator", "CapCut", "Figma"],
+    "Marketing digital": ["Meta Business Suite", "Google Analytics", "Google Ads", "Mailchimp", "TikTok"],
+    "Gestión y datos": ["Power BI", "SAP", "HubSpot", "Salesforce", "CONTPAQi"],
+    "Turismo y hotelería": ["Opera PMS", "Amadeus", "Sabre", "Booking Extranet"],
+    "Tecnología": ["HTML y CSS", "JavaScript", "Python", "SQL", "Git y GitHub", "WordPress"]
+  },
+  iconosHerramientas: { "Ofimática": "📊", "Inteligencia artificial": "🤖", "Diseño y contenido": "🎨", "Marketing digital": "📣", "Gestión y datos": "📈", "Turismo y hotelería": "🏨", "Tecnología": "💻", "Otras": "🧰" },
+  // Categorías que se muestran primero según la carrera (las demás quedan debajo).
+  herramientasPorCarrera: {
+    "Gestión y Desarrollo Turístico": ["Turismo y hotelería", "Ofimática", "Inteligencia artificial", "Marketing digital"],
+    "Informática": ["Tecnología", "Inteligencia artificial", "Ofimática", "Gestión y datos"],
+    "Negocios y Mercadotecnia": ["Marketing digital", "Diseño y contenido", "Inteligencia artificial", "Ofimática", "Gestión y datos"]
+  },
+  // Para qué usa la IA (se muestra en el CV entre paréntesis)
+  usosIA: ["Redactar borradores", "Investigar y resumir información", "Crear imágenes o diseños", "Analizar datos", "Preparar presentaciones", "Programar", "Traducir textos"],
   nivelesIdioma: ["A1", "A2", "B1", "B2", "C1", "C2", "Nativo"],
   // Habilidades blandas: lo que más piden hoy las empresas. Cada una con un ejemplo «con evidencia».
   blandas: {
-    "Comunicación": "Presenté el proyecto integrador ante 3 docentes y 40 compañeros.",
-    "Trabajo en equipo": "Coordiné con 4 compañeros la logística de la feria de emprendimiento.",
-    "Liderazgo": "Dirigí a un equipo de 5 personas para organizar un evento de 150 asistentes.",
-    "Resolución de problemas": "Resolví quejas de huéspedes en recepción en menos de 10 minutos.",
-    "Servicio al cliente": "Atendí a 30 clientes al día en temporada alta, sin quejas registradas.",
-    "Organización y manejo del tiempo": "Combiné estudios y trabajo de medio tiempo entregando todos mis proyectos a tiempo.",
-    "Adaptabilidad": "Cubrí 3 áreas distintas del hotel durante mi estadía según la necesidad del día.",
-    "Negociación": "Negocié con 2 proveedores un descuento del 10 % para la feria escolar.",
-    "Pensamiento crítico": "Analicé las ventas del mes y propuse cambiar el horario de promociones.",
-    "Creatividad": "Diseñé una campaña en Instagram que duplicó los seguidores del negocio familiar.",
-    "Iniciativa": "Propuse un formato digital de inventario que se adoptó en toda el área.",
-    "Tolerancia a la presión": "Atendí el mostrador en días de alta afluencia con más de 200 visitantes."
+    "Comunicación": "En el proyecto integrador presenté nuestra propuesta ante 3 docentes y 40 compañeros, y fue aprobada para la feria.",
+    "Trabajo en equipo": "En la feria de emprendimiento coordiné la logística con 4 compañeros y terminamos el montaje a tiempo.",
+    "Liderazgo": "En la semana cultural dirigí a 5 compañeros para organizar un evento al que asistieron 150 personas.",
+    "Resolución de problemas": "En mi estadía en recepción resolví quejas de huéspedes en menos de 10 minutos, sin escalarlas a gerencia.",
+    "Servicio al cliente": "En temporada alta atendí a 30 clientes al día en la tienda y varios regresaron a comprar.",
+    "Organización y manejo del tiempo": "Durante el cuatrimestre combiné clases y un trabajo de medio tiempo, y entregué todos mis proyectos a tiempo.",
+    "Adaptabilidad": "En mi estadía en el hotel cubrí 3 áreas distintas según la necesidad del día y cumplí con las tareas de cada una.",
+    "Negociación": "Para la feria escolar negocié con 2 proveedores y conseguí un descuento del 10 %.",
+    "Pensamiento crítico": "En el negocio familiar analicé las ventas del mes, propuse cambiar el horario de promociones y aumentaron las ventas de la tarde.",
+    "Creatividad": "En el negocio familiar diseñé una campaña en Instagram que duplicó los seguidores en 2 meses.",
+    "Iniciativa": "En mi estadía propuse un formato digital de inventario que se adoptó en toda el área.",
+    "Tolerancia a la presión": "En temporada alta atendí el mostrador con más de 200 visitantes al día y cumplí con todas las entregas."
   },
+
   maxBlandas: 4,
   verbos: ["Coordiné", "Gestioné", "Diseñé", "Elaboré", "Implementé", "Atendí", "Organicé", "Analicé", "Reduje", "Aumenté", "Capacité", "Negocié", "Lancé", "Presenté", "Vendí", "Apoyé"],
   contacto: { correo: "bolsadetrabajo@utcancun.edu.mx", telefono: "(998) 881 1900 ext. 1151" },
   storageKey: "cesarVictorCV",
   maxPdfMB: 5
+};
+
+/* ---------- Guía de cada habilidad blanda ----------
+   pregunta: lo que César Víctor pregunta para sacar el ejemplo
+   verbos:   verbos que se ofrecen para empezar
+   resultado: cómo pedir el resultado si falta
+   pistas:   raíces de palabras que muestran esa habilidad (sin acentos)
+   entrevista: pregunta típica de entrevista sobre esa habilidad */
+const BLANDAS_GUIA = {
+  "Comunicación": { icono: "🗣️", pregunta: "¿A quién le explicaste, presentaste o escribiste algo, y qué pasó después?", verbos: ["Presenté", "Expliqué", "Expuse", "Redacté"],
+    resultado: "¿Te entendieron, aprobaron tu propuesta o tomaron una decisión gracias a eso?", pistas: ["present", "expus", "expli", "redact", "comuniq", "habl", "public", "audiencia", "reunion", "capacit", "correo", "informe", "docente", "jurado", "asistentes"],
+    foco: "a quién le comunicaste algo y qué se logró", entrevista: "Cuéntame de una vez en que tuviste que explicar algo difícil." },
+  "Trabajo en equipo": { icono: "🤝", pregunta: "¿Con cuántas personas trabajaste, cuál fue tu parte y qué lograron juntos?", verbos: ["Coordiné", "Colaboré", "Apoyé", "Organicé"],
+    resultado: "¿Qué lograron juntos? ¿Terminaron a tiempo, ganaron, vendieron?", pistas: ["equipo", "compan", "junto", "colabor", "grupo", "personas", "integrantes", "area", "departamento", "brigada"],
+    foco: "con quiénes trabajaste y cuál fue tu parte", entrevista: "Háblame de un trabajo en equipo y de un desacuerdo que hayan resuelto." },
+  "Liderazgo": { icono: "🧭", pregunta: "¿A cuántas personas guiaste y qué lograron bajo tu coordinación?", verbos: ["Dirigí", "Coordiné", "Organicé", "Guie"],
+    resultado: "¿Cumplieron la meta? ¿Cuántos asistentes, ventas o entregas lograron?", pistas: ["dirig", "lider", "coordin", "guie", "guiar", "deleg", "a cargo", "equipo de", "organic", "jefe", "capitan", "president", "representante", "jefa"],
+    foco: "a cuántas personas guiaste y qué lograron", entrevista: "Cuéntame de una vez que tuviste que motivar o guiar a otras personas." },
+  "Resolución de problemas": { icono: "🧩", pregunta: "¿Cuál era el problema concreto, qué hiciste tú y cómo terminó?", verbos: ["Resolví", "Detecté", "Propuse", "Corregí"],
+    resultado: "¿Se resolvió? ¿En cuánto tiempo, o qué se evitó?", pistas: ["problema", "queja", "falla", "error", "resolv", "soluc", "incidenc", "imprevist", "reclam", "conflicto", "retraso", "detect", "correg", "arregl"],
+    foco: "cuál era el problema y cómo lo resolviste", entrevista: "Cuéntame de un problema difícil que hayas resuelto." },
+  "Servicio al cliente": { icono: "😊", pregunta: "¿A quiénes atendías (clientes, huéspedes, usuarios), cuántos y qué pasó gracias a tu atención?", verbos: ["Atendí", "Asesoré", "Orienté", "Resolví"],
+    resultado: "¿Te felicitaron, regresaron, compraron o quedaron satisfechos?", pistas: ["client", "huesped", "usuario", "visitante", "pacient", "comensal", "turista", "atend", "asesor", "orient", "venta", "mostrador", "recepcion", "publico"],
+    foco: "a quién atendiste y cómo quedó", entrevista: "¿Qué haces cuando un cliente llega molesto?" },
+  "Organización y manejo del tiempo": { icono: "🗓️", pregunta: "¿Qué actividades combinaste o planeaste, y cómo cumpliste los plazos?", verbos: ["Organicé", "Planeé", "Prioricé", "Programé"],
+    resultado: "¿Entregaste a tiempo? ¿Qué se logró gracias a tu organización?", pistas: ["agenda", "calendario", "plazo", "a tiempo", "horario", "planific", "plane", "prioriz", "organic", "combin", "cronograma", "entreg", "fecha"],
+    foco: "qué organizaste y cómo cumpliste", entrevista: "¿Cómo te organizas cuando tienes varias entregas al mismo tiempo?" },
+  "Adaptabilidad": { icono: "🔄", pregunta: "¿Qué cambió (área, horario, herramienta o plan) y cómo te ajustaste?", verbos: ["Cubrí", "Aprendí", "Asumí", "Me adapté"],
+    resultado: "¿Qué lograste a pesar del cambio?", pistas: ["cambi", "nuev", "distint", "cubr", "ajust", "aprend", "adapt", "rol", "turno", "imprevist", "sustitu", "reemplaz", "rote"],
+    foco: "qué cambió y cómo te ajustaste", entrevista: "Cuéntame de un cambio inesperado y cómo lo manejaste." },
+  "Negociación": { icono: "💬", pregunta: "¿Con quién negociaste, qué estaba en juego y qué acordaron?", verbos: ["Negocié", "Acordé", "Convencí", "Gestioné"],
+    resultado: "¿Qué obtuviste: un descuento, un plazo, un patrocinio, un acuerdo?", pistas: ["negoci", "acuerd", "acord", "descuento", "proveedor", "convenc", "precio", "trato", "contrato", "patrocin", "plazo"],
+    foco: "con quién negociaste y qué obtuviste", entrevista: "Cuéntame de una vez que lograste un acuerdo difícil." },
+  "Pensamiento crítico": { icono: "🔍", pregunta: "¿Qué información analizaste, qué detectaste y qué propusiste?", verbos: ["Analicé", "Detecté", "Comparé", "Evalué"],
+    resultado: "¿Qué cambió gracias a tu propuesta?", pistas: ["analic", "analis", "dato", "compar", "evalu", "detect", "propus", "revis", "identific", "investig", "encuesta", "report", "indicador"],
+    foco: "qué analizaste y qué decidiste", entrevista: "Cuéntame de una decisión que hayas tomado con base en datos." },
+  "Creatividad": { icono: "🎨", pregunta: "¿Qué idea nueva tuviste y qué resultado dio?", verbos: ["Diseñé", "Creé", "Propuse", "Ideé"],
+    resultado: "¿Cuántas personas lo vieron, usaron o compraron?", pistas: ["dise", "idea", "cre", "invent", "propus", "nuev", "campan", "original", "contenido", "video", "logo", "dinamica"],
+    foco: "qué creaste y qué resultado dio", entrevista: "Cuéntame de una idea tuya que se haya puesto en práctica." },
+  "Iniciativa": { icono: "🚀", pregunta: "¿Qué propusiste o hiciste sin que te lo pidieran, y qué pasó?", verbos: ["Propuse", "Implementé", "Creé", "Mejoré"],
+    resultado: "¿Se adoptó tu idea? ¿Qué mejoró?", pistas: ["propus", "sin que", "por mi cuenta", "inici", "implement", "mejor", "voluntari", "cre", "adopt", "suger"],
+    foco: "qué hiciste sin que te lo pidieran", entrevista: "Cuéntame de algo que hayas mejorado sin que te lo pidieran." },
+  "Tolerancia a la presión": { icono: "⏱️", pregunta: "¿Qué situación de presión fue (temporada alta, cierre, urgencia) y cómo respondiste?", verbos: ["Atendí", "Resolví", "Cumplí", "Mantuve"],
+    resultado: "¿Cumpliste? ¿Cuántas personas o tareas sacaste adelante?", pistas: ["presion", "alta", "temporada", "urgent", "plazo", "simultan", "afluencia", "cierre", "rapid", "emergenc", "demanda", "lleno", "pico"],
+    foco: "qué presión había y cómo respondiste", entrevista: "Cuéntame de un día muy pesado y cómo lo sacaste adelante." }
 };
 
 /* ---------- Pesos de la calificación (suman 100) ---------- */
@@ -66,7 +130,17 @@ const POR_QUE = {
   todaviaNo: "Poner algo que no tienes se descubre en la entrevista o en el trabajo; la honestidad te da credibilidad.",
   palabrasClave: "Las empresas buscan candidatos con las mismas palabras de su anuncio; usarlas (solo si es verdad) te ayuda a aparecer.",
   blandas: "Las empresas contratan por lo que sabes, pero también por cómo te comunicas, resuelves problemas y trabajas con otros. Un ejemplo concreto las hace creíbles.",
-  logros: "Los números hacen tu experiencia concreta y creíble: «30 clientes al día» dice más que «atendí clientes»."
+  logros: "Los números hacen tu experiencia concreta y creíble: «30 clientes al día» dice más que «atendí clientes».",
+  nominal: "«Atención a clientes» describe un puesto; «Atendí a clientes» dice lo que tú hiciste. El verbo en primera persona te pone como protagonista.",
+  infinitivo: "«Atender clientes» suena a lista de funciones de la vacante. «Atendí» muestra que ya lo hiciste.",
+  tiempo: "Si ya no trabajas ahí, las actividades van en pasado («Atendí»). Si sigues ahí, puedes usar presente («Atiendo»). Mezclar tiempos se ve descuidado.",
+  absolutos: "Palabras como «siempre», «nunca» o «cualquier» suenan a exageración y nadie puede comprobarlas. Un caso real y concreto convence más.",
+  star: "Los reclutadores evalúan las habilidades blandas con el método STAR: Situación, Acción y Resultado. Si tu ejemplo tiene las tres partes, es creíble y fácil de contar en la entrevista.",
+  autodescripcion: "Cualquiera puede decir «soy responsable». Lo que convence es un hecho que lo demuestre.",
+  plural: "Está bien mencionar al equipo, pero la empresa te contrata a ti: necesita saber cuál fue tu parte.",
+  corta: "Una actividad de dos palabras no dice cuánto ni para quién. Con un poco de contexto, el reclutador entiende el tamaño de tu responsabilidad.",
+  ia: "Cada vez más empresas valoran que sepas usar inteligencia artificial con criterio. Decir para qué la usas demuestra que la aprovechas de forma responsable.",
+  coherencia: "Si en la entrevista dices que dominas algo que no aparece en tu CV, pierdes la oportunidad de que el reclutador lo vea antes."
 };
 
 /* Nombre corto de cada regla, para «Lo que aprendiste hoy». */
@@ -88,7 +162,16 @@ const LECCION = {
   ortografia: "Revisa la ortografía",
   todaviaNo: "Sé honesto(a) con tus requisitos",
   blandas: "Demuestra tus habilidades blandas con un ejemplo",
-  palabrasClave: "Usa las palabras de la vacante (si es verdad)"
+  palabrasClave: "Usa las palabras de la vacante (si es verdad)",
+  nominal: "Empieza cada actividad con un verbo de acción",
+  infinitivo: "Empieza cada actividad con un verbo de acción",
+  tiempo: "Usa el mismo tiempo verbal en cada experiencia",
+  absolutos: "Cambia «siempre» y «cualquier» por un caso real",
+  star: "Cuenta tus habilidades con Situación, Acción y Resultado",
+  autodescripcion: "Demuestra tus cualidades con hechos, no con adjetivos",
+  plural: "Cuenta cuál fue tu parte, no solo la del equipo",
+  ia: "Di para qué usas la inteligencia artificial",
+  corta: "Di qué hiciste, para quién y cuánto"
 };
 
 /* ---------- Listas de detección ---------- */
@@ -156,24 +239,190 @@ function correoPocoProfesional(correo) {
   return APODOS.some(a => local.includes(a));
 }
 
-/* Alertas en vivo de una línea de actividad (Opción 1). Devuelve [{clave, msg, verbos?}] */
-function alertasLinea(linea) {
-  const t = String(linea || "").trim(), n = norm(t), out = [];
+/* =========================================================
+   COACH DE REDACCIÓN (sin IA: reglas del español y de reclutamiento)
+   ========================================================= */
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const primera = t => (String(t || "").trim().match(/^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/) || [""])[0];
+
+// Sustantivo al inicio → verbo en pasado. q: qué hacer con la preposición siguiente.
+const NOMINAL = { atencion: ["Atendí", "a"], elaboracion: ["Elaboré"], gestion: ["Gestioné"], coordinacion: ["Coordiné"], organizacion: ["Organicé"],
+  planeacion: ["Planeé"], planificacion: ["Planifiqué"], realizacion: ["Realicé"], creacion: ["Creé"], diseno: ["Diseñé"], analisis: ["Analicé"],
+  control: ["Controlé"], registro: ["Registré"], captura: ["Capturé"], manejo: ["Manejé"], administracion: ["Administré"], supervision: ["Supervisé"],
+  capacitacion: ["Capacité", "a"], venta: ["Vendí"], ventas: ["Vendí"], seguimiento: ["Di seguimiento", "a"], recepcion: ["Recibí"], revision: ["Revisé"],
+  actualizacion: ["Actualicé"], preparacion: ["Preparé"], redaccion: ["Redacté"], digitalizacion: ["Digitalicé"], implementacion: ["Implementé"],
+  promocion: ["Promoví"], difusion: ["Difundí"], programacion: ["Programé"], desarrollo: ["Desarrollé"], mantenimiento: ["Di mantenimiento", "a"],
+  archivo: ["Archivé"], cobranza: ["Cobré"], asesoria: ["Asesoré", "a"], orientacion: ["Orienté", "a"], logistica: ["Organicé la logística", "de"],
+  monitoreo: ["Monitoreé"], verificacion: ["Verifiqué"], evaluacion: ["Evalué"], investigacion: ["Investigué"], produccion: ["Produje"] };
+// Infinitivos irregulares (los regulares se conjugan con reglas)
+const IRREG = { hacer: "Hice", dar: "Di", tener: "Tuve", poner: "Puse", proponer: "Propuse", traducir: "Traduje", conducir: "Conduje", producir: "Produje",
+  reducir: "Reduje", decir: "Dije", ir: "Fui", ser: "Fui", estar: "Estuve", venir: "Vine", traer: "Traje", leer: "Leí", guiar: "Guie", construir: "Construí",
+  incluir: "Incluí", distribuir: "Distribuí", contribuir: "Contribuí", obtener: "Obtuve", mantener: "Mantuve", atraer: "Atraje", introducir: "Introduje", elegir: "Elegí" };
+const NO_INF = ["lugar", "hogar", "bienestar", "altar", "militar", "similar", "popular", "particular", "titular", "familiar", "auxiliar", "escolar", "regular",
+  "celular", "solar", "taller", "mujer", "poder", "placer", "deber", "ayer", "alfiler", "nivel", "par", "mar", "bar", "ser", "dolar", "hospitalar", "estelar", "polar", "modular", "molecular", "exterior", "interior", "superior", "anterior",
+  "lider", "primer", "tercer", "caracter", "alquiler", "bachiller", "master", "poster", "banner", "flyer", "sticker", "freelancer", "manager", "designer", "developer",
+  "partner", "leader", "server", "folder", "computer", "customer", "planner", "trainer", "influencer", "seller", "buyer", "speaker", "sugar", "car", "mayor", "cancer"];
+function conjugar(inf) {
+  const n = norm(inf);
+  if (IRREG[n]) return IRREG[n];
+  if (n.length < 4 || NO_INF.includes(n) || !/(ar|er|ir)$/.test(n)) return "";
+  const raiz = inf.slice(0, -2), fin = n.slice(-2);
+  if (fin === "ar") {
+    if (/car$/.test(n)) return cap(inf.slice(0, -3) + "qué");
+    if (/gar$/.test(n)) return cap(inf.slice(0, -3) + "gué");
+    if (/zar$/.test(n)) return cap(inf.slice(0, -3) + "cé");
+    return cap(raiz + "é");
+  }
+  return cap(raiz + "í");
+}
+// Presente (1.ª persona) → pasado, para experiencias que ya terminaron
+const PRESENTE = { atiendo: "Atendí", coordino: "Coordiné", elaboro: "Elaboré", gestiono: "Gestioné", organizo: "Organicé", realizo: "Realicé", superviso: "Supervisé",
+  capacito: "Capacité", vendo: "Vendí", diseno: "Diseñé", analizo: "Analicé", administro: "Administré", manejo: "Manejé", controlo: "Controlé", registro: "Registré",
+  doy: "Di", hago: "Hice", llevo: "Llevé", creo: "Creé", propongo: "Propuse", resuelvo: "Resolví", dirijo: "Dirigí", presento: "Presenté", planeo: "Planeé",
+  reviso: "Revisé", redacto: "Redacté", asesoro: "Asesoré", oriento: "Orienté", capturo: "Capturé", archivo: "Archivé", actualizo: "Actualicé", publico: "Publiqué",
+  preparo: "Preparé", recibo: "Recibí", cobro: "Cobré", programo: "Programé", desarrollo: "Desarrollé", apoyo: "Apoyé", colaboro: "Colaboré", ayudo: "Ayudé", trabajo: "Trabajé" };
+const NO_VERBO = ["cafe", "comite", "bebe", "aqui", "alli", "asi", "ahi", "si", "mi", "tambien", "jabali", "mani", "aji", "rubi", "pure", "porque", "bufe", "fue", "ti", "que", "se", "te", "de", "le", "me", "ni", "y", "pie", "fe", "vi"];
+const IRREG_PASADO = ["hice", "di", "fui", "puse", "tuve", "propuse", "traje", "dije", "supe", "pude", "estuve", "vine", "conduje", "reduje", "produje", "traduje", "obtuve", "mantuve", "guie", "vi"];
+const SOLO_RESULTADO = ["logre", "consegui", "obtuve", "gane", "alcance"];
+const RESULTADO_RX = /\b(logr\w*|consegu\w*|obtuv\w*|gan(e|amos|o|aron)\b|alcanc\w*|aument\w*|reduj\w*|reduc\w*|mejor(e|o|amos|aron)\w*|duplic\w*|triplic\w*|ahorr\w*|evit\w*|resolv\w*|resuelt\w*|soluciona\w*|gracias a|lo que (permitio|ayudo|redujo|aumento|genero|logro)|permiti\w*|sin quejas|a tiempo|en tiempo|antes de|satisfech\w*|felicit\w*|reconoc\w*|recomend\w*|aprob\w*|adopt\w*|primer lugar|segundo lugar|tercer lugar|vend(i|imos|io)\w*|cerr(e|amos)\w*|terminamos|termine|entregu\w*|cumpl(i|imos)\w*|quedaron|quedo|regresaron|volvieron|crecio|crecimos|subio|bajo|recaud\w*|asistieron|participaron|acept\w*|contrat\w*|calificacion)\b/;
+const CONTEXTO_RX = /\b(en (mi|mis|la|el|los|las|un|una|nuestra|nuestro)|durante|cuando|mientras|al (organizar|atender|preparar|presentar|cubrir|cerrar|abrir)|estadia|escuela|universidad|clase|materia|proyecto|trabajo|empresa|hotel|tienda|negocio|restaurante|oficina|feria|evento|voluntariado|servicio social|practicas|temporada|congreso|concurso|torneo|club|iglesia|comunidad|recepcion|area|departamento)\b/;
+const ABSOLUTOS_RX = /\b(siempre|nunca|jamas|cualquier|cualquiera|todo tipo|en todo momento|todas las veces|todos los problemas|toda necesidad|sin excepcion)\b/;
+const AUTODESC_RX = /^(yo\s+)?(soy|me considero|me caracterizo|me describo|tengo (facilidad|capacidad|habilidad|gran|buena|mucha|excelente)|cuento con|poseo|me gusta|se me facilita|se me da|mi fortaleza|destaco por|me distingo)/;
+const NUM_PALABRA = /\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|treinta|cuarenta|cincuenta|cien|cientos|mil|mitad|doble|triple|docena)\b/;
+const tieneDato = t => /\d/.test(sinFechas(t)) || NUM_PALABRA.test(norm(t));
+
+/* Partes del método STAR en una frase */
+function analizarSTAR(texto) {
+  const t = String(texto || "").trim(), n = norm(t), toks = t.toLowerCase().split(/[^a-záéíóúüñ]+/).filter(Boolean);
+  const pasado = toks.filter(w => { const k = norm(w); if (NO_VERBO.includes(k)) return false; return (/[éí]$/.test(w) && w.length >= 3) || IRREG_PASADO.includes(k) || ORTO_VERBOS[k]; });
+  const accion = pasado.some(w => !SOLO_RESULTADO.includes(norm(w))) || toks.some(w => PRESENTE[norm(w)]);
+  const plural = !accion && toks.some(w => /(amos|imos)$/.test(norm(w)) && w.length > 5);
+  return { situacion: CONTEXTO_RX.test(n), accion, resultado: RESULTADO_RX.test(n), dato: tieneDato(t), plural };
+}
+
+/* Consejos para el ejemplo de una habilidad blanda.
+   Devuelve { star:{situacion,accion,resultado,dato}, nivel:0-3, tips:[{clave,msg,verbos?}] } */
+function coachBlanda(texto, habilidad) {
+  const t = String(texto || "").replace(/\s+/g, " ").trim(), n = norm(t), g = BLANDAS_GUIA[habilidad] || {};
+  const star = analizarSTAR(t), tips = [];
+  const nivel = (star.situacion ? 1 : 0) + (star.accion ? 1 : 0) + (star.resultado ? 1 : 0);
+  if (!t) return { star, nivel: 0, tips };
+  const nw = words(t).length;
+  const repite = habilidad && n.includes(norm(habilidad)) && nw < 9;
+  if (AUTODESC_RX.test(n) || repite) tips.push({ clave: "autodescripcion", msg: `Eso describe cómo eres, pero el reclutador necesita una prueba. ${g.pregunta || "Cuéntame una situación real."}` });
+  else if (nw < 5) tips.push({ clave: "star", msg: `Cuéntamelo con un poco más de detalle. ${g.pregunta || ""}` });
+  const abs = n.match(ABSOLUTOS_RX);
+  if (abs) tips.push({ clave: "absolutos", msg: `«${abs[1]}» suena a exageración y no se puede comprobar. Elige UNA situación real; un solo caso concreto vale más.` });
+  if (!star.situacion && nw >= 3) tips.push({ clave: "star", msg: "📍 ¿Dónde o cuándo pasó? Por ejemplo: «En mi estadía en…», «En el proyecto integrador…», «Durante la temporada alta…»." });
+  if (star.plural) tips.push({ clave: "plural", msg: "Cuentas lo que lograron en equipo. ¿Qué hiciste tú, exactamente?", verbos: g.verbos });
+  else if (!star.accion && nw >= 3) tips.push({ clave: "star", msg: `🛠️ ¿Qué hiciste tú? Empieza con un verbo, por ejemplo: ${(g.verbos || ["Coordiné", "Resolví"]).slice(0, 3).map(v => "«" + v + "…»").join(", ")}.`, verbos: g.verbos });
+  if (!star.resultado && nw >= 3) tips.push({ clave: "star", msg: `🏆 ¿Cómo terminó? ${g.resultado || "¿Qué se logró gracias a ti?"}` });
+  if (nivel >= 2 && g.pistas && !g.pistas.some(p => n.includes(p))) tips.push({ clave: "blandas", msg: `¿Este ejemplo muestra ${habilidad.toLowerCase()}? Haz visible ${g.foco}.` });
+  if (nw > 35) tips.push({ clave: "larga", msg: "Resúmelo en una sola línea: situación, acción y resultado." });
+  if (nivel === 3 && !star.dato) tips.push({ clave: "sinNumeros", opcional: true, msg: "Si sabes una cifra (personas, minutos, %), agrégala y será aún más fuerte. Si no la sabes, así está perfecto: no inventes datos." });
+  return { star, nivel, tips };
+}
+
+/* Preguntas para pedir números según el verbo de la actividad */
+const PIDE_DATO = [
+  [/^(atend|asesor|orient|recib)/, "¿A cuántas personas, y cada cuánto? Ej.: «Atendí a 30 huéspedes al día»."],
+  [/^(vend|cobr)/, "¿Cuánto o cuántas unidades, y en qué tiempo? Ej.: «Vendí 120 productos en 2 días»."],
+  [/^(capacit|ensen|imparti)/, "¿A cuántas personas capacitaste? Ej.: «Capacité a 12 personas de nuevo ingreso»."],
+  [/^(gestion|administr|manej)/, "¿Cuántas cuentas, proyectos o qué presupuesto? Ej.: «Gestioné 2 cuentas de Instagram»."],
+  [/^(elabor|disen|cre|redact|produj|edit|public)/, "¿Cuántos documentos, piezas o publicaciones? Ej.: «Diseñé 15 piezas al mes»."],
+  [/^(organic|coordin|plane|dirig)/, "¿Cuántas personas, asistentes o eventos? Ej.: «Organicé 3 eventos de 150 asistentes»."],
+  [/^(reduj|aument|mejor|ahorr|optimic)/, "¿En cuánto: porcentaje, minutos o pesos? Ej.: «Reduje 20 % el tiempo de espera»."],
+  [/^(registr|captur|archiv|actualic|digitalic|revis|verific|control)/, "¿Cuántos registros o documentos? Ej.: «Registré 200 facturas al mes»."]
+];
+
+/* Consejos para una línea de actividad (experiencia o proyecto).
+   ctx: { actual:bool } → [{clave, msg, verbos?, fix?:{label,nuevo}, opcional?}] por prioridad */
+function coachLinea(linea, ctx = {}) {
+  const t = String(linea || "").trim(), out = [];
   if (!t) return out;
-  if (DEBILES.some(d => n.startsWith(norm(d)))) out.push({ clave: "debiles", msg: "Tip: empieza con una acción, por ejemplo «Coordiné…» o «Atendí…»", verbos: true });
-  if (!/\d/.test(t)) out.push({ clave: "sinNumeros", msg: "¿Puedes agregar cuántos, cada cuánto o para cuántas personas? Por ejemplo: «Atendí a 30 clientes al día». Si no lo sabes, déjalo así; no inventes datos." });
-  if (words(t).length > 30) out.push({ clave: "larga", msg: "Intenta resumirlo en una sola línea." });
+  const p = primera(t), np = norm(p), n = norm(t), nw = words(t).length;
+  const resto = t.slice(p.length).replace(/^\s+/, "");
+  const conResto = (verbo, prep) => {
+    let r = resto;
+    if (prep === undefined) r = r.replace(/^(de la|de los|de las)\s+/i, m => m.slice(3)).replace(/^del\s+/i, "el ").replace(/^de\s+/i, "");
+    else if (prep === "a") r = r.replace(/^(de|a)\s+(la|los|las)\s+/i, "a $2 ").replace(/^(del|al)\s+/i, "al ").replace(/^(de|a)\s+/i, "a ");
+    else if (prep === "de") r = r.replace(/^(del|de)\s+/i, m => m.toLowerCase());
+    return (verbo + " " + r).trim();
+  };
+  if (/^yo$/i.test(p)) out.push({ clave: "debiles", msg: "No hace falta «Yo»: empieza directo con el verbo.", fix: { label: "Quitar «Yo»", nuevo: (k => ORTO_VERBOS[k] ? ORTO_VERBOS[k] + resto.slice(primera(resto).length) : cap(resto))(norm(primera(resto))) } });
+  else if (DEBILES.some(d => n.startsWith(norm(d)))) out.push({ clave: "debiles", msg: "«Responsable de» o «Apoyo en» describen el puesto, no lo que lograste. Empieza con una acción:", verbos: true });
+  else if (NOMINAL[np]) { const [v, prep] = NOMINAL[np]; const nuevo = conResto(v, prep); out.push({ clave: "nominal", msg: "Empieza con un verbo en primera persona: dice lo que hiciste tú.", fix: { label: `Cambiar a «${nuevo.split(" ").slice(0, 4).join(" ")}…»`, nuevo } }); }
+  else if (conjugar(p) && words(t).length > 1) { const v = conjugar(p); const nuevo = (v + " " + resto).trim(); out.push({ clave: "infinitivo", msg: `«${p}» suena a lista de funciones. Mejor en primera persona: «${v}».`, fix: { label: `Cambiar a «${v}…»`, nuevo } }); }
+  else if (PRESENTE[np] && ctx.actual === false) { const v = PRESENTE[np]; out.push({ clave: "tiempo", msg: `Esta experiencia ya terminó: usa pasado, «${v}» en lugar de «${p}».`, fix: { label: `Cambiar a «${v}…»`, nuevo: (v + " " + resto).trim() } }); }
+  else if (ORTO_VERBOS[np] && p !== ORTO_VERBOS[np]) out.push({ clave: "ortografia", msg: `Falta el acento: «${ORTO_VERBOS[np]}».`, fix: { label: `Corregir a «${ORTO_VERBOS[np]}»`, nuevo: ORTO_VERBOS[np] + t.slice(p.length) } });
+  const abs = n.match(ABSOLUTOS_RX);
+  if (abs) out.push({ clave: "absolutos", msg: `«${abs[1]}» suena a exageración. Describe lo que hacías normalmente, con un dato si lo tienes.` });
   const g = GENERICAS.find(x => n.includes(norm(x)));
-  if (g) out.push({ clave: "genericas", msg: "Mejor demuéstralo con un hecho: ¿qué hiciste que lo muestre?" });
+  if (g) out.push({ clave: "genericas", msg: `«${g}» aparece en casi todos los CV. ¿Qué hiciste que lo demuestre?` });
+  if (nw > 30) out.push({ clave: "larga", msg: `Llevas ${nw} palabras. Intenta dejarlo en una línea (unas 20).` });
+  else if (nw <= 2) out.push({ clave: "corta", msg: "Muy breve. Agrega qué o para quién: «Atendí clientes» → «Atendí a huéspedes en la recepción del hotel»." });
+  if (!tieneDato(t)) {
+    const pide = (PIDE_DATO.find(([rx]) => rx.test(norm(out.find(o => o.fix) ? out.find(o => o.fix).fix.nuevo : t))) || [, "¿Cuántos, cada cuánto o para cuántas personas? Ej.: «Atendí a 30 clientes al día»."])[1];
+    out.push({ clave: "sinNumeros", opcional: true, msg: `${pide} Si no lo sabes, déjalo así: no inventes datos.` });
+  }
   return out;
 }
+/* Compatibilidad: alertas simples por línea */
+const alertasLinea = (linea, ctx) => coachLinea(linea, ctx);
+
+/* Repetición de verbos entre líneas */
+function verbosRepetidos(lineas) {
+  const c = {};
+  lineas.map(primera).filter(Boolean).forEach(v => { const k = norm(v); c[k] = c[k] || { v, n: 0 }; c[k].n++; });
+  return Object.values(c).filter(x => x.n >= 3 || (x.n >= 2 && lineas.length <= 3)).map(x => x.v);
+}
+
 /* Reemplaza el inicio débil de una línea por un verbo */
 function cambiarInicio(linea, verbo) {
   const t = String(linea || "").trim(), n = norm(t);
   const d = DEBILES.slice().sort((a, b) => b.length - a.length).find(x => n.startsWith(norm(x)));
-  let resto = d ? t.slice(d.length).replace(/^[\s:,\-]+/, "") : t;
+  let resto = t;
+  if (d) resto = t.slice(d.length).replace(/^[\s:,\-]+/, "");
+  else { const p = primera(t), np = norm(p); if (NOMINAL[np] || conjugar(p) || PRESENTE[np] || ORTO_VERBOS[np] || /^yo$/i.test(p) || (/[éí]$/.test(p) && words(t).length > 1)) resto = t.slice(p.length).replace(/^\s+/, ""); }
   if (resto) resto = resto.charAt(0).toLowerCase() + resto.slice(1);
   return (verbo + " " + resto).trim();
+}
+
+/* ---------- Normalización de escritura ---------- */
+const MINUS = ["de", "del", "la", "las", "los", "y", "e", "en", "el", "a", "al", "por", "para", "con"];
+const LUGARES = { cancun: "Cancún", merida: "Mérida", mexico: "México", "playa del carmen": "Playa del Carmen", "q. roo": "Q. Roo", "q roo": "Q. Roo", qroo: "Q. Roo", "quintana roo": "Quintana Roo", yucatan: "Yucatán", "ciudad de mexico": "Ciudad de México", cdmx: "CDMX", tulum: "Tulum", "isla mujeres": "Isla Mujeres", cozumel: "Cozumel", chetumal: "Chetumal", "puerto morelos": "Puerto Morelos" };
+function titulo(s, { lugares = false } = {}) {
+  let t = String(s || "").replace(/\s+/g, " ").trim();
+  if (!t) return t;
+  const todoMin = t === t.toLowerCase(), todoMay = t === t.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{4,}/.test(t);
+  if (todoMin || todoMay) t = t.toLowerCase().split(" ").map((w, i) => i && MINUS.includes(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+  if (lugares) Object.entries(LUGARES).sort((a, b) => b[0].length - a[0].length).forEach(([k, v]) => { t = t.replace(new RegExp("(^|[\\s,])" + escRe(k) + "(?=$|[\\s,.])", "gi"), (m, pre) => pre + v); });
+  return t;
+}
+const oracion = s => { const t = String(s || "").replace(/\s+/g, " ").trim().replace(/[.;]+$/, ""); return t ? cap(t) : t; };
+const DOMINIOS = { gmial: "gmail", gmal: "gmail", gmai: "gmail", gamil: "gmail", gnail: "gmail", gmaill: "gmail", hotmial: "hotmail", hotmal: "hotmail", hotmai: "hotmail", hormail: "hotmail", outlok: "outlook", outloo: "outlook", yaho: "yahoo", yahho: "yahoo", utcancun: "utcancun" };
+function correoSugerido(c) {
+  const m = String(c || "").trim().toLowerCase().match(/^([^@\s]+)@([^@\s]+)$/); if (!m) return "";
+  let [, u, d] = m; const partes = d.split(".");
+  partes[0] = DOMINIOS[partes[0]] || partes[0];
+  let tld = partes.slice(1).join(".");
+  tld = tld.replace(/^(con|cm|comm|co|cpm|vom|om)$/, "com").replace(/^com\.(mz|xm)$/, "com.mx");
+  if (!tld && /^(gmail|hotmail|outlook|yahoo)$/.test(partes[0])) tld = "com";
+  const s = `${u}@${partes[0]}${tld ? "." + tld : ""}`;
+  return s !== String(c).trim().toLowerCase() ? s : "";
+}
+function normalizarLink(v) {
+  let t = String(v || "").trim(); if (!t) return t;
+  if (/^(www\.|linkedin\.com|[a-z0-9-]+\.[a-z]{2,})/i.test(t)) t = "https://" + t;
+  return t.replace(/^http:\/\//i, "https://");
+}
+/* Categoría de una herramienta (para agruparlas en el CV) */
+const IA_RX = /\b(ia|ai|gpt|chatgpt|copilot|gemini|claude|midjourney|perplexity|dall.?e|meta ai|inteligencia artificial|notebooklm|deepseek)\b/i;
+function categoriaDe(h) {
+  const n = norm(h);
+  for (const [c, lst] of Object.entries(CV_CONFIG.herramientas)) if (lst.some(x => norm(x) === n)) return c;
+  if (IA_RX.test(h)) return "Inteligencia artificial";
+  return "Otras";
 }
 
 /* ---------- Revisión de un CV en texto (Opción 2 y revisión final) ----------
@@ -337,7 +586,7 @@ function matchVacante(v, { texto = "", respuestas = null } = {}) {
   return { items, palabras: kws.map(k => ({ k, ok: enc.includes(k) })), pct: kws.length ? Math.round(enc.length / kws.length * 100) : null };
 }
 
-window.CV_REGLAS = { ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
+window.CV_REGLAS = { BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
   norm, words, datosSensibles, pareceDireccion, correoPocoProfesional, alertasLinea, cambiarInicio,
   revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX };
 })();
