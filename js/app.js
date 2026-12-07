@@ -20,6 +20,15 @@ document.addEventListener("click", e => {
 
 /* ================= RUTA (Inicio) ================= */
 $("#agendaBtn").href = AGENDA_URL;
+(function formatos(){
+  const box=$("#formList"); if(!box || typeof FORMATOS==="undefined") return;
+  const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+  box.innerHTML=FORMATOS.map(f=>{
+    const ext=(f.url.split("?")[0].match(/\.[a-z0-9]{2,5}$/i)||[""])[0];
+    const attrs=f.archivo?`download="${esc(f.t.replace(/\s*\(.*?\)\s*/g," ").trim()+ext)}"`:'target="_blank" rel="noopener"';
+    return `<a class="form-link" href="${esc(f.url)}" ${attrs}><span>${esc(f.t)}<small>${esc(f.sub||"")}</small></span>${arrow}</a>`;
+  }).join("");
+})();
 document.querySelectorAll("[data-fecha-lista]").forEach(el => el.textContent = FECHA_LISTA);
 
 (function buildRoute(){
@@ -98,7 +107,9 @@ document.querySelectorAll("[data-fecha-lista]").forEach(el => el.textContent = F
     const past = s.e && day(s.e) < today;
     const now = i===firstFuture;
     const cls = ["step", s.m?"milestone":"", past?"past":"", now?"now":""].join(" ");
-    const link = s.link ? ` <a href="${s.link[0]}">${s.link[1]}</a>` : "";
+    const link = s.link ? (() => { const [href, txt] = s.link; const ext = /^https?:/.test(href), file = /\.(docx?|pdf|xlsx?)$/i.test(href);
+      const attrs = file ? ` download` : ext ? ` target="_blank" rel="noopener"` : "";
+      return ` <a href="${esc(href)}"${attrs}>${esc(txt)}</a>`; })() : "";
     return `<div class="${cls}" data-n="${s.n||""}"><h4>${esc(s.t)}${now?'<span class="tag">Sigue</span>':""}</h4><span class="when num">${esc(s.w)}</span>${s.d?`<p>${esc(s.d)}${link}</p>`:""}</div>`;
   }).join("");
 })();
@@ -357,4 +368,28 @@ document.addEventListener("click",e=>{
   const fit=img=>{ if(!img.naturalWidth) return; const card=img.closest(".benef"); const r=img.naturalWidth/img.naturalHeight;
     const wide=r>1.1; card.classList.toggle("wide", wide); if(wide) card.style.setProperty("--ar", r.toFixed(4)); };
   box.querySelectorAll(".flyer img").forEach(img=>{ if(img.complete) fit(img); else img.addEventListener("load",()=>fit(img),{once:true}); });
+})();
+
+/* ================= EGRESADOS ================= */
+(function egresados(){
+  const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+  const forms=(id,list)=>{const box=document.getElementById(id); if(!box||!Array.isArray(list)) return;
+    list=list.filter(f=>!f.oculta);
+    const sec=box.closest(".section"); if(sec) sec.hidden=!list.length;   // si todas están ocultas, se oculta el apartado completo
+    box.innerHTML=list.map(f=>`<a class="form-link" href="${esc(f.url)}" target="_blank" rel="noopener"><span>${esc(f.t)}<small>${esc(f.sub||"")}</small></span>${arrow}</a>`).join("");};
+  if(typeof ENCUESTAS_DATOS!=="undefined") forms("egrDatos",ENCUESTAS_DATOS);
+  if(typeof ENCUESTAS_SATISF!=="undefined") forms("egrSatisf",ENCUESTAS_SATISF);
+  const pl=document.getElementById("egrPlaylist"); if(pl&&typeof PLAYLIST_URL!=="undefined"&&PLAYLIST_URL) pl.href=PLAYLIST_URL;
+  const box=document.getElementById("egrCapsulas"); if(!box||typeof CAPSULAS==="undefined") return;
+  const ytId=u=>{const m=String(u||"").match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); return m?m[1]:(/^[\w-]{11}$/.test(u)?u:"");};
+  const play='<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>';
+  box.innerHTML=CAPSULAS.map((c,i)=>{
+    const label=esc((c.nombre?c.nombre+": ":"")+(c.frase||""));
+    const txt=(c.nombre?`<p><strong>${esc(c.nombre)}</strong>${c.cargo?", "+esc(c.cargo):""}</p>`:"")+(c.frase?`<p${c.nombre?' class="video-quote"':""}>${esc(c.frase)}</p>`:"");
+    let frame;
+    if(c.red==="youtube"){const id=ytId(c.enlace);
+      frame=`<button class="video-frame" type="button" data-yt="${id}" aria-label="Reproducir video: ${label}"><img src="${c.miniatura?esc(c.miniatura):`https://i.ytimg.com/vi/${id}/hqdefault.jpg`}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">${play}</button>`;}
+    else frame=`<a class="video-frame fb" href="${esc(c.enlace)}" target="_blank" rel="noopener" aria-label="Ver en Facebook el video de ${label}"><img src="${esc(c.miniatura||"")}" alt="" loading="lazy">${play}</a>`;
+    return `<article class="video rise" style="--i:${8+i}">${frame}${txt}</article>`;
+  }).join("");
 })();

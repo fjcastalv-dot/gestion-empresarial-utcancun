@@ -5,6 +5,13 @@
    ========================================================= */
 const AGENDA_URL = "docs/Agenda-Estadias-ENE-ABR-2027.pdf";   // Cambia el nombre si subes otra agenda a la carpeta docs/
 const FECHA_LISTA = "6 de julio de 2026";   // Fecha de actualización del listado de empresas
+/* Formatos de la sección Estadías. archivo:true descarga el archivo en lugar de abrir una página. */
+const FORMATOS = [
+  {t:"Carta de presentación", sub:"Paso 3 · del 11 de diciembre 2026 al 8 de enero 2027", url:"http://201.134.180.251:8080/estadiasut/"},
+  {t:"Registro de estadía", sub:"Paso 4 · del 7 al 22 de enero", url:"https://forms.gle/xUsjCrLhc23yFSWg7"},
+  {t:"Carta de liberación (Word)", sub:"Paso 9 · pídela a tu empresa antes del 31 de marzo", url:"docs/Carta-de-Liberacion-de-Estadias-Profesionales.doc", archivo:true},
+  {t:"Solicitud de Movilidad Nacional (Word)", sub:"Estadía foránea · entrégala antes del 18 de enero", url:"https://utcancun.edu.mx/wp-content/uploads/2025/08/MON-I02-F01-Solicitud-de-Movilidad-Nacional.docx"}
+];
 const DIVS = {
   eca:{n:"Económico-Administrativa", c:"var(--div-eca)"},
   ing:{n:"Ingeniería y Tecnología",  c:"var(--div-ing)"},
@@ -79,16 +86,40 @@ const PEOPLE_DIV = [
 const STEPS = [
   {n:"1", t:"Pláticas de inducción", s:"2026-10-26", e:"2026-10-30", w:"26 – 30 oct 2026", d:"Acude en la fecha y horario que te asignen; el calendario se envía a tu división. Si eres de reingreso, preséntate en Gestión Empresarial."},
   {n:"2", t:"Elige tu empresa", s:"2026-10-26", e:"2026-11-13", w:"26 oct – 13 nov 2026", d:"Elige una empresa vinculada. Si la tuya no está en la lista, este es el periodo para solicitar su vinculación.", link:["#empresas","Ver empresas vinculadas"]},
-  {n:"3", t:"Descarga tu carta de presentación", s:"2026-12-11", e:"2027-01-08", w:"11 dic 2026 – 8 ene 2027", d:"Llévala a la empresa para que Recursos Humanos o el área asignada la firme, selle y escriba el nombre del responsable. Guárdala para el paso 5."},
+  {n:"3", t:"Descarga tu carta de presentación", s:"2026-12-11", e:"2027-01-08", w:"11 dic 2026 – 8 ene 2027", d:"Llévala a la empresa para que Recursos Humanos o el área asignada la firme, selle y escriba el nombre del responsable. Guárdala para el paso 5.", link:["http://201.134.180.251:8080/estadiasut/","Descargar carta de presentación"]},
   {m:true, t:"Inicia tu estadía", s:"2027-01-07", e:"2027-01-07", w:"7 ene 2027"},
-  {n:"4", t:"Haz tu registro de estadía", s:"2027-01-07", e:"2027-01-22", w:"7 – 22 ene", d:"Captura tus datos, los de la empresa, tu asesor empresarial y la modalidad."},
+  {n:"4", t:"Haz tu registro de estadía", s:"2027-01-07", e:"2027-01-22", w:"7 – 22 ene", d:"Captura tus datos, los de la empresa, tu asesor empresarial y la modalidad.", link:["https://forms.gle/xUsjCrLhc23yFSWg7","Hacer mi registro"]},
   {n:"5", t:"Entrega tu carta de presentación", s:"2027-01-07", e:"2027-01-22", w:"7 – 22 ene", d:"En Gestión Empresarial, Edificio D, de 8:00 a 17:00\u00A0h. Original y copia, firmada, sellada y con el nombre del responsable."},
   {m:true, t:"Límite para cambio de empresa y documentos de estadía foránea", s:"2027-01-18", e:"2027-01-18", w:"18 ene 2027"},
   {n:"6", t:"Responde las encuestas de egresados", s:"2027-03-16", e:"2027-03-19", w:"16 – 19 mar", link:["#egresados","Ir a las encuestas"], d:"Registro y actualización de datos de egresados, y encuesta de satisfacción. Ambas obligatorias."},
   {n:"7", t:"Entrega documentos en tu división", w:"Fecha que indique tu división", d:"Entrega los documentos que solicite tu división académica en la fecha y horario que te indiquen."},
   {n:"8", t:"Evaluación académica", w:"Fecha que indique tu división", d:"Pide el formato a tu asesor académico, dáselo a tu asesor empresarial para que lo califique y firme, y regrésalo."},
-  {n:"9", t:"Pide tu carta de liberación", s:"2027-03-31", e:"2027-03-31", w:"A más tardar 31 mar", d:"Dirigida al Lic. Carlos Antonio Peraza Magaña. Debe incluir tu nombre completo, carrera y matrícula, periodo, área asignada y total de horas. Con fecha de la última semana de marzo en adelante."},
+  {n:"9", t:"Pide tu carta de liberación", s:"2027-03-31", e:"2027-03-31", w:"A más tardar 31 mar", d:"Dirigida al Lic. Carlos Antonio Peraza Magaña. Debe incluir tu nombre completo, carrera y matrícula, periodo, área asignada y total de horas. Con fecha de la última semana de marzo en adelante.", link:["docs/Carta-de-Liberacion-de-Estadias-Profesionales.doc","Descargar formato de carta"]},
   {m:true, t:"Termina tu estadía", s:"2027-04-16", e:"2027-04-16", w:"16 abr 2027"},
-  {n:"10", t:"Entrega final en Gestión Empresarial", s:"2027-04-01", e:"2027-04-30", w:"Abril, según calendario", d:"Carta de liberación (original y copia) y 2 fotos tamaño infantil. Consulta tu día y hora en el Facebook de Estadía Profesional."}
+  {n:"10", t:"Entrega final en Gestión Empresarial", s:"2027-04-01", e:"2027-04-30", w:"Abril, según calendario", d:"Carta de liberación (original y copia) y 2 fotos tamaño infantil. Consulta tu día y hora en el Facebook de Estadía Profesional.", link:["https://www.facebook.com/EstadiaProfesionalUTCancun/","Ver Facebook de Estadía Profesional"]}
 ];
 const CHECK = ["Asistí a la plática de inducción","Elegí empresa vinculada","Descargué la carta de presentación","Registro de estadía capturado","Carta de presentación entregada (original y copia)","Encuestas de egresados respondidas","Documentos entregados en mi división","Evaluación académica realizada","Carta de liberación revisada","2 fotos tamaño infantil listas","Entrega final en Gestión Empresarial"];
+
+/* ================= EGRESADOS =================
+   Encuestas: t = título, sub = texto de apoyo, url = enlace.
+   Cápsulas: red = "facebook" o "youtube"; enlace = link del video (en YouTube basta el link);
+   miniatura = imagen (obligatoria en Facebook; YouTube la toma sola); nombre, cargo y frase son opcionales.
+   oculta:true esconde una encuesta sin borrarla. */
+const ENCUESTAS_DATOS = [
+  {"t":"Actualización de datos de egresados – UT Cancún","sub":"Para personas egresadas","url":"https://forms.gle/7Sa2TKtyy3gpVgkr6"},
+  {"t":"Registro y Actualización de Datos de Egresados, periodo de Estadías","sub":"Durante tu estadía · paso 6 de la agenda","url":"https://forms.gle/pgK5xtEfJaidjPsm9"}
+];
+const ENCUESTAS_SATISF = [
+  {"t":"Encuesta de Satisfacción de Egresados (as) TSU","sub":"Técnico Superior Universitario","url":"https://forms.gle/La4PdiL513ppKamW6"},
+  {"t":"Encuesta de Satisfacción de Egresados (as) de Licenciaturas e Ingenierías","sub":"Licenciatura e Ingeniería","url":"https://forms.gle/SF4J5nZgkQf1qAfu5"},
+  {"t":"Encuesta de Satisfacción del Servicio de Seguimiento de Egresados y Apoyo de Bolsa de Trabajo","sub":"Sobre la atención que recibiste","url":"https://forms.gle/qEKBZoATUJfVW9XT9"}
+];
+const CAPSULAS = [
+  {"red":"facebook","enlace":"https://www.facebook.com/share/v/1CMJvxuGYy/","miniatura":"img/videos/fb-egresado-1.jpg","nombre":"Ariel Valtierra","cargo":"Director Técnico en la Secretaría de Turismo de Quintana Roo","frase":"“Para mí, la UT son los cimientos de lo que ha sido mi vida profesional”"},
+  {"red":"facebook","enlace":"https://www.facebook.com/share/v/1DTuKuk3UY/","miniatura":"img/videos/fb-egresado-2.jpg","nombre":"Mar Ríos","cargo":"Chef Ejecutiva del Centro Comunitario Integral para las Juventudes","frase":"Nunca dejen de luchar por sus sueños: el consejo de nuestra egresada"},
+  {"red":"facebook","enlace":"https://www.facebook.com/share/v/1Jnktr1sG4/","miniatura":"img/videos/fb-egresado-3.jpg","nombre":"Isaac Rodríguez Flores","cargo":"Coordinador de Vinculación Interinstitucional y con Organizaciones no Gubernamentales para la CDHEQROO","frase":"De la UT Cancún al servicio de la comunidad"},
+  {"red":"youtube","enlace":"https://www.youtube.com/watch?v=4UP5FJj1fxQ","frase":"¡Conoce a Edgar Ulises Hernández Cruz, egresado de la Licenciatura en Gestión y Desarrollo Turístico"},
+  {"red":"youtube","enlace":"https://www.youtube.com/watch?v=J4GRjCkdXO8","frase":"¡Conoce a Rocío Arceo, egresada de la generación 97-99 del TSU en informática!"},
+  {"red":"youtube","enlace":"https://www.youtube.com/watch?v=BqtEBbTAdPw","frase":"¡Conoce a Nayeli Vargas, egresada de la Licenciatura en Gestión y desarrollo turístico!"}
+];
+const PLAYLIST_URL = "https://www.youtube.com/playlist?list=PLQZ0N-XiuCKG64-ivedSlefxiGqpRBtNX";   // Botón «Ver todos los egresados»

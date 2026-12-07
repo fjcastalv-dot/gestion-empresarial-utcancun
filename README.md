@@ -1,11 +1,34 @@
 # Gestión Empresarial · UT Cancún
 
-Sitio web del Departamento de Gestión Empresarial de la Universidad Tecnológica de Cancún. En él, los estudiantes consultan:
+Sitio web del Departamento de Gestión Empresarial de la Universidad Tecnológica de Cancún **y su Panel de control**.
+
+## 🧭 Panel de control (para el equipo)
+
+El panel permite actualizar el sitio **sin tocar código**: vacantes, cápsulas y encuestas de egresados, beneficios, agenda en PDF, fechas del cuatrimestre, formatos, empresas vinculadas, contactos, colores, tipografía y logotipo. No necesita cuentas ni contraseñas: todo se hace en el navegador y al final se descarga un ZIP.
+
+- **Dirección del panel:** `https://gestionempresarialut.github.io/Panel-de-Control-Gesti-n/panel/`
+- También funciona desde el servidor de la universidad, en la carpeta `panel/` del sitio (el ZIP la incluye).
+
+### Cómo se usa
+1. **Abre el último ZIP** que se subió al servidor con el botón **Abrir un ZIP** (en Inicio). Así no se pierden los cambios anteriores.
+2. **Edita** en la sección que necesites. Cada sección tiene su guía «¿Cómo se hace?».
+3. **Revisa** con **Ver como** (computadora, tableta o celular).
+4. Haz clic en **Descargar código**. Descomprime el ZIP y reemplaza con su contenido la carpeta del sitio en el servidor.
+5. **Guarda ese ZIP**: es el punto de partida de la próxima actualización.
+
+> Los cambios viven solo en la pestaña del navegador hasta que descargas el ZIP. Si cierras la pestaña antes, se pierden (el panel avisa).
+
+---
+
+## El sitio
+
+En el sitio, los estudiantes consultan:
 
 - **Inicio:** acceso a las empresas vinculadas, la ruta de estadía en 10 pasos y la próxima fecha del calendario.
 - **Estadías:** qué es la estadía, las modalidades, el calendario, el checklist de seguimiento, los formatos y la agenda para descargar.
 - **Bolsa de trabajo:** las vacantes, con un botón de postulación que abre un correo ya redactado.
 - **Empresas vinculadas:** catálogo de 883 empresas vinculadas, con buscador y filtros por giro, ubicación y división, y el proceso para vincular una empresa nueva.
+- **Egresados:** encuestas, historias en video y beneficios para la comunidad UT.
 - **Contáctanos:** los códigos QR de los canales de difusión y los contactos del departamento y de las divisiones.
 
 Es un sitio estático: solo usa HTML, CSS y JavaScript, sin servidor ni base de datos. Por eso se puede publicar gratis con **GitHub Pages**.
@@ -23,7 +46,8 @@ gestion-empresarial-utcancun/
 │   ├── datos.js          ← ✏️ DATOS EDITABLES: vacantes, contactos, fechas y agenda
 │   ├── empresas.js       ← ✏️ Listado de empresas vinculadas
 │   └── app.js            ← Lógica del sitio (normalmente no se edita)
-├── img/                  ← Logotipo y códigos QR
+├── img/                  ← Logotipo, QR, carteles de vacantes y beneficios
+├── panel/                ← 🧭 Panel de control (no se sube al servidor de la universidad)
 └── docs/
     └── Agenda-Estadias-ENE-ABR-2027.pdf   ← Agenda para descargar
 ```
