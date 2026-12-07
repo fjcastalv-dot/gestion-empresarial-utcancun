@@ -70,14 +70,14 @@ document.body.insertAdjacentHTML("beforeend", `
   <div class="cv-prog" id="cvProg"><div class="lbl"><span id="cvBlock"></span><span id="cvPct"></span></div>
     <ol class="cv-steps" id="cvSteps" aria-hidden="true"></ol>
     <div class="bar" role="progressbar" aria-labelledby="cvBlock" aria-valuemin="0" aria-valuemax="100" id="cvBarWrap"><i id="cvBar"></i></div></div>
-  <div class="cv-body" id="cvBody" role="log" aria-live="polite" aria-relevant="additions text"></div>
-  <div class="cv-foot"><div id="cvCtl" class="cv-ctl"></div>
-    <p class="cv-legal">Tu información se queda en este dispositivo; no se envía a ningún servidor. Si usas una computadora compartida, presiona «Borrar mis datos» al terminar.
-    <a href="#privacidad" data-cv-priv>Aviso de privacidad</a> · <button class="cv-link" type="button" data-cv-borrar style="font-size:.72rem;padding:0">Borrar mis datos</button></p></div>
+  <div class="cv-body" id="cvBody"><div class="cv-msgs" id="cvMsgs" role="log" aria-live="polite" aria-relevant="additions text"></div><div id="cvCtl" class="cv-ctl"></div></div>
+  <div class="cv-dock" id="cvDock"></div>
+  <div class="cv-foot"><p class="cv-legal">🔒 Tus datos se quedan solo en este dispositivo (si es compartido, bórralos al terminar).
+    <a href="#privacidad" data-cv-priv>Aviso de privacidad</a> · <button class="cv-link" type="button" data-cv-borrar>Borrar mis datos</button></p></div>
 </section>`);
 document.querySelectorAll(".cv-invite .cv-av").forEach(a => { a.innerHTML = CARA; a.dataset.mood = "feliz"; a.classList.add("wave"); });
 const $ = id => document.getElementById(id);
-const panel = $("cvPanel"), fab = $("cvFab"), body = $("cvBody"), ctl = $("cvCtl");
+const panel = $("cvPanel"), fab = $("cvFab"), body = $("cvBody"), msgs = $("cvMsgs"), ctl = $("cvCtl"), dock = $("cvDock");
 const headAv = panel.querySelector(".cv-head .cv-av");
 const animo = m => { headAv.dataset.mood = m; };
 
@@ -110,12 +110,23 @@ function escribiendo() {
   $("cvStatus").querySelector("span").textContent = on ? "escribiendo…" : "Asistente de CV · UT Cancún";
   if (on) setTimeout(escribiendo, colaHasta - performance.now() + 40);
 }
-const abajo = () => { body.scrollTop = body.scrollHeight; };
+/* Desplaza para que se vea lo nuevo, sin esconder el último mensaje de César Víctor.
+   conCtl: además intenta mostrar el inicio de las opciones o del formulario. */
+const abajo = (conCtl = false) => {
+  const ult = [...msgs.querySelectorAll(".cv-msg.bot,.cv-blk:not([hidden])")].pop(); if (!ult) return;
+  const vis = body.clientHeight, top = ult.offsetTop - 8, fin = ult.offsetTop + ult.offsetHeight + 8;
+  let y = body.scrollTop;
+  const tope = ancla && ancla.isConnected ? ancla.offsetTop - 8 : Infinity;
+  if (fin > y + vis) y = Math.min(top, fin - vis);
+  if (conCtl && ctl.offsetHeight) y = Math.max(y, Math.min(top, ctl.offsetTop + Math.min(ctl.offsetHeight, 170) - vis));
+  body.scrollTop = Math.max(0, Math.min(y, tope));
+};
+let ancla = null;
 function bot(html, cls = "", mood = "") {
   const g = gen;
-  body.insertAdjacentHTML("beforeend", `<div class="cv-msg bot ${cls}">${avatar(mood || "feliz")}<div class="cv-bub"><span class="cv-dots" aria-hidden="true"><i></i><i></i><i></i></span></div></div>`);
-  const el = body.lastElementChild, bub = el.lastElementChild;
-  const t = turno(body.querySelectorAll(".cv-msg.bot").length > 1 ? 330 : 480);
+  msgs.insertAdjacentHTML("beforeend", `<div class="cv-msg bot ${cls}">${avatar(mood || "feliz")}<div class="cv-bub"><span class="cv-dots" aria-hidden="true"><i></i><i></i><i></i></span></div></div>`);
+  const el = msgs.lastElementChild, bub = el.lastElementChild;
+  const t = turno(msgs.querySelectorAll(".cv-msg.bot").length > 1 ? 330 : 480);
   const mostrar = () => { if (g !== gen) return; bub.innerHTML = html; el.classList.add("in"); if (mood) animo(mood); abajo(); };
   if (t) { setTimeout(mostrar, t); escribiendo(); } else mostrar();
   return el;
@@ -123,13 +134,13 @@ function bot(html, cls = "", mood = "") {
 /* Bloque grande (vista previa, tarjetas) que aparece en su turno */
 function bloque(html, cls = "") {
   const g = gen;
-  body.insertAdjacentHTML("beforeend", `<div class="cv-blk ${cls}" hidden>${html}</div>`);
-  const el = body.lastElementChild, t = turno(160);
+  msgs.insertAdjacentHTML("beforeend", `<div class="cv-blk ${cls}" hidden>${html}</div>`);
+  const el = msgs.lastElementChild, t = turno(160);
   const mostrar = () => { if (g !== gen) return; el.hidden = false; el.classList.add("in"); abajo(); };
   if (t) setTimeout(mostrar, t); else mostrar();
   return el;
 }
-function yo(txt) { body.insertAdjacentHTML("beforeend", `<div class="cv-msg me"><div class="cv-bub">${e(txt)}</div></div>`); }
+function yo(txt) { msgs.insertAdjacentHTML("beforeend", `<div class="cv-msg me"><div class="cv-bub">${e(txt)}</div></div>`); }
 const porQue = k => R.POR_QUE[k] ? ` <button class="cv-why" type="button" aria-expanded="false" data-why="${k}">¿Por qué?</button><span class="cv-why-txt" hidden>${e(R.POR_QUE[k])}</span>` : "";
 const leccion = k => { if (R.LECCION[k]) S.lessons[k] = (S.lessons[k] || 0) + 1; };
 document.addEventListener("click", ev => {
@@ -175,17 +186,20 @@ function pintar() {
   const st = STEPS[base(S.step)] || STEPS.inicio;
   gen++; animar = S.step !== ultimo && !panel.hidden; ultimo = S.step;
   colaHasta = performance.now() + (S.eco ? 220 : 0);
-  body.innerHTML = ""; ctl.innerHTML = ""; ctl.parentElement.scrollTop = 0; animo("feliz");
+  msgs.innerHTML = ""; ctl.innerHTML = ""; dock.innerHTML = ""; body.scrollTop = 0; ancla = null; animo("feliz");
   progreso(st.bloque);
   if (S.eco) { yo(S.eco); S.eco = ""; }
   if (S.flash) { bot(S.flash, "cheer", S.flashMood || "fiesta"); S.flash = ""; S.flashMood = ""; }
   if (S.animo) { bot(e(ANIMO[S.cheer++ % ANIMO.length].replace("{nombre}", S.nombre || "")), "cheer", "fiesta"); S.animo = false; }
   st.run(par());
+  // La navegación (Anterior / Continuar) va al final y queda fija abajo mientras se ven las opciones
+  const nav = ctl.querySelector(":scope > form > .cv-nav, :scope > .cv-nav");
+  if (nav) { const f = nav.closest("form"); if (f) { const fid = f.getAttribute("id") || "cvForm" + gen; f.setAttribute("id", fid); nav.querySelectorAll("[type=submit]").forEach(b => b.setAttribute("form", fid)); } dock.appendChild(nav); }
   guardar();
   const espera = Math.max(0, colaHasta - performance.now());
-  ctl.classList.toggle("wait", espera > 0);
+  ctl.classList.toggle("wait", espera > 0); dock.classList.toggle("wait", espera > 0);
   const listo = () => {
-    ctl.classList.remove("wait"); abajo(); activarAnillos(body);
+    ctl.classList.remove("wait"); dock.classList.remove("wait"); abajo(true); activarAnillos(body);
     const f = ctl.querySelector("input:not([type=checkbox]):not([type=file]),textarea,select") || ctl.querySelector("button");
     if (f && !panel.hidden && !matchMedia("(hover:none)").matches) f.focus({ preventScroll: true });
   };
@@ -212,7 +226,7 @@ function navegacion({ siguiente, textoSig = "Continuar", ejemplo, extra = "" } =
   d.addEventListener("click", ev => {
     const b = ev.target.closest("[data-nav]"); if (!b) return;
     if (b.dataset.nav === "atras") atras();
-    if (b.dataset.nav === "ej") { if (!body.querySelector(".cv-ej")) bot(ejemplo, "cv-ej", "piensa"); abajo(); b.setAttribute("aria-expanded", "true"); }
+    if (b.dataset.nav === "ej") { if (!msgs.querySelector(".cv-ej")) bot(ejemplo, "cv-ej", "piensa"); abajo(); b.setAttribute("aria-expanded", "true"); }
   });
   return d;
 }
@@ -227,7 +241,7 @@ function formulario(html, { onSig, textoSig, ejemplo, extra } = {}) {
   f.addEventListener("input", () => { const p = f.querySelector("[data-err]"); if (p.textContent) p.textContent = ""; });
   return f;
 }
-const err = (f, m) => { const p = f.querySelector("[data-err]"); p.textContent = m; if (m) { p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake"); } };
+const err = (f, m) => { const p = f.querySelector("[data-err]"); p.textContent = m; if (m) { p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake"); p.scrollIntoView({ block: "nearest", behavior: reduce() ? "auto" : "smooth" }); } };
 /* Aviso que se muestra una sola vez: si el estudiante vuelve a presionar Continuar con el mismo valor, avanza. */
 function avisoUnaVez(f, clave, valor, msg) {
   if (f.dataset["ok" + clave] === String(valor)) return false;
@@ -444,6 +458,13 @@ function calidad() {
     const debil = bl.map((b, i) => ({ b, i, n: R.coachBlanda(b.ej, b.h).nivel })).filter(x => x.n < 2);
     add(!debil.length, 3, debil.length ? `Tu ejemplo de «${debil[0].b.h}» aún es general: le falta situación, acción o resultado.` : "Tus habilidades blandas tienen ejemplos concretos.", debil.length ? `bl_ej:${debil[0].i}|Habilidades blandas` : "");
   } else add(false, 3, "Aún no tienes habilidades blandas con ejemplo; las empresas las buscan mucho.", "bl_elige|Habilidades blandas");
+  // Coherencia entre la situación y lo que capturó
+  const hayEst = exps.some(x => /estad[ií]a|pr[aá]ctica/i.test(x.puesto + " " + x.empresa));
+  if (c.situacion === "En estadía" && !hayEst) add(false, 2, "Dijiste que estás en estadía, pero no aparece en tu experiencia. Agrégala: es tu experiencia más reciente.", "b3_intro|Experiencia");
+  if (c.situacion === "Con experiencia laboral" && !exps.length) add(false, 2, "Dijiste que tienes experiencia laboral, pero no agregaste ninguna.", "b3_intro|Experiencia");
+  if (/estudiante|estad/i.test(c.situacion) && c.egreso && !DX.futuro(c.egreso)) add(false, 2, `Tu fecha de egreso (${DX.fecha(c.egreso)}) ya pasó, pero tu situación dice «${c.situacion}». Revisa cuál es la correcta.`, "b1_sit|Sobre ti");
+  const mal = exps.find(x => x.ini && (x.actual ? num(x.ini) > num(HOY) : (!x.fin || num(x.fin) < num(x.ini))));
+  if (mal) add(false, 3, `Revisa las fechas de ${mal.puesto}: no son coherentes.`, `b3_fechas:${exps.indexOf(mal)}|Experiencia`);
   const sens = R.datosSensibles(DX.textoPlano(c, v));
   add(!sens.length, 4, sens.length ? `Encontré «${sens[0].texto}». Ese dato personal no va en el CV.` : "No incluiste datos personales sensibles.", sens.length ? "b1_nombre|Sobre ti" : "", { danger: sens.length > 0 });
   const nw = R.words(c.perfil).length;
@@ -662,7 +683,7 @@ STEPS.vac_resumen = { bloque: "Requisitos", run() {
 /* ---- Bloque 1 · Sobre ti ---- */
 STEPS.b1_nombre = pasoTexto("Sobre ti", { msg: "¿Cuál es tu nombre completo, tal como quieres que aparezca en tu CV?", label: "Nombre completo",
   get: () => S.cv.nombreCompleto || S.nombre, set: v => { S.cv.nombreCompleto = v; }, ph: "Nombre(s) y apellidos", sig: "b1_sit", limpiar: v => R.titulo(v),
-  validar: v => /\d|@/.test(v) ? "Escribe solo tu nombre y apellidos." : "",
+  validar: v => /\d|@|[#$%&*_=+<>\/\\]/.test(v) ? "Escribe solo tu nombre y apellidos, sin números ni símbolos." : (v.length > 70 ? "Tu nombre es muy largo; revisa que no tenga texto de más." : (v.split(/\s+/).some(w => w.length === 1 && !/^[yeYE]$/.test(w)) && v.split(/\s+/).length < 3 ? "Escribe tus apellidos completos, sin iniciales." : "")),
   aviso: v => v.split(/\s+/).length < 2 ? "¿Agregas tus apellidos? Así te identifican las empresas. Si prefieres dejarlo así, toca «Continuar» otra vez." : "" });
 STEPS.b1_sit = { bloque: "Sobre ti", run() {
   bot("¿En qué situación estás ahora?");
@@ -710,6 +731,7 @@ STEPS.b2_egreso = { bloque: "Educación", run() {
   formulario(mesAnio("e", S.cv.egreso), { onSig(f) {
     const d = leeMesAnio(f, "e"); if (!d || !d.m) return err(f, "Elige el mes y escribe el año (4 dígitos).");
     if (d.y < ANIO - 45) return err(f, "Revisa el año: parece muy antiguo.");
+    if (d.y > ANIO + 6) return err(f, `Revisa el año: ${d.y} está muy lejos. Escribe cuándo planeas egresar.`);
     const fut = DX.futuro(d);
     if (est && !fut && avisoUnaVez(f, "e", num(d), "Esa fecha ya pasó. Si ya egresaste, tu situación sería «Egresado(a) reciente» (puedes cambiarla con «Anterior»). Si la fecha es correcta, toca «Continuar» otra vez.")) return;
     if (!est && fut && avisoUnaVez(f, "e", num(d), "Esa fecha aún no llega. En tu CV aparecerá como «Egreso esperado». Si es correcto, toca «Continuar» otra vez.")) return;
@@ -732,6 +754,8 @@ STEPS.b2_est = { bloque: "Educación", run(i) {
   formulario(campo("Estudio, curso largo o carrera", inTxt("t", x.titulo, { ph: "Ejemplo: Bachillerato técnico en Contabilidad" })) + campo("Institución", inTxt("ins", x.institucion)) + campo("Año de término", inTxt("fin", x.fin, { ph: "aaaa" })), { textoSig: "Guardar", onSig(f) {
     const t = f.elements.t.value.trim(); if (!t) return err(f, "Escribe el nombre del estudio.");
     const fin = f.elements.fin.value.trim(); if (fin && !/^(19|20)\d{2}$/.test(fin)) return err(f, "Escribe el año con 4 dígitos, por ejemplo 2022.");
+    if (fin && +fin > ANIO + 6) return err(f, "Revisa el año de término: está muy lejos.");
+    if (R.norm(t).includes(R.norm(S.cv.carrera || "~")) && /ut|tecnol/i.test(f.elements.ins.value) && avisoUnaVez(f, "x", t, "Tu carrera en la UT Cancún ya aparece en Educación. Aquí van solo otros estudios. Toca «Guardar» otra vez si es diferente.")) return;
     S.cv.estudios[i] = { titulo: R.oracion(t), institucion: R.titulo(f.elements.ins.value.trim()), fin }; S.eco = t; go("b2_otros");
   } });
 } };
@@ -774,9 +798,14 @@ STEPS.b3_intro = { bloque: "Experiencia", run() {
 } };
 STEPS.b3_puesto = pasoTexto("Experiencia", { msg: "¿Cuál era tu puesto? Si fue tu estadía, escribe el área.", label: "Puesto", get: i => exp(i).puesto, ph: "Ejemplo: Estadía en Recursos Humanos",
   limpiar: v => v.charAt(0).toUpperCase() + v.slice(1),
+  validar: v => R.EMAIL_RX.test(v) || /\d{7,}/.test(v.replace(/\s/g, "")) ? "Escribe solo el nombre del puesto." : "",
+  aviso: v => R.words(v).length > 9 ? "Parece una descripción de actividades. Aquí va solo el nombre del puesto (las actividades te las pido después). Toca «Continuar» otra vez si así lo quieres." : "",
   set: (v, i) => { exp(i).puesto = v; if (/estad[ií]a|pr[aá]ctica/i.test(v) && vez("estadia")) S.flash = "¡Tu estadía cuenta como experiencia real! 💼 Vamos a contarla como se merece."; }, sig: i => "b3_empresa:" + i });
-STEPS.b3_empresa = pasoTexto("Experiencia", { msg: "¿En qué empresa o lugar?", label: "Empresa o lugar", get: i => exp(i).empresa, limpiar: v => R.titulo(v), set: (v, i) => { exp(i).empresa = v; }, sig: i => "b3_ciudad:" + i });
-STEPS.b3_ciudad = pasoTexto("Experiencia", { msg: "¿En qué ciudad?", label: "Ciudad", get: i => exp(i).ciudad, limpiar: v => R.titulo(v, { lugares: true }), set: (v, i) => { exp(i).ciudad = v; }, ph: "Ejemplo: Cancún, Q. Roo", sig: i => "b3_fechas:" + i });
+STEPS.b3_empresa = pasoTexto("Experiencia", { msg: "¿En qué empresa o lugar?", label: "Empresa o lugar", get: i => exp(i).empresa, limpiar: v => R.titulo(v),
+  validar: v => R.EMAIL_RX.test(v) || /https?:|www\./i.test(v) || /\d{7,}/.test(v.replace(/\s/g, "")) ? "Escribe solo el nombre de la empresa o lugar, sin correos, teléfonos ni enlaces." : "",
+  aviso: (v, i) => R.norm(v) === R.norm(exp(i).puesto) ? "El nombre de la empresa es igual al del puesto. ¿Es correcto? Toca «Continuar» otra vez si sí." : "", set: (v, i) => { exp(i).empresa = v; }, sig: i => "b3_ciudad:" + i });
+STEPS.b3_ciudad = pasoTexto("Experiencia", { msg: "¿En qué ciudad?", label: "Ciudad", get: i => exp(i).ciudad, limpiar: v => R.titulo(v, { lugares: true }),
+  validar: v => R.pareceDireccion(v) ? "Basta con la ciudad y el estado; sin calle, número ni código postal." : "", set: (v, i) => { exp(i).ciudad = v; }, ph: "Ejemplo: Cancún, Q. Roo", sig: i => "b3_fechas:" + i });
 STEPS.b3_fechas = { bloque: "Experiencia", run(i) {
   const x = exp(i);
   bot("¿Desde cuándo y hasta cuándo? 📅");
@@ -788,6 +817,14 @@ STEPS.b3_fechas = { bloque: "Experiencia", run(i) {
     if (!act && (!fin || !fin.m)) return err(f, "Elige el mes y año de término, o marca «Actualmente estoy aquí».");
     if (!act && num(fin) < num(ini)) return err(f, "La fecha de término es anterior a la de inicio. Revísalas.");
     if (!act && num(fin) > num(HOY)) return err(f, "Esa fecha de término aún no llega. Si sigues ahí, marca «Actualmente estoy aquí».");
+    const meses = (act ? num(HOY) : num(fin)) - num(ini) + 1, esEst = /estad[ií]a|pr[aá]ctica/i.test(x.puesto);
+    if (meses > 12 * 45) return err(f, "Revisa los años: la duración es de más de 45 años.");
+    const clave = `${num(ini)}-${act ? "a" : num(fin)}`;
+    if (!act && meses === 1 && avisoUnaVez(f, "f", clave, `Pusiste el mismo mes de inicio y de término (${DX.fecha(ini)}). ¿Duró menos de un mes? Si es correcto, toca «Continuar» otra vez; si no, corrige la fecha.`)) return;
+    if (esEst && meses > 12 && avisoUnaVez(f, "f", clave, `Tu estadía dura ${meses} meses según estas fechas; es más de lo común. Revisa los años. Si es correcto, toca «Continuar» otra vez.`)) return;
+    if (S.cv.egreso && ini.y < S.cv.egreso.y - 12 && avisoUnaVez(f, "f", clave, `Esta experiencia empieza en ${ini.y}, muchos años antes de tu egreso (${S.cv.egreso.y}). ¿El año es correcto? Si sí, toca «Continuar» otra vez.`)) return;
+    const igual = S.cv.experiencias.find((o, k) => k !== i && o.puesto && R.norm(o.puesto) === R.norm(x.puesto) && R.norm(o.empresa) === R.norm(x.empresa) && num(o.ini) === num(ini));
+    if (igual && avisoUnaVez(f, "f", clave, "Ya registraste esta misma experiencia (mismo puesto, empresa y fecha). Si es otra, toca «Continuar» otra vez.")) return;
     Object.assign(x, { ini, fin, actual: act }); S.eco = `${DX.fecha(ini)} – ${act ? "Actualidad" : DX.fecha(fin)}`; go("b3_acts:" + i);
   } });
   f.elements.act.addEventListener("change", () => { f.querySelector("[data-fin]").hidden = f.querySelector("[data-hasta]").hidden = f.elements.act.checked; });
@@ -800,6 +837,9 @@ STEPS.b3_acts = { bloque: "Experiencia", run(i) {
     const ls = f.elements.v.value.split("\n").map(R.oracion).filter(Boolean);
     if (!ls.length) return err(f, "Escribe al menos una actividad.");
     if (ls.length > 5) return err(f, "Deja máximo 5 actividades: las más importantes.");
+    if (new Set(ls.map(R.norm)).size < ls.length) return err(f, "Repetiste una actividad. Borra la línea duplicada.");
+    const otra = S.cv.experiencias.find((o, k) => k !== i && (o.acts || []).some(a => ls.some(l => R.norm(l) === R.norm(a))));
+    if (otra && avisoUnaVez(f, "d", ls.join("|"), `Una de estas actividades ya está en tu experiencia en ${otra.empresa}. Si de verdad la hiciste en ambos lugares, toca «Continuar» otra vez.`)) return;
     contarAlertas(ls, { actual: x.actual }); x.acts = ls;
     const d = ls.filter(R.tieneDato).length;
     S.eco = ls.length + (ls.length === 1 ? " actividad" : " actividades");
@@ -833,8 +873,11 @@ STEPS.b4_si = { bloque: "Proyectos", run() {
   botones(ps.length ? [["Agregar otro proyecto", "si"], ["Continuar", "no"]] : [["Sí", "si"], ["No", "no"]], (o, t) => { S.eco = t; go(o === "si" ? "b4_nombre:" + ps.length : "bl_elige"); });
   ctl.appendChild(navegacion());
 } };
-STEPS.b4_nombre = pasoTexto("Proyectos", { msg: "¿Cómo se llama el proyecto?", label: "Nombre del proyecto", get: i => proy(i).nombre, limpiar: v => v.charAt(0).toUpperCase() + v.slice(1), set: (v, i) => { proy(i).nombre = v; }, ph: "Ejemplo: Feria de emprendimiento UT 2026", sig: i => "b4_desc:" + i });
-STEPS.b4_desc = pasoTexto("Proyectos", { msg: "¿De qué trataba? (en una línea)", label: "De qué trataba", get: i => proy(i).desc, limpiar: R.oracion, set: (v, i) => { proy(i).desc = v; }, ph: "Ejemplo: Venta de productos ecológicos hechos por estudiantes", sig: i => "b4_logro:" + i });
+STEPS.b4_nombre = pasoTexto("Proyectos", { msg: "¿Cómo se llama el proyecto?", label: "Nombre del proyecto", get: i => proy(i).nombre, limpiar: v => v.charAt(0).toUpperCase() + v.slice(1),
+  validar: (v) => R.words(v).length > 14 ? "Escribe solo el nombre del proyecto; los detalles te los pido después." : "",
+  aviso: (v, i) => S.cv.proyectos.some((p, k) => k !== i && R.norm(p.nombre) === R.norm(v)) ? "Ya tienes un proyecto con ese nombre. Si es otro, toca «Continuar» otra vez." : "", set: (v, i) => { proy(i).nombre = v; }, ph: "Ejemplo: Feria de emprendimiento UT 2026", sig: i => "b4_desc:" + i });
+STEPS.b4_desc = pasoTexto("Proyectos", { msg: "¿De qué trataba? (en una línea)", label: "De qué trataba", get: i => proy(i).desc, limpiar: R.oracion,
+  aviso: (v, i) => R.norm(v) === R.norm(proy(i).nombre) ? "Repetiste el nombre del proyecto. Cuenta en una línea de qué se trataba. Toca «Continuar» otra vez si así lo quieres." : (R.words(v).length > 35 ? "Es un poco largo; intenta dejarlo en una línea. Toca «Continuar» otra vez si así lo quieres." : ""), set: (v, i) => { proy(i).desc = v; }, ph: "Ejemplo: Venta de productos ecológicos hechos por estudiantes", sig: i => "b4_logro:" + i });
 STEPS.b4_logro = { bloque: "Proyectos", run(i) {
   const p = proy(i);
   bot("¿Qué hiciste tú y qué se logró? (1 o 2 líneas)");
@@ -896,6 +939,8 @@ STEPS.bl_ej = { bloque: "Habilidades blandas", run(i) {
       const v = R.oracion(f.elements.v.value.replace(/\s+/g, " "));
       if (!v) return err(f, "Escribe tu ejemplo o toca «Quitar esta habilidad».");
       const c = medir();
+      const rep = S.cv.blandas.find((o, k) => k !== i && o.ej && R.norm(o.ej) === R.norm(v));
+      if (rep && avisoUnaVez(f, "r", v, `Es el mismo ejemplo que usaste en «${rep.h}». Un ejemplo distinto para cada habilidad convence más. Toca «Continuar» otra vez si quieres dejarlo.`)) return;
       if (c.nivel <= 1 && avisoUnaVez(f, "s", v, "Tu ejemplo aún es muy general. Usa las pistas de arriba para mejorarlo, o toca «Continuar» otra vez para dejarlo así.")) return;
       c.tips.filter(x => !x.opcional).forEach(x => leccion(x.clave)); if (c.nivel < 3) leccion("star");
       b.ej = v; S.eco = v;
@@ -946,6 +991,7 @@ STEPS.b5_idioma = { bloque: "Habilidades", run() {
     if (!id || !nv) return err(f, "Escribe el idioma y elige el nivel.");
     if (/^espa[ñn]ol$/i.test(id) && nv !== "Nativo") return err(f, "Si el español es tu lengua materna, no hace falta agregarlo.");
     if (S.cv.idiomas.some(x => R.norm(x.idioma) === R.norm(id))) return err(f, "Ya agregaste ese idioma.");
+    if (nv === "Nativo" && !/^espa/i.test(id) && avisoUnaVez(f, "n", id, `«Nativo» significa que el ${id.toLowerCase()} es tu lengua materna. Si lo aprendiste después, elige tu nivel (A1 a C2). Si es correcto, toca «Agregar idioma» otra vez.`)) return;
     S.cv.idiomas.push({ idioma: id, nivel: nv }); S.eco = `${id} (${nv})`;
     if (/^(B2|C1|C2)$/.test(nv) || f.elements.niv.value === "__cert") S.flash = `¡Un ${id.toLowerCase()} ${nv} suma muchísimo! 🌎 Prepárate: pueden hacerte parte de la entrevista en ese idioma.`;
     pintar();
@@ -980,12 +1026,13 @@ STEPS.b6_ciudad = { bloque: "Contacto", run() {
 } };
 STEPS.b6_tel = pasoTexto("Contacto", { msg: "¿Cuál es tu teléfono o WhatsApp? 📱", label: "Teléfono (10 dígitos)", type: "tel", get: () => S.cv.tel, ph: "998 123 4567", sig: "b6_correo",
   limpiar: v => { const d = v.replace(/\D/g, "").replace(/^52(?=\d{10}$)/, "").replace(/^521(?=\d{10}$)/, ""); return d.length === 10 ? d.replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3") : v; },
-  set: v => { S.cv.tel = v; }, validar: v => v.replace(/\D/g, "").length !== 10 ? "Escribe un número de 10 dígitos, sin lada internacional." : "" });
+  set: v => { S.cv.tel = v; }, validar: v => { const d = v.replace(/\D/g, ""); return d.length !== 10 ? "Escribe un número de 10 dígitos, sin lada internacional." : (/^(\d)\1{9}$/.test(d) || /^(0123456789|1234567890|9876543210)$/.test(d) ? "Ese número no parece real. Escribe tu teléfono o WhatsApp." : ""); } });
 STEPS.b6_correo = { bloque: "Contacto", run() {
   bot("¿Cuál es tu correo? ✉️");
   const f = formulario(campo("Correo", inTxt("v", S.cv.correo, { type: "email", ph: "nombre.apellido@gmail.com", ac: "email" })), { onSig(f) {
     const v = f.elements.v.value.trim().toLowerCase(); if (!R.EMAIL_RX.test(v) || v.match(R.EMAIL_RX)[0] !== v) return err(f, "Revisa tu correo: debe verse como nombre@dominio.com");
     const sug = R.correoSugerido(v); if (sug && avisoUnaVez(f, "c", v, `¿Quisiste decir ${sug}? Toca la sugerencia o «Continuar» otra vez si tu correo es correcto.`)) return;
+    if (/@(example|ejemplo|test|prueba)\./.test(v) || /^(correo|ejemplo|test|prueba|nombre|nombre\.apellido)@/.test(v)) return err(f, "Parece un correo de ejemplo. Escribe tu correo real.");
     if (R.correoPocoProfesional(v)) leccion("correo");
     S.cv.correo = v; S.eco = v; go("b6_link");
   } });
@@ -1021,7 +1068,7 @@ STEPS.b7_perfil = { bloque: "Perfil", run() {
 STEPS.b8_preview = { bloque: "Tu CV", run() {
   const v = vac(), q = calidad();
   bot(`¡Tu CV está casi listo, ${nom()}! 📄 Así quedará:`, "", "fiesta");
-  bloque(`<div class="cv-preview" aria-label="Vista previa de tu CV">${DX.vistaPrevia(S.cv, v)}</div>`);
+  ancla = bloque(`<div class="cv-preview" aria-label="Vista previa de tu CV">${DX.vistaPrevia(S.cv, v)}</div>`);
   const qb = bloque(`<div class="cv-qa">${ringHTML(q.score, `<b>Revisión de César Víctor</b>`, q.score >= 85 ? "¡Tu CV está muy bien armado!" : "Toca «Corregir» para mejorar lo que falta.")}
     <ul>${q.items.map((x, k) => `<li class="${x.ok ? "ok" : x.danger ? "danger" : x.opcional ? "opt" : "tip"}"><span>${x.ok ? "✅" : x.danger ? "⚠️" : "💡"}</span><span>${x.html ? x.msg : e(x.msg)}
       ${!x.ok && x.ir ? `<button type="button" class="cv-fix" data-ir="${k}">Corregir</button>` : ""}${!x.ok && x.agregar ? `<button type="button" class="cv-fix" data-add-skill="${e(x.agregar)}">Agregar «${e(x.agregar)}» a Habilidades</button>` : ""}</span></li>`).join("")}</ul></div>`);
@@ -1142,7 +1189,7 @@ STEPS.post_ok = { bloque: "", run() {
 
 /* ---- Borrar datos ---- */
 function pedirBorrar() {
-  gen++; animar = false; body.innerHTML = ""; ctl.innerHTML = ""; ctl.classList.remove("wait"); $("cvProg").hidden = true;
+  gen++; animar = false; msgs.innerHTML = ""; ctl.innerHTML = ""; dock.innerHTML = ""; ctl.classList.remove("wait"); dock.classList.remove("wait"); $("cvProg").hidden = true;
   bot("¿Seguro que quieres borrar tus datos? Se eliminará tu avance y tu CV guardados en este dispositivo. (El archivo que ya descargaste no se borra).", "", "wow");
   botones([["Sí, borrar mis datos", "si"], ["Cancelar", "no"]], o => {
     if (o === "si") { borrarTodo(); S = nuevo(); S.vistos = {}; ultimo = ""; pintar(); bot("Listo, borré todo. 🧹 ¡Aquí estaré cuando me necesites!"); }
