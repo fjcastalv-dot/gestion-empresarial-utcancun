@@ -130,7 +130,7 @@ document.querySelectorAll("[data-fecha-lista]").forEach(el => el.textContent = F
 
 /* ================= VACANTES ================= */
 /* Postulación por correo: única función que arma el enlace «Postularme».
-   La usan las tarjetas de vacantes y el asistente César Víctor (cv/cesar-victor.js). */
+   La usan las tarjetas de vacantes y el asistente Carlos Veraza (cv/cesar-victor.js). */
 function postularHref(v){
   const subj=encodeURIComponent(`Postulación para vacante ${v.puesto}`);
   const body=encodeURIComponent(`Hola, equipo de Bolsa de Trabajo UT Cancún:\r\n\r\nMe interesa postularme a la vacante "${v.puesto}" de ${v.empresa}.\r\n\r\nAutorizo que se comparta mi CV para la vacante.\r\n\r\n>> IMPORTANTE: antes de enviar este correo, anexa tu CV en formato PDF.\r\n`);
@@ -163,7 +163,7 @@ window.vacantesActivas = vacantesActivas;
         ${v.sueldo?`<p class="pay num">${esc(v.sueldo)}</p>`:""}
         ${pills?`<div class="facts">${pills}</div>`:""}
         ${det && !v.flyer?`<details class="vac-more"><summary>Ver detalles</summary><div class="vac-body">${det}</div></details>`:""}
-        <div class="vac-foot"><div class="vac-acts"><a class="btn btn-primary" href="${postularHref(v)}" aria-label="Postularme a ${esc(v.puesto)}">Postularme</a><button class="btn btn-ghost cv-vac-btn" type="button" data-cv-vac="${esc(v.id||"")}" aria-label="Preparar mi CV para la vacante ${esc(v.puesto)} con César Víctor">Preparar mi CV para esta vacante</button></div><p class="note">Se abre tu correo con el asunto listo. Recuerda anexar tu CV. <a href="#privacidad">Aviso de privacidad</a></p></div></div></article>`;
+        <div class="vac-foot"><div class="vac-acts"><a class="btn btn-primary" href="${postularHref(v)}" aria-label="Postularme a ${esc(v.puesto)}">Postularme</a><button class="btn btn-ghost cv-vac-btn" type="button" data-cv-vac="${esc(v.id||"")}" aria-label="Preparar mi CV para la vacante ${esc(v.puesto)} con Carlos Veraza">Preparar mi CV para esta vacante</button></div><p class="note">Se abre tu correo con el asunto listo. Recuerda anexar tu CV. <a href="#privacidad">Aviso de privacidad</a></p></div></div></article>`;
     }).join("") : `<div class="empty" style="grid-column:1/-1">No hay vacantes publicadas para esta división por ahora. Únete al canal de WhatsApp de Bolsa de Trabajo para enterarte primero.</div>`;
   };
   // Visor del cartel a pantalla completa

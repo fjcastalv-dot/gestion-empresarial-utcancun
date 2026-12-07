@@ -34,7 +34,7 @@ const BENEFICIOS = [
   {empresa:"Mr. Pampas", tipo:"Restaurantes", detalle:"Rodizio adulto a $399", flyer:"img/beneficios/mr-pampas.jpg"}
 ];
 
-/* Vacantes publicadas (sección Bolsa de trabajo y asistente César Víctor).
+/* Vacantes publicadas (sección Bolsa de trabajo y asistente Carlos Veraza).
    PLANTILLA para una vacante nueva (copia, pega y llena; los campos marcados con * son obligatorios):
    {
      id:"puesto-empresa-001",          // * identificador único, sin espacios ni acentos
@@ -43,11 +43,11 @@ const BENEFICIOS = [
      flyer:"img/vacantes/archivo.jpg",  // cartel (imagen) de la vacante
      div:["eca"],                       // divisiones: eca, ing, tur, gas
      ubicacion:"Cancún, Q. Roo", modalidad:"Presencial", sueldo:"", dirigida:"", fecha:"AAAA-MM-DD",
-     obligatorios:["Excel intermedio"], deseables:["Canva"],                 // requisitos que pregunta César Víctor
+     obligatorios:["Excel intermedio"], deseables:["Canva"],                 // requisitos que pregunta Carlos Veraza
      funciones:["Crear contenido para redes"], requisitos:[], ofrecemos:[],
      palabrasClave:["Excel","redes sociales"]                                // palabras que buscará en el CV
    }
-   Si una vacante no tiene obligatorios ni deseables, César Víctor solo usa el puesto y la empresa. */
+   Si una vacante no tiene obligatorios ni deseables, Carlos Veraza solo usa el puesto y la empresa. */
 const VACANTES = [
   {
     id:"vanderlande-tecnico-electromecanico", activa:true,

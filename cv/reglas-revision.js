@@ -90,7 +90,7 @@ const CV_CONFIG = {
 };
 
 /* ---------- Guía de cada habilidad blanda ----------
-   pregunta: lo que César Víctor pregunta para sacar el ejemplo
+   pregunta: lo que Carlos Veraza pregunta para sacar el ejemplo
    verbos:   verbos que se ofrecen para empezar
    resultado: cómo pedir el resultado si falta
    pistas:   raíces de palabras que muestran esa habilidad (sin acentos)

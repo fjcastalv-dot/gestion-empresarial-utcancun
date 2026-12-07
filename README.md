@@ -116,13 +116,13 @@ git push
 
 ---
 
-## 🤖 César Víctor, asistente de CV (carpeta `cv/`)
+## 🤖 Carlos Veraza, asistente de CV (carpeta `cv/`)
 
 Asistente para crear y revisar CV, sin IA, sin servidor y sin costo: todo corre en el navegador del estudiante.
 
 - `cv/cesar-victor.js` → conversación, pasos, guardado y postulación.
 - `cv/reglas-revision.js` → ✏️ **todo lo editable**: catálogo oficial de programas y nombres de TSU (completar los TSU que falten en `tsu`), pesos de la calificación, explicaciones «¿Por qué?», verbos, frases genéricas, datos sensibles y ortografía.
-  También: herramientas por categoría (incluye **Inteligencia artificial** y para qué se usa), orden de categorías por carrera, y la guía de cada **habilidad blanda** (`BLANDAS_GUIA`: pregunta, verbos, pistas y pregunta de entrevista). César Víctor revisa los ejemplos con el método STAR (Situación, Acción, Resultado) y las actividades línea por línea, con arreglos de un toque.
+  También: herramientas por categoría (incluye **Inteligencia artificial** y para qué se usa), orden de categorías por carrera, y la guía de cada **habilidad blanda** (`BLANDAS_GUIA`: pregunta, verbos, pistas y pregunta de entrevista). Carlos Veraza revisa los ejemplos con el método STAR (Situación, Acción, Resultado) y las actividades línea por línea, con arreglos de un toque.
 - `cv/generar-docx.js` → orden del CV y archivo .docx.
 - `cv/cesar-victor.css` → estilos (usa los colores del sitio).
 - `vendor/pdfjs/` (Mozilla pdf.js, Apache 2.0) y `vendor/docx/` (docx, MIT): librerías guardadas en el proyecto, sin CDN.

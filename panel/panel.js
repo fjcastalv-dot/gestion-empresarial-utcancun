@@ -380,10 +380,10 @@ const VAC_FIELDS = () => [
   { k: "sueldo", label: "Sueldo", half: true, ph: "$12,000 mensuales" },
   { k: "dirigida", label: "Dirigida a", half: true, ph: "Egresados, estudiantes…" },
   { k: "fecha", type: "date", label: "Fecha de publicación", half: true },
-  { k: "activa", type: "check", label: "Vacante activa (si la desmarcas, se oculta de la página y de César Víctor sin borrarla)" },
-  { k: "obligatorios", type: "lines", label: "Requisitos obligatorios (para César Víctor)", help: "Uno por renglón. César Víctor preguntará por cada uno." },
-  { k: "deseables", type: "lines", label: "Requisitos deseables (para César Víctor)", help: "Uno por renglón. Opcional." },
-  { k: "palabrasClave", type: "lines", label: "Palabras clave", help: "Una por renglón: las palabras del anuncio que César Víctor buscará en el CV." },
+  { k: "activa", type: "check", label: "Vacante activa (si la desmarcas, se oculta de la página y de Carlos Veraza sin borrarla)" },
+  { k: "obligatorios", type: "lines", label: "Requisitos obligatorios (para Carlos Veraza)", help: "Uno por renglón. Carlos Veraza preguntará por cada uno." },
+  { k: "deseables", type: "lines", label: "Requisitos deseables (para Carlos Veraza)", help: "Uno por renglón. Opcional." },
+  { k: "palabrasClave", type: "lines", label: "Palabras clave", help: "Una por renglón: las palabras del anuncio que Carlos Veraza buscará en el CV." },
   { k: "funciones", type: "lines", label: "Funciones", help: "Una por renglón. Opcional." },
   { k: "requisitos", type: "lines", label: "Requisitos", help: "Una por renglón. Opcional." },
   { k: "ofrecemos", type: "lines", label: "Ofrecemos", help: "Una por renglón. Opcional." }
@@ -417,7 +417,7 @@ RENDER.vacantes = el => {
       saveItem({ list: L, i, out, files, folder: "img/vacantes", file: "js/datos.js", what: "Vacante", name: `${out.empresa} ${out.puesto}` });
       const v = L[i == null ? 0 : i];
       v.activa = activa;                                   // se guarda true o false explícito
-      if (!v.id) v.id = `${slug(v.puesto)}-${uid()}`;      // identificador para César Víctor
+      if (!v.id) v.id = `${slug(v.puesto)}-${uid()}`;      // identificador para Carlos Veraza
       RENDER.vacantes(el);
     }
   });

@@ -124,7 +124,7 @@ async function generarDocx(cv, vacante) {
     }
   }
   const doc = new Document({
-    creator: "César Víctor · Gestión Empresarial UT Cancún",
+    creator: "Carlos Veraza · Gestión Empresarial UT Cancún",
     styles: { default: { document: { run: { font: F, size: T } } } },
     numbering: { config: [{ reference: "vinetas", levels: [{ level: 0, format: LevelFormat.BULLET, text: "•", alignment: AlignmentType.LEFT,
       style: { paragraph: { indent: { left: 360, hanging: 240 } } } }] }] },

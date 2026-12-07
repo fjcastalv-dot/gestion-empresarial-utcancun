@@ -31,6 +31,7 @@
   box-shadow:0 14px 30px -12px rgba(26,38,64,.6),0 0 0 0 rgba(57,190,163,.5);transition:transform .3s var(--ease),box-shadow .3s,opacity .3s;animation:cvPulse 2.8s 2s 3}
 .cv-fab:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 18px 34px -12px rgba(26,38,64,.65)}
 .cv-fab.is-hidden{opacity:0;pointer-events:none;transform:translateY(20px)}
+.cv-fab.fuera{display:none}
 .cv-fab .cv-av{width:40px;height:40px}
 @keyframes cvPulse{0%{box-shadow:0 14px 30px -12px rgba(26,38,64,.6),0 0 0 0 rgba(57,190,163,.55)}70%{box-shadow:0 14px 30px -12px rgba(26,38,64,.6),0 0 0 16px rgba(57,190,163,0)}100%{box-shadow:0 14px 30px -12px rgba(26,38,64,.6),0 0 0 0 rgba(57,190,163,0)}}
 .cv-tease{position:absolute;right:6px;bottom:calc(100% + 12px);white-space:nowrap;background:#fff;color:var(--ink);font-weight:600;font-size:.86rem;

@@ -63,9 +63,9 @@ const ICON = {
   dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>'
 };
 document.body.insertAdjacentHTML("beforeend", `
-<button class="cv-fab" id="cvFab" type="button" aria-haspopup="dialog" aria-controls="cvPanel">${avatar("feliz", "wave")}<span class="long">Arma tu CV con César Víctor</span><span class="short">Arma tu CV</span><span class="cv-tease" aria-hidden="true">¿Te ayudo con tu CV? 👋</span></button>
+<button class="cv-fab" id="cvFab" type="button" aria-haspopup="dialog" aria-controls="cvPanel">${avatar("feliz", "wave")}<span class="long">Arma tu CV con Carlos Veraza</span><span class="short">Arma tu CV</span><span class="cv-tease" aria-hidden="true">¿Te ayudo con tu CV? 👋</span></button>
 <section class="cv-panel" id="cvPanel" role="dialog" aria-modal="false" aria-labelledby="cvTitle" hidden>
-  <header class="cv-head">${avatar("feliz", "big")}<div><b id="cvTitle">César Víctor</b><small id="cvStatus"><i class="cv-online"></i><span>Asistente de CV · UT Cancún</span></small></div>
+  <header class="cv-head">${avatar("feliz", "big")}<div><b id="cvTitle">Carlos Veraza</b><small id="cvStatus"><i class="cv-online"></i><span>Asistente de CV · UT Cancún</span></small></div>
     <button class="cv-x" type="button" id="cvClose" aria-label="Cerrar el asistente">${ICON.x}</button></header>
   <div class="cv-prog" id="cvProg"><div class="lbl"><span id="cvBlock"></span><span id="cvPct"></span></div>
     <ol class="cv-steps" id="cvSteps" aria-hidden="true"></ol>
@@ -110,7 +110,7 @@ function escribiendo() {
   $("cvStatus").querySelector("span").textContent = on ? "escribiendo…" : "Asistente de CV · UT Cancún";
   if (on) setTimeout(escribiendo, colaHasta - performance.now() + 40);
 }
-/* Desplaza para que se vea lo nuevo, sin esconder el último mensaje de César Víctor.
+/* Desplaza para que se vea lo nuevo, sin esconder el último mensaje de Carlos Veraza.
    conCtl: además intenta mostrar el inicio de las opciones o del formulario. */
 const abajo = (conCtl = false) => {
   const ult = [...msgs.querySelectorAll(".cv-msg.bot,.cv-blk:not([hidden])")].pop(); if (!ult) return;
@@ -281,7 +281,7 @@ function coachActividades(ta, { maxLineas = 5, actual = false } = {}) {
     if (!llenas.length) { box.innerHTML = ""; return; }
     cache = lineas.map(l => R.coachLinea(l, { actual }));
     const fuertes = cache.filter((c, i) => lineas[i].trim() && !c.some(x => !x.opcional)).length;
-    let html = `<div class="cv-coach-head"><span>✍️ César Víctor revisa tu redacción</span><span class="cv-pill ${fuertes === llenas.length ? "ok" : ""}">${fuertes} de ${llenas.length} ${llenas.length === 1 ? "lista" : "listas"}</span></div>`;
+    let html = `<div class="cv-coach-head"><span>✍️ Carlos Veraza revisa tu redacción</span><span class="cv-pill ${fuertes === llenas.length ? "ok" : ""}">${fuertes} de ${llenas.length} ${llenas.length === 1 ? "lista" : "listas"}</span></div>`;
     if (llenas.length > maxLineas) html += `<div class="cv-alert">Escribe máximo ${maxLineas} ${maxLineas === 1 ? "línea" : "líneas"}: elige las más importantes.</div>`;
     const rep = R.verbosRepetidos(llenas);
     if (rep.length) html += `<div class="cv-alert">Repites «${e(rep[0])}» en varias líneas. Varía tus verbos: ${CFG.verbos.slice(0, 4).map(v => "«" + v + "»").join(", ")}…</div>`;
@@ -675,7 +675,7 @@ function pasoTexto(bloque, { msg, label, get, set, ph, sig, ayuda, opcional, val
 /* ---- Inicio y menú ---- */
 STEPS.inicio = { bloque: "", run() {
   const v = vac();
-  bloque(`<div class="cv-hero">${avatar("feliz", "hero wave")}<h3>¡Hola! Soy César Víctor</h3><p>Pero mis amigos me dicen <b>CV</b> 😉 Soy el asistente de CV de Gestión Empresarial de la UT Cancún.</p>
+  bloque(`<div class="cv-hero">${avatar("feliz", "hero wave")}<h3>¡Hola! Soy Carlos Veraza</h3><p>Pero mis amigos me dicen <b>CV</b> 😉 Soy el asistente de CV de Gestión Empresarial de la UT Cancún.</p>
     <div class="cv-feat"><span>✍️ Crea tu CV</span><span>🔍 Revisa tu PDF</span><span>🎯 Postúlate</span></div></div>`);
   bot(v ? `Veo que te interesa la vacante de <b>${e(v.puesto)}</b> en <b>${e(v.empresa)}</b>. ¡Vamos a preparar tu CV para ella! ¿Cómo te llamas?` : "Te voy a ayudar a tener un CV que te abra puertas. Para empezar, ¿cómo te llamas?");
   formulario(campo("Tu nombre", inTxt("v", S.nombre, { ph: "Escribe tu nombre", ac: "given-name" })), { onSig(f) {
@@ -1163,7 +1163,7 @@ STEPS.b8_preview = { bloque: "Tu CV", run() {
   ancla = bloque(`<div class="cv-preview" aria-label="Vista previa de tu CV">${DX.vistaPrevia(S.cv, v)}</div>`);
   const li = (x, k) => `<li class="${x.danger ? "danger" : x.opcional ? "opt" : "tip"}"><span>${x.danger ? "⚠️" : x.opcional ? "💡" : "🔧"}</span><span>${x.html ? x.msg : e(x.msg)}
       ${x.gana && !x.opcional ? ` <b class="cv-gana">+${x.gana}</b>` : ""}<br>${x.ir ? `<button type="button" class="cv-fix" data-ir="${k}">Corregir</button>` : ""}${x.acentos ? `<button type="button" class="cv-fix" data-acentos>✨ Corregir acentos en todo mi CV</button>` : ""}${x.agregar ? `<button type="button" class="cv-fix" data-add-skill="${e(x.agregar)}">Agregar «${e(x.agregar)}» a Habilidades</button>` : ""}</span></li>`;
-  const qb = bloque(`<div class="cv-qa">${ringHTML(q.score, `<b>Revisión de César Víctor</b>`, banda(q.score))}
+  const qb = bloque(`<div class="cv-qa">${ringHTML(q.score, `<b>Revisión de Carlos Veraza</b>`, banda(q.score))}
     ${q.bien.length ? `<p class="cv-qa-h">✅ Lo que ya suma</p><ul>${q.bien.slice(0, 4).map(x => `<li class="ok"><span>✅</span><span>${e(x.msg)}</span></li>`).join("")}</ul>` : ""}
     ${q.mejoras.length ? `<p class="cv-qa-h">🚀 Lo que más lo subiría</p><ul>${q.mejoras.map(li).join("")}</ul>` : ""}
     ${q.top && q.potencial > q.score ? `<p class="cv-pot">Con ${q.top === 1 ? "el primer cambio" : `los primeros ${q.top} cambios`} podrías llegar a <b>${q.potencial} puntos</b>. ¡Tú puedes! 💪</p>` : ""}
@@ -1250,7 +1250,7 @@ STEPS.rev_res = { bloque: "Resultado", run() {
   const ap = aprendiste(); if (ap) bloque(ap);
   if (!S.final) {
     bot("¿Quieres rehacerlo con todo corregido? Te llevo a «Crear mi CV» y te guío paso a paso. 🚀");
-    botones([["Crear mi CV con César Víctor", "crear", "", "✍️"], ["Subir otro PDF", "otro", "", "📄"]].map(x => [x[3] + " " + x[0], x[1]]), o => {
+    botones([["Crear mi CV con Carlos Veraza", "crear", "", "✍️"], ["Subir otro PDF", "otro", "", "📄"]].map(x => [x[3] + " " + x[0], x[1]]), o => {
       if (o === "crear") { S.modo = "crear"; if (!S.cv.situacion) S.cv.situacion = S.sitRev; if (v) S.cv.objetivo = v.puesto; go(v && reqsDe(v).length ? "vac_resumen" : "b1_nombre"); }
       else go("rev_pdf");
     }, { col: true });
@@ -1336,8 +1336,19 @@ fab.addEventListener("click", abrir);
     requestAnimationFrame(() => { const n = scrollY; if (panel.hidden) fab.classList.toggle("is-hidden", n > y + 4 && n > 200); if (Math.abs(n - y) > 4) y = n; t = false; });
   }, { passive: true });
 })();
-// Invitación breve junto al botón, una vez por sesión
-try { if (!sessionStorage.getItem("cvTease")) setTimeout(() => { if (panel.hidden && !fab.classList.contains("is-hidden")) { fab.classList.add("tease"); setTimeout(() => fab.classList.remove("tease"), 7000); try { sessionStorage.setItem("cvTease", "1"); } catch (_) {} } }, 4000); } catch (_) {}
+/* El botón flotante solo aparece en la sección Bolsa de trabajo */
+const vistaBolsa = document.querySelector('[data-view="bolsa"]');
+const enBolsa = () => !vistaBolsa || !vistaBolsa.hidden;
+let teaseT = 0;
+function revisarSeccion() {
+  const si = enBolsa();
+  fab.classList.toggle("fuera", !si);
+  if (!si) { fab.classList.remove("tease"); clearTimeout(teaseT); return; }
+  // Invitación breve junto al botón, una vez por sesión
+  try { if (!sessionStorage.getItem("cvTease")) { clearTimeout(teaseT); teaseT = setTimeout(() => { if (enBolsa() && panel.hidden && !fab.classList.contains("is-hidden")) { fab.classList.add("tease"); setTimeout(() => fab.classList.remove("tease"), 7000); try { sessionStorage.setItem("cvTease", "1"); } catch (_) {} } }, 3500); } } catch (_) {}
+}
+if (vistaBolsa) new MutationObserver(revisarSeccion).observe(vistaBolsa, { attributes: true, attributeFilter: ["hidden"] });
+revisarSeccion();
 $("cvClose").addEventListener("click", cerrar);
 panel.addEventListener("keydown", ev => { if (ev.key === "Escape") cerrar(); });
 document.addEventListener("click", ev => {
@@ -1345,5 +1356,5 @@ document.addEventListener("click", ev => {
   if (ev.target.closest("[data-cv-open]")) { abrir(); return; }
   if (ev.target.closest("[data-cv-priv]") && movil()) cerrar();
 });
-window.CesarVictor = { abrir, cerrar, abrirConVacante };
+window.CarlosVeraza = window.CesarVictor = { abrir, cerrar, abrirConVacante };
 })();
