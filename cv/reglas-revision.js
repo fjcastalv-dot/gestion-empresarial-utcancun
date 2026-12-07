@@ -9,11 +9,30 @@
 
 /* ---------- Catálogos ---------- */
 const CV_CONFIG = {
-  // [COMPLETAR CATÁLOGO OFICIAL] Agrega aquí las carreras oficiales de la UT Cancún, una por renglón.
+  // Programas oficiales (fuente: utcancun.edu.mx › T.S.U. y Licenciatura › Modalidad escolarizada y mixta).
+  // nivel = el grado del programa; el estudiante también puede elegir «TSU».
   carreras: [
-    "Gestión y Desarrollo Turístico",
-    "Informática",
-    "Negocios y Mercadotecnia"
+    { nombre: "Licenciatura en Negocios y Mercadotecnia", nivel: "Licenciatura" },
+    { nombre: "Licenciatura en Contaduría", nivel: "Licenciatura" },
+    { nombre: "Licenciatura en Administración", nivel: "Licenciatura" },
+    { nombre: "Licenciatura en Gestión del Bienestar", nivel: "Licenciatura" },
+    { nombre: "Licenciatura en Gestión y Desarrollo Turístico", nivel: "Licenciatura" },
+    { nombre: "Licenciatura en Gastronomía", nivel: "Licenciatura" },
+    { nombre: "Ingeniería en Mantenimiento Industrial, Área Instalaciones", nivel: "Ingeniería" },
+    { nombre: "Ingeniería en Tecnología de la Información e Innovación Digital, Área Desarrollo de Software Multiplataforma", nivel: "Ingeniería" },
+    { nombre: "Ingeniería en Tecnología de la Información e Innovación Digital, Área Infraestructura de Redes Digitales", nivel: "Ingeniería" }
+  ],
+  // Nombres de TSU (fuente: Guía de inscripción a Licenciaturas e Ingenierías BIS ene-abr 2026, utcancun.edu.mx).
+  // [COMPLETAR] Agrega los TSU que falten (por ejemplo, Contaduría y Tecnologías de la Información) con su nombre oficial.
+  tsu: [
+    "Técnico Superior Universitario en Desarrollo de Negocios, Área Mercadotecnia",
+    "Técnico Superior Universitario en Administración, Área Capital Humano",
+    "Técnico Superior Universitario en Turismo, Área Hotelería",
+    "Técnico Superior Universitario en Turismo, Área Desarrollo de Productos Alternativos",
+    "Técnico Superior Universitario en Gastronomía",
+    "Técnico Superior Universitario en Mantenimiento, Área Instalaciones",
+    "Técnico Superior Universitario en Mantenimiento, Área Naval",
+    "Técnico Superior Universitario en Terapia Física, Área Turismo de Salud y Bienestar"
   ],
   niveles: ["TSU", "Licenciatura", "Ingeniería"],
   situaciones: ["Estudiante", "En estadía", "Egresado(a) reciente", "Con experiencia laboral"],
@@ -25,15 +44,25 @@ const CV_CONFIG = {
     "Marketing digital": ["Meta Business Suite", "Google Analytics", "Google Ads", "Mailchimp", "TikTok"],
     "Gestión y datos": ["Power BI", "SAP", "HubSpot", "Salesforce", "CONTPAQi"],
     "Turismo y hotelería": ["Opera PMS", "Amadeus", "Sabre", "Booking Extranet"],
+    "Mantenimiento e industria": ["AutoCAD", "SolidWorks", "PLC", "Neumática e hidráulica", "Instalaciones eléctricas", "SAP PM"],
+    "Contabilidad y finanzas": ["CONTPAQi", "Aspel", "Facturación electrónica (CFDI)", "Power BI"],
+    "Gastronomía": ["Costeo de recetas", "Control de inventarios", "Software de punto de venta"],
     "Tecnología": ["HTML y CSS", "JavaScript", "Python", "SQL", "Git y GitHub", "WordPress"]
   },
-  iconosHerramientas: { "Ofimática": "📊", "Inteligencia artificial": "🤖", "Diseño y contenido": "🎨", "Marketing digital": "📣", "Gestión y datos": "📈", "Turismo y hotelería": "🏨", "Tecnología": "💻", "Otras": "🧰" },
+  iconosHerramientas: { "Ofimática": "📊", "Inteligencia artificial": "🤖", "Diseño y contenido": "🎨", "Marketing digital": "📣", "Gestión y datos": "📈", "Turismo y hotelería": "🏨", "Tecnología": "💻", "Mantenimiento e industria": "🔧", "Contabilidad y finanzas": "🧮", "Gastronomía": "🍳", "Otras": "🧰" },
   // Categorías que se muestran primero según la carrera (las demás quedan debajo).
-  herramientasPorCarrera: {
-    "Gestión y Desarrollo Turístico": ["Turismo y hotelería", "Ofimática", "Inteligencia artificial", "Marketing digital"],
-    "Informática": ["Tecnología", "Inteligencia artificial", "Ofimática", "Gestión y datos"],
-    "Negocios y Mercadotecnia": ["Marketing digital", "Diseño y contenido", "Inteligencia artificial", "Ofimática", "Gestión y datos"]
-  },
+  // Categorías que se muestran primero: se elige la primera regla cuya palabra aparezca en el nombre del programa
+  herramientasPorCarrera: [
+    ["turis", ["Turismo y hotelería", "Ofimática", "Inteligencia artificial", "Marketing digital"]],
+    ["tecnologia de la informacion", ["Tecnología", "Inteligencia artificial", "Ofimática", "Gestión y datos"]],
+    ["mantenimiento", ["Mantenimiento e industria", "Ofimática", "Inteligencia artificial"]],
+    ["contad", ["Contabilidad y finanzas", "Ofimática", "Inteligencia artificial", "Gestión y datos"]],
+    ["gastronom", ["Gastronomía", "Ofimática", "Inteligencia artificial", "Diseño y contenido"]],
+    ["negocios", ["Marketing digital", "Diseño y contenido", "Inteligencia artificial", "Ofimática", "Gestión y datos"]],
+    ["administr", ["Ofimática", "Gestión y datos", "Inteligencia artificial", "Contabilidad y finanzas"]],
+    ["bienestar", ["Ofimática", "Inteligencia artificial", "Diseño y contenido"]]
+  ],
+
   // Para qué usa la IA (se muestra en el CV entre paréntesis)
   usosIA: ["Redactar borradores", "Investigar y resumir información", "Crear imágenes o diseños", "Analizar datos", "Preparar presentaciones", "Programar", "Traducir textos"],
   nivelesIdioma: ["A1", "A2", "B1", "B2", "C1", "C2", "Nativo"],
@@ -138,6 +167,7 @@ const POR_QUE = {
   star: "Los reclutadores evalúan las habilidades blandas con el método STAR: Situación, Acción y Resultado. Si tu ejemplo tiene las tres partes, es creíble y fácil de contar en la entrevista.",
   autodescripcion: "Cualquiera puede decir «soy responsable». Lo que convence es un hecho que lo demuestre.",
   plural: "Está bien mencionar al equipo, pero la empresa te contrata a ti: necesita saber cuál fue tu parte.",
+  incompleta: "Una frase cortada da la impresión de un CV hecho con prisa. Revisa que cada línea termine la idea.",
   corta: "Una actividad de dos palabras no dice cuánto ni para quién. Con un poco de contexto, el reclutador entiende el tamaño de tu responsabilidad.",
   ia: "Cada vez más empresas valoran que sepas usar inteligencia artificial con criterio. Decir para qué la usas demuestra que la aprovechas de forma responsable.",
   coherencia: "Si en la entrevista dices que dominas algo que no aparece en tu CV, pierdes la oportunidad de que el reclutador lo vea antes."
@@ -171,7 +201,8 @@ const LECCION = {
   autodescripcion: "Demuestra tus cualidades con hechos, no con adjetivos",
   plural: "Cuenta cuál fue tu parte, no solo la del equipo",
   ia: "Di para qué usas la inteligencia artificial",
-  corta: "Di qué hiciste, para quién y cuánto"
+  corta: "Di qué hiciste, para quién y cuánto",
+  incompleta: "Termina cada idea antes de pasar a la siguiente"
 };
 
 /* ---------- Listas de detección ---------- */
@@ -188,12 +219,22 @@ const ORTOGRAFIA = {
   planeacion: "planeación", supervision: "supervisión", relacion: "relación", tecnico: "técnico", tecnica: "técnica",
   basico: "básico", basica: "básica", ingles: "inglés", tambien: "también", analisis: "análisis", logistica: "logística",
   turistico: "turístico", telefono: "teléfono", electronico: "electrónico", area: "área", areas: "áreas",
-  numero: "número", academico: "académico", economico: "económico", pagina: "página", linea: "línea", dia: "día", dias: "días", mas: "más"
+  numero: "número", academico: "académico", economico: "económico", pagina: "página", linea: "línea", dia: "día", dias: "días", mas: "más",
+  estadia: "estadía", estadias: "estadías", practicas: "prácticas", tambien: "también", ademas: "además", despues: "después", rapido: "rápido", rapida: "rápida",
+   huespedes: "huéspedes", huesped: "huésped", maquina: "máquina", maquinas: "máquinas",
+  electrico: "eléctrico", electrica: "eléctrica", mecanico: "mecánico", mecanica: "mecánica", hidraulica: "hidráulica", neumatica: "neumática", metodo: "método", tecnologia: "tecnología",
+  ingenieria: "ingeniería", logistico: "logístico", util: "útil", facil: "fácil", dificil: "difícil", unico: "único"
 };
 /* Verbos en pasado sin acento: solo se marcan al inicio de una actividad (sin acento también son subjuntivo). */
 const ORTO_VERBOS = { atendi: "Atendí", elabore: "Elaboré", coordine: "Coordiné", gestione: "Gestioné", organice: "Organicé",
   analice: "Analicé", implemente: "Implementé", capacite: "Capacité", negocie: "Negocié", aumente: "Aumenté", disene: "Diseñé",
-  lance: "Lancé", presente: "Presenté", apoye: "Apoyé", vendi: "Vendí", participe: "Participé", colabore: "Colaboré" };
+  lance: "Lancé", presente: "Presenté", apoye: "Apoyé", vendi: "Vendí", participe: "Participé", colabore: "Colaboré",
+  logre: "Logré", implemente_: "", realice: "Realicé", desarrolle: "Desarrollé", mejore: "Mejoré", resolvi: "Resolví", aprendi: "Aprendí", cumpli: "Cumplí",
+  trabaje: "Trabajé", ayude: "Ayudé", asesore: "Asesoré", oriente: "Orienté", controle: "Controlé", registre: "Registré", capture: "Capturé", prepare: "Preparé",
+  redacte: "Redacté", revise: "Revisé", supervise: "Supervisé", administre: "Administré", maneje: "Manejé", programe: "Programé", instale: "Instalé",
+  repare: "Reparé", opere: "Operé", dirigi: "Dirigí", converti: "Convertí", reduje_: "", aumentee_: "", detecte: "Detecté", propuse_: "", corregi: "Corregí",
+  atendi_: "", diseñe: "Diseñé", elabore_: "", obtuve_: "", consegui: "Conseguí", gane: "Gané", alcance: "Alcancé", ensene: "Enseñé", explique: "Expliqué", expuse_: "" };
+Object.keys(ORTO_VERBOS).forEach(k => { if (!ORTO_VERBOS[k]) delete ORTO_VERBOS[k]; });
 
 /* ---------- Utilidades ---------- */
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -291,6 +332,31 @@ const AUTODESC_RX = /^(yo\s+)?(soy|me considero|me caracterizo|me describo|tengo
 const NUM_PALABRA = /\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|treinta|cuarenta|cincuenta|cien|cientos|mil|mitad|doble|triple|docena)\b/;
 const tieneDato = t => /\d/.test(sinFechas(t)) || NUM_PALABRA.test(norm(t));
 
+/* Palabras sin acento en un texto libre (CV del estudiante). Los verbos en pasado se marcan en cualquier posición
+   porque en un CV casi siempre son primera persona («logre» → «logré»). */
+function acentos(texto) {
+  const out = [], vistos = new Set();
+  for (const w of String(texto || "").split(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/)) {
+    const k = w.toLowerCase(); if (!k || vistos.has(k)) continue;
+    const ok = ORTOGRAFIA[k] || (ORTO_VERBOS[k] && ORTO_VERBOS[k].toLowerCase());
+    if (ok) { vistos.add(k); out.push({ mal: w, bien: w[0] === w[0].toUpperCase() ? ok.charAt(0).toUpperCase() + ok.slice(1) : ok.toLowerCase() }); }
+  }
+  return out;
+}
+function corregirAcentos(texto) {
+  let t = String(texto || "");
+  acentos(t).forEach(({ mal, bien }) => { t = t.replace(new RegExp("(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ])" + escRe(mal) + "(?![A-Za-zÁÉÍÓÚÜÑáéíóúüñ])", "g"), (m, p) => p + bien); });
+  return t;
+}
+/* ¿La frase quedó cortada? (termina en preposición, artículo, conjunción o verbo en infinitivo) */
+const CORTE = ["de", "del", "la", "el", "los", "las", "un", "una", "unos", "unas", "y", "e", "o", "a", "al", "en", "con", "para", "por", "que", "mi", "mis", "su", "sus", "tu", "como", "entre", "sobre", "hacia", "muy", "mas", "pero", "lo", "le", "les", "se"];
+function incompleta(texto) {
+  const t = String(texto || "").trim().replace(/[,;:\-–]+$/, "");
+  if (!t || /[.!?)»"]$/.test(String(texto).trim()) && !/[,;:]$/.test(String(texto).trim())) return /[,;:\-–]$/.test(String(texto).trim());
+  const ult = norm(t.split(/\s+/).pop());
+  return /[,;:\-–]$/.test(String(texto).trim()) || CORTE.includes(ult) || (!!conjugar(ult) && words(t).length >= 3 && !/^(ser|estar|ir)$/.test(ult) && !NO_INF.includes(ult));
+}
+
 /* Partes del método STAR en una frase */
 function analizarSTAR(texto) {
   const t = String(texto || "").trim(), n = norm(t), toks = t.toLowerCase().split(/[^a-záéíóúüñ]+/).filter(Boolean);
@@ -308,6 +374,9 @@ function coachBlanda(texto, habilidad) {
   const nivel = (star.situacion ? 1 : 0) + (star.accion ? 1 : 0) + (star.resultado ? 1 : 0);
   if (!t) return { star, nivel: 0, tips };
   const nw = words(t).length;
+  if (incompleta(t)) tips.push({ clave: "incompleta", msg: `Tu frase parece incompleta: termina en «${t.split(/\s+/).pop()}». ¿${conjugar(norm(t.split(/\s+/).pop())) ? "Qué" : "Qué sigue"}? Termina la idea y di cómo acabó.` });
+  const ac = acentos(t);
+  if (ac.length) tips.push({ clave: "ortografia", msg: `Revisa los acentos: ${ac.slice(0, 3).map(a => `«${a.mal}» → «${a.bien}»`).join(", ")}.`, fixAcentos: corregirAcentos(t) });
   const repite = habilidad && n.includes(norm(habilidad)) && nw < 9;
   if (AUTODESC_RX.test(n) || repite) tips.push({ clave: "autodescripcion", msg: `Eso describe cómo eres, pero el reclutador necesita una prueba. ${g.pregunta || "Cuéntame una situación real."}` });
   else if (nw < 5) tips.push({ clave: "star", msg: `Cuéntamelo con un poco más de detalle. ${g.pregunta || ""}` });
@@ -320,7 +389,7 @@ function coachBlanda(texto, habilidad) {
   if (nivel >= 2 && g.pistas && !g.pistas.some(p => n.includes(p))) tips.push({ clave: "blandas", msg: `¿Este ejemplo muestra ${habilidad.toLowerCase()}? Haz visible ${g.foco}.` });
   if (nw > 35) tips.push({ clave: "larga", msg: "Resúmelo en una sola línea: situación, acción y resultado." });
   if (nivel === 3 && !star.dato) tips.push({ clave: "sinNumeros", opcional: true, msg: "Si sabes una cifra (personas, minutos, %), agrégala y será aún más fuerte. Si no la sabes, así está perfecto: no inventes datos." });
-  return { star, nivel, tips };
+  return { star, nivel: incompleta(t) ? Math.min(nivel, 1) : nivel, tips };
 }
 
 /* Preguntas para pedir números según el verbo de la actividad */
@@ -355,6 +424,9 @@ function coachLinea(linea, ctx = {}) {
   else if (conjugar(p) && words(t).length > 1) { const v = conjugar(p); const nuevo = (v + " " + resto).trim(); out.push({ clave: "infinitivo", msg: `«${p}» suena a lista de funciones. Mejor en primera persona: «${v}».`, fix: { label: `Cambiar a «${v}…»`, nuevo } }); }
   else if (PRESENTE[np] && ctx.actual === false) { const v = PRESENTE[np]; out.push({ clave: "tiempo", msg: `Esta experiencia ya terminó: usa pasado, «${v}» en lugar de «${p}».`, fix: { label: `Cambiar a «${v}…»`, nuevo: (v + " " + resto).trim() } }); }
   else if (ORTO_VERBOS[np] && p !== ORTO_VERBOS[np]) out.push({ clave: "ortografia", msg: `Falta el acento: «${ORTO_VERBOS[np]}».`, fix: { label: `Corregir a «${ORTO_VERBOS[np]}»`, nuevo: ORTO_VERBOS[np] + t.slice(p.length) } });
+  if (incompleta(t)) out.push({ clave: "incompleta", msg: `La línea parece cortada (termina en «${t.split(/\s+/).pop()}»). Termina la idea.` });
+  const ac = acentos(t).filter(a => !out.some(o => o.clave === "ortografia"));
+  if (ac.length) out.push({ clave: "ortografia", msg: `Revisa los acentos: ${ac.slice(0, 3).map(a => `«${a.mal}» → «${a.bien}»`).join(", ")}.`, fix: { label: "Corregir acentos", nuevo: corregirAcentos(t) } });
   const abs = n.match(ABSOLUTOS_RX);
   if (abs) out.push({ clave: "absolutos", msg: `«${abs[1]}» suena a exageración. Describe lo que hacías normalmente, con un dato si lo tienes.` });
   const g = GENERICAS.find(x => n.includes(norm(x)));
@@ -390,7 +462,7 @@ function cambiarInicio(linea, verbo) {
 
 /* ---------- Normalización de escritura ---------- */
 const MINUS = ["de", "del", "la", "las", "los", "y", "e", "en", "el", "a", "al", "por", "para", "con"];
-const LUGARES = { cancun: "Cancún", merida: "Mérida", mexico: "México", "playa del carmen": "Playa del Carmen", "q. roo": "Q. Roo", "q roo": "Q. Roo", qroo: "Q. Roo", "quintana roo": "Quintana Roo", yucatan: "Yucatán", "ciudad de mexico": "Ciudad de México", cdmx: "CDMX", tulum: "Tulum", "isla mujeres": "Isla Mujeres", cozumel: "Cozumel", chetumal: "Chetumal", "puerto morelos": "Puerto Morelos" };
+const LUGARES = { "q.roo": "Q. Roo", "q.r.": "Q. Roo", "q. r.": "Q. Roo", cancun: "Cancún", merida: "Mérida", mexico: "México", "playa del carmen": "Playa del Carmen", "q. roo": "Q. Roo", "q roo": "Q. Roo", qroo: "Q. Roo", "quintana roo": "Quintana Roo", yucatan: "Yucatán", "ciudad de mexico": "Ciudad de México", cdmx: "CDMX", tulum: "Tulum", "isla mujeres": "Isla Mujeres", cozumel: "Cozumel", chetumal: "Chetumal", "puerto morelos": "Puerto Morelos" };
 function titulo(s, { lugares = false } = {}) {
   let t = String(s || "").replace(/\s+/g, " ").trim();
   if (!t) return t;
@@ -586,7 +658,7 @@ function matchVacante(v, { texto = "", respuestas = null } = {}) {
   return { items, palabras: kws.map(k => ({ k, ok: enc.includes(k) })), pct: kws.length ? Math.round(enc.length / kws.length * 100) : null };
 }
 
-window.CV_REGLAS = { BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
+window.CV_REGLAS = { acentos, corregirAcentos, incompleta, BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
   norm, words, datosSensibles, pareceDireccion, correoPocoProfesional, alertasLinea, cambiarInicio,
   revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX };
 })();

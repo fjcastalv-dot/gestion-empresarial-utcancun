@@ -53,7 +53,7 @@ function estructura(cv, vacante) {
   if (exps.length) S.experiencia = { titulo: hayEstadia ? "Estadías y experiencia" : "Experiencia", items: exps.map(e => ({
     titulo: [e.puesto, e.empresa].filter(Boolean).join(" · "), sub: e.ciudad || "", fechas: rango(e), vinetas: e.acts })) };
   const edu = [];
-  if (cv.carrera) edu.push({ titulo: `${cv.nivel ? cv.nivel + " en " : ""}${cv.carrera}`, sub: "Universidad Tecnológica de Cancún", fechas: cv.egreso ? (futuro(cv.egreso) ? `Egreso esperado: ${fecha(cv.egreso)}` : fecha(cv.egreso)) : "" });
+  if (cv.carrera) edu.push({ titulo: cv.programa || (window.CV_PROGRAMA ? window.CV_PROGRAMA(cv) : `${cv.nivel ? cv.nivel + " en " : ""}${cv.carrera}`), sub: "Universidad Tecnológica de Cancún", fechas: cv.egreso ? (futuro(cv.egreso) ? `Egreso esperado: ${fecha(cv.egreso)}` : fecha(cv.egreso)) : "" });
   (cv.estudios || []).filter(x => x.titulo).forEach(x => edu.push({ titulo: x.titulo, sub: x.institucion || "", fechas: x.fin || "" }));
   if (edu.length) S.educacion = { titulo: "Educación", items: edu };
   const pro = (cv.proyectos || []).filter(p => p.nombre);
