@@ -81,6 +81,21 @@ const CV_CONFIG = {
     "Iniciativa": "En mi estadía propuse un formato digital de inventario que se adoptó en toda el área.",
     "Tolerancia a la presión": "En temporada alta atendí el mostrador con más de 200 visitantes al día y cumplí con todas las entregas."
   },
+  // Los mismos ejemplos, pensados para quien ya tiene experiencia laboral
+  blandasPro: {
+    "Comunicación": "En mi puesto de coordinación presenté el informe trimestral a la dirección y aprobaron 2 de mis 3 propuestas.",
+    "Trabajo en equipo": "En el cierre de mes coordiné la información de 3 departamentos y entregamos los reportes 2 días antes de la fecha límite.",
+    "Liderazgo": "En recepción dirigí a un equipo de 6 personas y en un semestre bajamos las quejas un 25 %.",
+    "Resolución de problemas": "En el área de facturación detecté un error en el proceso, propuse una lista de verificación y los rechazos bajaron a cero.",
+    "Servicio al cliente": "En temporada alta atendí a 40 huéspedes al día en recepción y mantuve una calificación de 4.8 en las encuestas.",
+    "Organización y manejo del tiempo": "En mi trabajo actual organicé el calendario de capacitación de 120 colaboradores y cumplimos el 100 % del programa anual.",
+    "Adaptabilidad": "Cuando la empresa cambió de sistema, aprendí la nueva plataforma en 2 semanas, capacité a 3 compañeros y la operación siguió sin retrasos.",
+    "Negociación": "En el área de compras negocié con 4 proveedores y conseguí un ahorro del 12 % en el presupuesto anual de insumos.",
+    "Pensamiento crítico": "En Recursos Humanos analicé los indicadores de rotación, identifiqué la causa principal y propuse cambios que la redujeron un 15 %.",
+    "Creatividad": "En mi empleo anterior diseñé una campaña interna de reconocimiento que duplicó la participación del personal en los eventos.",
+    "Iniciativa": "En el área administrativa propuse digitalizar los expedientes y lo implementé en 3 meses sin costo adicional.",
+    "Tolerancia a la presión": "Durante la auditoría anual coordiné la entrega de 300 documentos en 48 horas y no hubo observaciones."
+  },
 
   maxBlandas: 4,
   verbos: ["Coordiné", "Gestioné", "Diseñé", "Elaboré", "Implementé", "Atendí", "Organicé", "Analicé", "Reduje", "Aumenté", "Capacité", "Negocié", "Lancé", "Presenté", "Vendí", "Apoyé"],
@@ -274,7 +289,8 @@ function datosSensibles(text) {
     }
   }
   // Dirección completa en un renglón (calle, número, colonia, C.P.)
-  const dir = s.split(/\n/).find(l => /\d/.test(l) && /\b(direccion|domicilio|calle|colonia|c\.?\s?p\.?\s*\d{5}|codigo postal|supermanzana|fraccionamiento)\b|\bsm\.?\s?\d+|\bmz\.?\s?\d+/i.test(norm(l)));
+  // «la dirección» también es la gerencia: solo cuenta como domicilio con «Dirección:» o con calle, colonia, C.P., SM, Mz…
+  const dir = s.split(/\n/).find(l => /\d/.test(l) && /\b(direccion|domicilio)\s*:|\bcalle\s+\S+[^\n]*\d|\b(colonia|col\.)\s+\S|\bc\.?\s?p\.?\s*\d{5}|\bcodigo postal\b|\bsupermanzana\b|\bfraccionamiento\s+\S[^\n]*\d|\bsm\.?\s?\d+|\bmz\.?\s?\d+|\blote\s+\d+/i.test(norm(l)));
   if (dir) out.push({ texto: dir.trim().slice(0, 50), tipo: "dirección" });
   return out;
 }
@@ -330,6 +346,29 @@ function conjugar(inf) {
   }
   return cap(raiz + "í");
 }
+/* Verbo en tercera persona al inicio («Impartió», «Coordina») → primera persona («Impartí»). Devuelve "" si no lo es */
+const TERCERA_IRREG = { hizo: "Hice", dio: "Di", tuvo: "Tuve", propuso: "Propuse", condujo: "Conduje", redujo: "Reduje", produjo: "Produje", tradujo: "Traduje", obtuvo: "Obtuve", mantuvo: "Mantuve", fue: "Fui", puso: "Puse", supo: "Supe", pudo: "Pude", estuvo: "Estuve", vino: "Vine", trajo: "Traje", dijo: "Dije", quiso: "Quise", atendio: "Atendí", dirigio: "Dirigí", resolvio: "Resolví", midio: "Medí", sirvio: "Serví", pidio: "Pedí", siguio: "Seguí", consiguio: "Conseguí", eligio: "Elegí", repitio: "Repetí", sintio: "Sentí", prefirio: "Preferí", sugirio: "Sugerí", convirtio: "Convertí", invirtio: "Invertí", compitio: "Competí", corrigio: "Corregí", persiguio: "Perseguí", impidio: "Impedí", despidio: "Despedí", vistio: "Vestí", leyo: "Leí" };
+const IAR = ["envi", "inici", "cambi", "negoci", "copi", "estudi", "anunci", "financi", "vari", "ampli", "diferenci", "denunci", "remedi", "asoci", "medi", "licenci", "renunci", "premi", "limpi", "acopi", "confi", "desafi", "audi", "propici", "agenci", "auspici", "beneficie", "presenci", "potenci", "intercambi", "contagi", "elogi", "plagi", "angusti", "noti", "reenvi", "averi", "glorifi"];
+function primeraPersona(p) {
+  const w = String(p || ""), k = norm(w), lw = w.toLowerCase();
+  if (TERCERA_IRREG[k]) return TERCERA_IRREG[k];
+  if (w.length >= 4 && /ó$/.test(lw)) {
+    let r = lw;
+    if (/[aeiu]yó$/.test(r)) r = r.replace(/yó$/, "í");               // construyó → construí, leyó → leí
+    else if (/uó$/.test(r)) r = r.replace(/uó$/, "ué");                // evaluó → evalué
+    else if (/ió$/.test(r) && IAR.some(x => r.startsWith(x))) r = r.replace(/ió$/, "ié");   // envió → envié (verbos en -iar)
+    else if (/ió$/.test(r)) r = r.replace(/ió$/, "í");                 // impartió → impartí
+    else if (/có$/.test(r)) r = r.replace(/có$/, "qué");               // buscó → busqué
+    else if (/gó$/.test(r)) r = r.replace(/gó$/, "gué");               // llegó → llegué
+    else if (/zó$/.test(r)) r = r.replace(/zó$/, "cé");                // organizó → organicé
+    else r = r.replace(/ó$/, "é");                                       // coordinó → coordiné
+    return cap(r);
+  }
+  // Presente en 3.ª persona solo si es un verbo conocido («Coordina» ← «coordino»)
+  if (/[éí]$/.test(lw)) return "";   // «Elaboré», «Atendí»: ya están en primera persona
+  const pres = Object.keys(PRESENTE).find(x => k === x.replace(/o$/, "a") || k === x.replace(/o$/, "e"));
+  return pres ? cap(pres === "diseno" ? "diseño" : pres) : "";
+}
 // Pasado → presente (1.ª persona), para el trabajo actual: «Coordiné» → «Coordino»
 const PRES_IRREG = { atendi: "Atiendo", reduje: "Reduzco", expuse: "Expongo", resolvi: "Resuelvo", dirigi: "Dirijo", hice: "Hago", di: "Doy", propuse: "Propongo", obtuve: "Obtengo", conduje: "Conduzco", produje: "Produzco", traduje: "Traduzco", mantuve: "Mantengo", supe: "Sé", tuve: "Tengo", pude: "Puedo", fui: "Voy", consegui: "Consigo", segui: "Sigo", servi: "Sirvo", ofreci: "Ofrezco", obedeci: "Obedezco", establecí: "Establezco", estableci: "Establezco", agradeci: "Agradezco" };
 function aPresente(v) {
@@ -351,10 +390,10 @@ const PRESENTE = { atiendo: "Atendí", coordino: "Coordiné", elaboro: "Elaboré
 const NO_VERBO = ["cafe", "comite", "bebe", "aqui", "alli", "asi", "ahi", "si", "mi", "tambien", "jabali", "mani", "aji", "rubi", "pure", "porque", "bufe", "fue", "ti", "que", "se", "te", "de", "le", "me", "ni", "y", "pie", "fe", "vi"];
 const IRREG_PASADO = ["hice", "di", "fui", "puse", "tuve", "propuse", "traje", "dije", "supe", "pude", "estuve", "vine", "conduje", "reduje", "produje", "traduje", "obtuve", "mantuve", "guie", "vi"];
 const SOLO_RESULTADO = ["logre", "consegui", "obtuve", "gane", "alcance"];
-const RESULTADO_RX = /\b(logr\w*|consegu\w*|obtuv\w*|gan(e|amos|o|aron)\b|alcanc\w*|aument\w*|reduj\w*|reduc\w*|mejor(e|o|amos|aron)\w*|duplic\w*|triplic\w*|ahorr\w*|evit\w*|resolv\w*|resuelt\w*|soluciona\w*|gracias a|lo que (permitio|ayudo|redujo|aumento|genero|logro)|permiti\w*|sin quejas|a tiempo|en tiempo|antes de|satisfech\w*|felicit\w*|reconoc\w*|recomend\w*|aprob\w*|adopt\w*|primer lugar|segundo lugar|tercer lugar|vend(i|imos|io)\w*|cerr(e|amos)\w*|terminamos|termine|entregu\w*|cumpl(i|imos)\w*|quedaron|quedo|regresaron|volvieron|crecio|crecimos|subio|bajo|recaud\w*|asistieron|participaron|acept\w*|contrat\w*|calificacion|super(e|o|amos|aron|ando)|meta|metas|increment\w*|gener(e|o|amos|aron)\w*|capt(e|o|amos|aron)|conversion\w*|ingresos|ventas|record|certific\w*|promovi\w*|ascend\w*|ascenso)\b/;
+const RESULTADO_RX = /\b(baj(amos|aron|e|o)\b|bajaron|disminu\w*|crec(io|ieron|imos)\b|subi(o|eron|mos)\b|implement\w*|sin (retrasos|errores|quejas|observaciones|accidentes|reclamos|costo adicional)|no hubo (quejas|observaciones|errores|accidentes|retrasos)|a cero|en cero|logr\w*|consegu\w*|obtuv\w*|gan(e|amos|o|aron)\b|alcanc\w*|aument\w*|reduj\w*|reduc\w*|mejor(e|o|amos|aron)\w*|duplic\w*|triplic\w*|ahorr\w*|evit\w*|resolv\w*|resuelt\w*|soluciona\w*|gracias a|lo que (permitio|ayudo|redujo|aumento|genero|logro)|permiti\w*|sin quejas|a tiempo|en tiempo|antes de|satisfech\w*|felicit\w*|reconoc\w*|recomend\w*|aprob\w*|adopt\w*|primer lugar|segundo lugar|tercer lugar|vend(i|imos|io)\w*|cerr(e|amos)\w*|terminamos|termine|entregu\w*|cumpl(i|imos)\w*|quedaron|quedo|regresaron|volvieron|crecio|crecimos|subio|bajo|recaud\w*|asistieron|participaron|acept\w*|contrat\w*|calificacion|super(e|o|amos|aron|ando)|meta|metas|increment\w*|gener(e|o|amos|aron)\w*|capt(e|o|amos|aron)|conversion\w*|ingresos|ventas|record|certific\w*|promovi\w*|ascend\w*|ascenso)\b/;
 const CONTEXTO_RX = /\b(en (mi|mis|la|el|los|las|un|una|nuestra|nuestro)|durante|cuando|mientras|al (organizar|atender|preparar|presentar|cubrir|cerrar|abrir)|estadia|escuela|universidad|clase|materia|proyecto|trabajo|empresa|hotel|tienda|negocio|restaurante|oficina|feria|evento|voluntariado|servicio social|practicas|temporada|congreso|concurso|torneo|club|iglesia|comunidad|recepcion|area|departamento)\b/;
 const ABSOLUTOS_RX = /\b(siempre|nunca|jamas|cualquier|cualquiera|todo tipo|en todo momento|todas las veces|todos los problemas|toda necesidad|sin excepcion)\b/;
-const AUTODESC_RX = /^(yo\s+)?(soy|me considero|me caracterizo|me describo|tengo (facilidad|capacidad|habilidad|gran|buena|mucha|excelente)|cuento con|poseo|me gusta|se me facilita|se me da|mi fortaleza|destaco por|me distingo)/;
+const AUTODESC_RX = /^(yo\s+)?(soy|me considero|me caracterizo|me describo|tengo (facilidad|capacidad|habilidad|gran|buena|mucha|excelente)|cuento con|poseo|me gusta|me encanta|se me facilita|se me da|mi fortaleza|destaco por|me distingo|me adapto|siempre (soy|estoy|ayudo|apoyo|he sido))|\bme llevo (muy )?bien\b|\btodos me (quieren|buscan|piden)\b/;
 const NUM_PALABRA = /\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|treinta|cuarenta|cincuenta|cien|cientos|mil|mitad|doble|triple|docena)\b/;
 const tieneDato = t => /\d/.test(sinFechas(t)) || NUM_PALABRA.test(norm(t));
 
@@ -449,6 +488,23 @@ function marca(v) {
   const hit = cat.find(x => norm(x).replace(/[\s.-]+/g, "") === k);
   return hit || t;
 }
+/* Ciudad con su estado: «Cancún» → «Cancún, Q. Roo». Devuelve { texto, falta } (falta = no se pudo saber el estado) */
+const ESTADO_DE = { "Cancún": "Q. Roo", "Playa del Carmen": "Q. Roo", "Tulum": "Q. Roo", "Cozumel": "Q. Roo", "Chetumal": "Q. Roo", "Isla Mujeres": "Q. Roo", "Puerto Morelos": "Q. Roo", "Bacalar": "Q. Roo", "Holbox": "Q. Roo", "Puerto Aventuras": "Q. Roo", "Akumal": "Q. Roo", "Leona Vicario": "Q. Roo", "Felipe Carrillo Puerto": "Q. Roo", "José María Morelos": "Q. Roo", "Kantunilkín": "Q. Roo", "Mérida": "Yucatán", "Valladolid": "Yucatán", "Progreso": "Yucatán", "Tizimín": "Yucatán", "Campeche": "Campeche", "Ciudad del Carmen": "Campeche", "Villahermosa": "Tabasco", "Monterrey": "Nuevo León", "Guadalajara": "Jalisco", "Puebla": "Puebla", "Querétaro": "Querétaro", "Oaxaca": "Oaxaca", "Veracruz": "Veracruz", "Xalapa": "Veracruz", "Tuxtla Gutiérrez": "Chiapas", "San Cristóbal de las Casas": "Chiapas", "Toluca": "Estado de México", "León": "Guanajuato", "Morelia": "Michoacán", "Acapulco": "Guerrero", "Tijuana": "Baja California", "Hermosillo": "Sonora", "Chihuahua": "Chihuahua" };
+function ciudadEstado(v) {
+  let t = titulo(String(v || "").trim(), { lugares: true }).replace(/,\s*Quintana Roo$/, ", Q. Roo");
+  if (!t) return { texto: "", falta: false };
+  if (/^(CDMX|Ciudad de México)$/.test(t)) return { texto: "Ciudad de México", falta: false };
+  if (t.includes(",")) return { texto: t, falta: false };
+  const k = Object.keys(ESTADO_DE).find(c => norm(c) === norm(t));
+  return k ? { texto: `${k}, ${ESTADO_DE[k]}`, falta: false } : { texto: t, falta: true };
+}
+/* Herramientas del catálogo que aparecen en un texto («Manejo de Excel intermedio» → ["Excel"]) */
+function herramientasEn(t) {
+  const n = " " + norm(t).replace(/[^a-z0-9+#]+/g, " ") + " ";
+  const cat = [...new Set([...Object.values(CV_CONFIG.herramientas || {}).flat(), ...MARCAS_EXTRA])];
+  return cat.filter(x => { const k = norm(x).replace(/[^a-z0-9+#]+/g, " ").trim(); return k.length >= 2 && n.includes(" " + k + " "); })
+    .filter((x, i, a) => !a.some(y => y !== x && norm(y).includes(norm(x)) && norm(y).length > norm(x).length));   // «Power BI» gana a «BI»
+}
 /* Teléfonos de relleno: 1234567, 0000000, 9999999 */
 const telRelleno = t => { const d = String(t || "").replace(/\D/g, "").slice(-7); return /^(\d)\1{6}$/.test(d) || "0123456789".includes(d) || "9876543210".includes(d); };
 
@@ -467,9 +523,11 @@ function incoherencia(t) {
   if (/\b(borrach|cruda|peda\b|videojueg|mi personaje|subi de nivel)/.test(n)) return "Este ejemplo no parece de un contexto profesional o escolar.";
   return "";
 }
-function coachBlanda(texto, habilidad) {
+function coachBlanda(texto, habilidad, ctx = {}) {
   const t = String(texto || "").replace(/\s+/g, " ").trim(), n = norm(t), g = BLANDAS_GUIA[habilidad] || {};
   const star = analizarSTAR(t), tips = [];
+  // «Me llevo bien con todos» describe cómo eres; no cuenta como acción si no hay un resultado concreto
+  if (AUTODESC_RX.test(norm(t)) && !star.resultado) star.accion = false;
   const inc = t ? incoherencia(t) : "";
   if (inc) { star.resultado = false; star.dato = false; tips.push({ clave: "incoherente", msg: "🤔 " + inc }); }
   const nivel = Math.min(inc ? 1 : 3, (star.situacion ? 1 : 0) + (star.accion ? 1 : 0) + (star.resultado ? 1 : 0));
@@ -483,7 +541,7 @@ function coachBlanda(texto, habilidad) {
   else if (nw < 5) tips.push({ clave: "star", msg: `Cuéntamelo con un poco más de detalle. ${g.pregunta || ""}` });
   const abs = n.match(ABSOLUTOS_RX);
   if (abs) tips.push({ clave: "absolutos", msg: `«${abs[1]}» suena a exageración y no se puede comprobar. Elige UNA situación real; un solo caso concreto vale más.` });
-  if (!star.situacion && nw >= 3) tips.push({ clave: "star", msg: "📍 ¿Dónde o cuándo pasó? Por ejemplo: «En mi estadía en…», «En el proyecto integrador…», «Durante la temporada alta…»." });
+  if (!star.situacion && nw >= 3) tips.push({ clave: "star", msg: ctx.exp ? "📍 ¿Dónde o cuándo pasó? Por ejemplo: «En mi puesto de…», «En el cierre de mes…», «Con el cliente más importante del área…»." : "📍 ¿Dónde o cuándo pasó? Por ejemplo: «En mi estadía en…», «En el proyecto integrador…», «Durante la temporada alta…»." });
   if (star.plural) tips.push({ clave: "plural", msg: "Cuentas lo que lograron en equipo. ¿Qué hiciste tú, exactamente?", verbos: g.verbos });
   else if (!star.accion && nw >= 3) tips.push({ clave: "star", msg: `🛠️ ¿Qué hiciste tú? Empieza con un verbo, por ejemplo: ${(g.verbos || ["Coordiné", "Resolví"]).slice(0, 3).map(v => "«" + v + "…»").join(", ")}.`, verbos: g.verbos });
   if (!star.resultado && nw >= 3) tips.push({ clave: "star", msg: `🏆 ¿Cómo terminó? ${g.resultado || "¿Qué se logró gracias a ti?"}` });
@@ -519,7 +577,9 @@ function coachLinea(linea, ctx = {}) {
     else if (prep === "de") r = r.replace(/^(del|de)\s+/i, m => m.toLowerCase());
     return (verbo + " " + r).trim();
   };
-  if (/^yo$/i.test(p)) out.push({ clave: "debiles", msg: "No hace falta «Yo»: empieza directo con el verbo.", fix: { label: "Quitar «Yo»", nuevo: (k => ORTO_VERBOS[k] ? ORTO_VERBOS[k] + resto.slice(primera(resto).length) : cap(resto))(norm(primera(resto))) } });
+  const p1 = primeraPersona(p);
+  if (p1 && !/^yo$/i.test(p)) { const v = ctx.actual ? aPresente(p1) : (ctx.actual === false && PRESENTE[norm(p1)] ? PRESENTE[norm(p1)] : p1); out.push({ clave: "tercera", msg: `«${p}» suena a que lo hizo otra persona. En tu CV habla de ti, en primera persona: «${v}».`, fix: { label: `Cambiar a «${v}…»`, nuevo: v + t.slice(p.length) } }); }
+  else if (/^yo$/i.test(p)) out.push({ clave: "debiles", msg: "No hace falta «Yo»: empieza directo con el verbo.", fix: { label: "Quitar «Yo»", nuevo: (k => ORTO_VERBOS[k] ? ORTO_VERBOS[k] + resto.slice(primera(resto).length) : cap(resto))(norm(primera(resto))) } });
   else if (DEBILES.some(d => n.startsWith(norm(d)))) out.push({ clave: "debiles", msg: "«Responsable de» o «Apoyo en» describen el puesto, no lo que lograste. Empieza con una acción:", verbos: true });
   else if (NOMINAL[np]) { const [v0, prep] = NOMINAL[np], v = ctx.actual ? aPresente(v0) : v0; const nuevo = conResto(v, prep); out.push({ clave: "nominal", msg: "Empieza con un verbo en primera persona: dice lo que hiciste tú.", fix: { label: `Cambiar a «${nuevo.split(" ").slice(0, 4).join(" ")}…»`, nuevo } }); }
   else if (conjugar(p) && words(t).length > 1) { const v = ctx.actual ? aPresente(conjugar(p)) : conjugar(p); const nuevo = (v + " " + resto).trim(); out.push({ clave: "infinitivo", msg: `«${p}» suena a lista de funciones. Mejor en primera persona: «${v}».`, fix: { label: `Cambiar a «${v}…»`, nuevo } }); }
@@ -773,7 +833,7 @@ function evaluarCV(m) {
   /* ---- CONTENIDO (55): lo que un reclutador lee primero ---- */
   const nExp = exps.filter(x => (x.acts || []).length).length, nExpSola = exps.length - nExp, nPro = pros.length;
   // Cada experiencia o proyecto vale según qué tan bien está contado: actividades bien redactadas, con datos y en tono profesional
-  const buena = l => !coachLinea(l, {}).some(t => ["debiles", "nominal", "infinitivo", "incompleta", "corta"].includes(t.clave));
+  const buena = l => !coachLinea(l, {}).some(t => ["debiles", "nominal", "infinitivo", "incompleta", "corta", "tercera"].includes(t.clave));
   const calidadDe = (ls, extra = "") => { ls = (ls || []).filter(Boolean); if (!ls.length) return .35;
     let q = .3 + .45 * ls.filter(buena).length / ls.length + .25 * (ls.some(tieneDato) ? 1 : 0);
     if ([...ls, extra].some(l => informal(l).length)) q *= .5; return Math.min(1, q); };
@@ -785,7 +845,7 @@ function evaluarCV(m) {
       : nExpSola && !nExp ? "Tu experiencia aparece sin actividades. Escribe qué hiciste en cada lugar: es lo que el reclutador quiere leer." : "Agrega otra experiencia o un proyecto: así muestras más de lo que sabes hacer.",
     exps.length && nPro ? "Tu experiencia y tus proyectos le dan sustancia a tu CV." : nPro ? "Tus proyectos le dan sustancia a tu CV." : "Tu experiencia le da sustancia a tu CV.", { parcial: exps.length || nPro ? `Ya incluyes ${[exps.length ? `${exps.length} ${exps.length === 1 ? "experiencia" : "experiencias"}` : "", nPro ? `${nPro} ${nPro === 1 ? "proyecto" : "proyectos"}` : ""].filter(Boolean).join(" y ")}.` : "" });
   if (lineas.length) {
-    const malas = lineas.filter(x => coachLinea(x.l, { actual: x.actual }).some(t => ["debiles", "nominal", "infinitivo", "tiempo", "incompleta", "corta"].includes(t.clave)));
+    const malas = lineas.filter(x => coachLinea(x.l, { actual: x.actual }).some(t => ["debiles", "nominal", "infinitivo", "tiempo", "incompleta", "corta", "tercera"].includes(t.clave)));
     const conDato = lineas.filter(x => tieneDato(x.l)).length;
     add("Contenido", (malas[0] || lineas[0]).zona, 6, 6 * (1 - malas.length / lineas.length), `${malas.length} de ${lineas.length} actividades se pueden redactar mejor (empezar con un verbo de acción, terminar la idea).`, "Tus actividades empiezan con un verbo de acción y están completas.", { cita: malas[0] && malas[0].l, clave: "debiles" });
     add("Contenido", lineas[0].zona, 5, 5 * Math.min(1, conDato / lineas.length / .6), `Solo ${conDato} de ${lineas.length} actividades tienen datos (cuántos, cada cuánto, %). Agrégalos donde los sepas; no inventes.`, `${conDato} de ${lineas.length} actividades tienen datos concretos.`, { clave: "logros" });
@@ -851,7 +911,8 @@ function evaluarCV(m) {
     const medibles = rs.filter(x => val(x) !== null);
     const totM = medibles.reduce((a, x) => a + x.peso, 0) || 1;
     const cub = medibles.reduce((a, x) => a + x.peso * val(x), 0) * tot / totM;
-    add("Vacante", "", 7, 7 * cub / tot, `Cubres alrededor de ${Math.round(cub / tot * 100)}% de los requisitos. Lo que aún no tienes no se inventa: prepáralo para la entrevista.`, "Cubres los requisitos de la vacante.");
+    const faltaVer = medibles.filter(x => val(x) < 1).map(x => `«${recorta(limpiaReq(x.r), 55)}»${val(x) > 0 ? " (a medias)" : ""}`);
+    add("Vacante", "", 7, 7 * cub / tot, `Cubres alrededor de ${Math.round(cub / tot * 100)}% de los requisitos. En tu CV no se ve${faltaVer.length > 1 ? "n" : ""}: ${faltaVer.slice(0, 3).join(", ")}. Si los tienes, menciónalos en tus actividades; si no, no se inventan: prepáralos para la entrevista.`, "Cubres los requisitos de la vacante.");
     const mv = matchVacante(v, { texto: m.texto || "" });
     if (mv.pct !== null) add("Vacante", "experiencia", 4, 4 * mv.pct / 100, `Tu CV usa ${mv.pct}% de las palabras clave de la vacante. Úsalas donde sea verdad.`, "Tu CV usa las palabras clave de la vacante.", { clave: "palabrasClave" });
     if (m.req) {
@@ -1000,6 +1061,12 @@ function cubreReq(texto, r, m = {}) {
     const tiene = Math.max(mesesExperiencia(texto), dice);
     return tiene >= pide ? 1 : tiene >= pide / 2 ? .5 : 0;
   }
+  // Herramientas: cuenta que aparezcan en el CV (el nivel «intermedio» casi nunca se escribe)
+  const hs = herramientasEn(r);
+  if (hs.length) { const k = hs.filter(h => n.includes(norm(h))).length / hs.length; return k >= .99 ? 1 : k > 0 ? .5 : 0; }
+  // Listas («Experiencia en NOM-035, clima laboral, planes de sucesión…»): cuenta cuántos elementos se ven
+  const items = limpiaReq(r).replace(/^(experiencia|conocimientos?|manejo|dominio)\s+(en|de)\s+/i, "").split(/\s*,\s*|\s+y\s+(?=[^,]+$)/).map(x => x.trim()).filter(x => x.length > 2);
+  if (items.length >= 3) { const k = items.filter(x => cobertura(texto, x) >= .5).length / items.length; return k >= .6 ? 1 : k >= .25 ? .5 : 0; }
   // Si el requisito trae una sigla o herramienta entre paréntesis («… (INEGI)») y el CV la menciona, cuenta al menos a medias
   const par = (limpiaReq(r).match(/\(([^)]+)\)/) || [])[1], c = cobertura(texto, r);
   return par && n.includes(norm(par)) ? Math.max(.5, c) : c;
@@ -1032,5 +1099,5 @@ function matchVacante(v, { texto = "", respuestas = null } = {}) {
 
 window.CV_REGLAS = { recorta, nombrePropio, idiomaPropio, objetivoVago, evaluarCV, modeloDesdePDF, bandaCV, BLANDAS_SINONIMOS, acentos, corregirAcentos, incompleta, BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
   norm, words, datosSensibles, pareceDireccion, correoPocoProfesional, alertasLinea, cambiarInicio,
-  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca };
+  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca, herramientasEn, primeraPersona, ciudadEstado };
 })();
