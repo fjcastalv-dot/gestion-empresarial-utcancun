@@ -80,11 +80,11 @@ const ICON = {
 document.body.insertAdjacentHTML("beforeend", `
 <button class="cv-fab" id="cvFab" type="button" aria-haspopup="dialog" aria-controls="cvPanel">${avatar("saluda")}<span class="long">Arma tu CV con Carlos Veraza</span><span class="short">Arma tu CV</span><span class="cv-tease" aria-hidden="true">¿Te ayudo con tu CV? 👋</span></button>
 <section class="cv-panel" id="cvPanel" role="dialog" aria-modal="false" aria-labelledby="cvTitle" hidden>
-  <header class="cv-head">${avatar("feliz", "big")}<div><b id="cvTitle">Carlos Veraza</b><small id="cvStatus"><i class="cv-online"></i><span>Asistente de CV · UT Cancún</span></small></div>
+  <header class="cv-head">${avatar("feliz", "big")}<div><b id="cvTitle">Carlos Veraza <span class="cv-beta" title="Versión de prueba: sigo aprendiendo y mejorando con tus comentarios">Beta</span></b><small id="cvStatus"><i class="cv-online"></i><span>Asistente de CV · UT Cancún</span></small></div>
     <button class="cv-x cv-sound" type="button" id="cvSound" aria-pressed="true" aria-label="Sonidos activados" title="Silenciar sonidos">${ICON.son}</button>
     <button class="cv-x cv-home" type="button" id="cvHome" aria-label="Ir al menú principal" title="Menú principal">${ICON.home}</button>
     <button class="cv-x" type="button" id="cvClose" aria-label="Cerrar el asistente" title="Cerrar">${ICON.x}</button>
-    <p class="cv-aviso"><span aria-hidden="true">ⓘ</span> Soy una herramienta de apoyo: no sustituyo tu criterio ni el de una persona experta. Toma mis sugerencias como guía.</p></header>
+    <p class="cv-aviso"><span aria-hidden="true">ⓘ</span> Estoy en versión beta y soy una herramienta de apoyo: no sustituyo tu criterio ni el de una persona experta. Toma mis sugerencias como guía.</p></header>
   <aside class="cv-side" id="cvSide" aria-hidden="true">${avatar("saluda", "side")}<p class="cv-side-dice" id="cvSideDice">¡Hola! Estoy para ayudarte.</p><div id="cvSideProg"></div></aside>
   <div class="cv-prog" id="cvProg"><div class="lbl"><span id="cvBlock"></span><span id="cvPct"></span></div>
     <ol class="cv-steps" id="cvSteps" aria-hidden="true"></ol>
