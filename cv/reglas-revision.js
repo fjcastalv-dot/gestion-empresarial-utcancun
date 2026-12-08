@@ -149,6 +149,7 @@ const POR_QUE = {
   sensibles: "No sirven para evaluar tu talento y pueden prestarse a discriminación. Además, protegen tu identidad.",
   direccion: "Con tu ciudad basta para saber si puedes llegar al trabajo; tu dirección es información privada.",
   correo: "Es lo primero que ve la empresa para contactarte; un correo con tu nombre da una imagen seria.",
+  informal: "Un reclutador lee tu CV como una carta formal. Risas, abreviaturas de chat o frases como «lo que sea» hacen que lo descarte en segundos, aunque tengas buenas habilidades.",
   perfil: "El perfil es tu presentación rápida: 2 o 3 líneas que digan quién eres y qué ofreces.",
   secciones: "Los reclutadores y los sistemas de las empresas buscan secciones con nombres conocidos; si no las encuentran, pueden pasarte por alto.",
   contacto: "Si no encuentran cómo contactarte, no pueden invitarte a una entrevista, aunque tu perfil sea ideal.",
@@ -183,6 +184,7 @@ const LECCION = {
   sensibles: "Hay datos personales que no van en el CV",
   direccion: "Pon solo tu ciudad, no tu dirección",
   correo: "Usa un correo con tu nombre",
+  informal: "Escribe en tono profesional",
   perfil: "Un perfil de 2 o 3 líneas",
   secciones: "Usa secciones con nombres conocidos",
   contacto: "Que siempre puedan contactarte",
@@ -223,7 +225,15 @@ const ORTOGRAFIA = {
   estadia: "estadía", cai: "caí", estadias: "estadías", practicas: "prácticas", tambien: "también", ademas: "además", despues: "después", rapido: "rápido", rapida: "rápida",
    huespedes: "huéspedes", huesped: "huésped", maquina: "máquina", maquinas: "máquinas",
   electrico: "eléctrico", electrica: "eléctrica", mecanico: "mecánico", mecanica: "mecánica", hidraulica: "hidráulica", neumatica: "neumática", metodo: "método", tecnologia: "tecnología",
-  ingenieria: "ingeniería", logistico: "logístico", util: "útil", facil: "fácil", dificil: "difícil", unico: "único"
+  ingenieria: "ingeniería", logistico: "logístico", util: "útil", facil: "fácil", dificil: "difícil", unico: "único",
+  eramos: "éramos", estabamos: "estábamos", ibamos: "íbamos", teniamos: "teníamos", haciamos: "hacíamos", podiamos: "podíamos", habia: "había", habian: "habían",
+  tenia: "tenía", tenian: "tenían", sabia: "sabía", queria: "quería", aqui: "aquí", asi: "así", ultimo: "último", ultima: "última", ultimos: "últimos",
+  publicacion: "publicación", presentacion: "presentación", satisfaccion: "satisfacción", solucion: "solución", funcion: "función", region: "región",
+  decision: "decisión", compania: "compañía", companeros: "compañeros", companero: "compañero", companera: "compañera", anos: "años", diseno: "diseño", disenos: "diseños",
+  busqueda: "búsqueda", proposito: "propósito", credito: "crédito", codigo: "código", musica: "música", fisica: "física", quimica: "química", matematicas: "matemáticas",
+  electronica: "electrónica", grafico: "gráfico", graficos: "gráficos", estrategico: "estratégico", estrategica: "estratégica", catalogo: "catálogo", metrica: "métrica", metricas: "métricas",
+  clinica: "clínica", politica: "política", politicas: "políticas", lider: "líder", lideres: "líderes", caracter: "carácter", facilmente: "fácilmente", comite: "comité", exito: "éxito",
+  vehiculo: "vehículo", vehiculos: "vehículos", mecanicos: "mecánicos", tecnicos: "técnicos", rapidamente: "rápidamente", unicamente: "únicamente", basicamente: "básicamente"
 };
 /* Verbos en pasado sin acento: solo se marcan al inicio de una actividad (sin acento también son subjuntivo). */
 const ORTO_VERBOS = { atendi: "Atendí", elabore: "Elaboré", coordine: "Coordiné", gestione: "Gestioné", organice: "Organicé",
@@ -280,6 +290,7 @@ function correoPocoProfesional(correo) {
   const local = norm(String(correo || "").split("@")[0]);
   if (!local) return false;
   if (/\d{5,}/.test(local)) return true;
+  if (/(^|[._\-\d])xd($|[._\-\d])|xd\d|(^|\D)(69|420|666)(\D|$)|uwu|owo|lmao|jaja|jeje|kawai|otaku|fortnite|freefire|minecraft|roblox|putit|cachond|diablit|malot[ao]/.test(local)) return true;
   return APODOS.some(a => local.includes(a));
 }
 
@@ -385,6 +396,62 @@ function analizarSTAR(texto) {
 
 /* Consejos para el ejemplo de una habilidad blanda.
    Devuelve { star:{situacion,accion,resultado,dato}, nivel:0-3, tips:[{clave,msg,verbos?}] } */
+/* ---------- Lenguaje informal: lo que un reclutador no espera leer en un CV ----------
+   Devuelve [{ tipo, texto, sug }] con lo encontrado. tipo: risa | emoji | abrev | coloquial | groseria | desinteres | grito */
+const INF_ABREV = { q: "que", xq: "porque", pq: "porque", porq: "porque", xk: "porque", pk: "porque", tmb: "también", tb: "también", tmbn: "también", tambn: "también",
+  pa: "para", pal: "para el", d: "de", bn: "bien", dnd: "donde", xfa: "por favor", porfa: "por favor", plis: "por favor", pls: "por favor", nd: "nada", ntp: "no te preocupes", tqm: "",
+  nose: "no sé", nomas: "solo", nomás: "solo", ps: "", pss: "", ora: "ahora", toy: "estoy", tons: "entonces", ntons: "entonces", vdd: "verdad", info: "información", admin: "Administración", uni: "universidad", prepa: "preparatoria", depa: "departamento", cel: "celular", compu: "computadora", profe: "profesor(a)" };
+const INF_COLOQ = ["wey", "wei", "guey", "güey", "neta", "chido", "chida", "chidos", "chidas", "bro", "compa", "compas", "chamba", "chambear", "chambeando", "padrísimo", "padrisimo", "chale", "ahuevo", "osea", "o sea", "equis", "chafa", "chavo", "chava", "chavos", "morra", "morro", "morros", "talacha", "a todo dar", "machin", "bien perro", "perrón", "perron", "chingon", "chingón", "y pues", "bueno pues", "pues nada", "nmms", "alv", "ntc", "ptm", "tqm", "chévere", "bacán", "nel", "va que va", "sale y vale"];
+const INF_GROS = ["pedo", "verga", "vergas", "chingar", "chingada", "chingadera", "cabron", "cabrón", "pinche", "puto", "puta", "mames", "mamada", "mamadas", "culero", "pendejo", "pendeja", "pendejada", "joder", "mierda", "carajo", "cagar", "cagada", "hueva", "weva", "flojera", "valer madre", "vale madre", "me vale"];
+const INF_DESINTERES = [/\by ya\s*([,.;]|$)/, /\blo (que|q|k) sea\b/, /\b(que|q|k) paguen bien\b/, /\bpor hacer\b/, /\bpa(ra)? pasar (la|el) (materia|clase|parcial|cuatri)\b/, /\bnomas? pa\b/, /\bpor (pura )?obligacion\b/, /\bme obligaron\b/, /\bpor el dinero\b/, /\bsolo por (la )?(calificacion|calif|materia)\b/, /\blo que caiga\b/, /\bdonde sea\b/, /\bmientras (encuentro|consigo) algo\b/, /\bno me importa\b/, /\bme da igual\b/, /\bni modo\b/];
+const INF_RISA = /\b(ja(ja)+j?|je(je)+j?|ji(ji)+j?|jsjs\w*|xd+|lol|lmao|haha\w*|jaj\w*)\b/i;
+const EMOJI_RX = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]|:\)|:\(|:v|:p|;\)|<3|:3|:D\b/u;
+function informal(t) {
+  // «Q. Roo», «Q.R.» y similares son el estado, no la abreviatura de «que»
+  const o = String(t || "").replace(/\bq\.?\s*r(oo|\.)?(?=$|[\s,.;)])/gi, "Quintana Roo"), n = norm(o), out = [], ya = new Set();
+  const push = (tipo, texto, sug = "") => { const k = tipo + norm(texto); if (!ya.has(k)) { ya.add(k); out.push({ tipo, texto, sug }); } };
+  if (!o.trim() || /@|https?:|www\./.test(o)) return out;
+  let m;
+  if ((m = o.match(INF_RISA))) push("risa", m[0]);
+  if ((m = o.match(EMOJI_RX))) push("emoji", m[0]);
+  for (const w of o.split(/[^\wáéíóúüñÁÉÍÓÚÜÑ]+/).filter(Boolean)) {
+    const k = w.toLowerCase();
+    // Abreviaturas de chat: solo si están en minúsculas (para no confundir siglas como «PA» o «D»)
+    const capital = w.length >= 4 && w === w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() && !["Mate", "Info", "Toy", "Pos"].includes(w);
+    if (INF_ABREV[k] !== undefined && (w === k || capital) && !(k === "info" || k === "ok")) push("abrev", w, INF_ABREV[k]);
+  }
+  INF_COLOQ.forEach(x => { if (new RegExp("(^|[^a-z])" + norm(x) + "($|[^a-z])").test(n)) push("coloquial", x); });
+  INF_GROS.forEach(x => { if (new RegExp("(^|[^a-z])" + norm(x) + "($|[^a-z])").test(n)) push("groseria", x); });
+  INF_DESINTERES.forEach(rx => { const mm = n.match(rx); if (mm) push("desinteres", o.substr(mm.index, mm[0].length)); });
+  if (/([!?¡¿])\1{1,}/.test(o)) push("grito", (o.match(/([!?¡¿])\1{1,}/) || [""])[0]);
+  if ((m = o.match(/\b\w*([a-záéíóúñ])\1{3,}\w*\b/i))) push("grito", m[0]);
+  if (o.length > 12 && o === o.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{4,}/.test(o) && words(o).length > 3) push("grito", recorta(o, 30));
+  return out;
+}
+/* Versión corregida: cambia abreviaturas por la palabra completa y quita risas y emojis (lo demás lo debe reescribir la persona) */
+function formalizar(t) {
+  let o = String(t || "").replace(new RegExp(INF_RISA.source, "gi"), "").replace(new RegExp(EMOJI_RX.source, "gu"), "").replace(/([!?¡¿])\1+/g, "$1");
+  o = o.replace(/[\wáéíóúüñ]+/g, w => INF_ABREV[w] !== undefined && w === w.toLowerCase() && !["info", "ok"].includes(w) ? INF_ABREV[w] : w);
+  return o.replace(/\s+([,.;:])/g, "$1").replace(/\s{2,}/g, " ").replace(/^[\s,]+|[\s,]+$/g, "");
+}
+const INF_MSG = { risa: "risas (jaja, xD)", emoji: "emojis", abrev: "abreviaturas de chat", coloquial: "palabras coloquiales", groseria: "groserías", desinteres: "frases que suenan a desinterés", grito: "signos o letras repetidas" };
+function informalMsg(lst) {
+  const tipos = [...new Set(lst.map(x => x.tipo))];
+  const ej = lst.slice(0, 3).map(x => x.sug ? `«${x.texto}» → «${x.sug}»` : `«${x.texto}»`).join(", ");
+  return `${ej}. Un CV se escribe en tono profesional: sin ${tipos.map(t => INF_MSG[t]).join(", ")}.`;
+}
+/* Nombre oficial de marcas y herramientas («tiktok» → «TikTok»): primero el catálogo de herramientas, luego una lista de marcas comunes */
+const MARCAS_EXTRA = ["TikTok", "ChatGPT", "WhatsApp", "WhatsApp Business", "LinkedIn", "YouTube", "Instagram", "Facebook", "CapCut", "HubSpot", "WordPress", "AutoCAD", "SolidWorks", "CONTPAQi", "QuickBooks", "Power BI", "PowerPoint", "OneDrive", "SharePoint", "Google Drive", "Google Ads", "Google Analytics", "Meta Business Suite", "Mailchimp", "Shopify", "Photoshop", "Illustrator", "Premiere Pro", "After Effects", "InDesign", "Lightroom", "Figma", "Canva", "Notion", "Trello", "Asana", "Slack", "Zoom", "Microsoft Teams", "Opera PMS", "Micros", "SAP", "Salesforce", "Excel", "Word", "Outlook", "Gemini", "Copilot", "Claude", "Midjourney", "Perplexity", "Python", "JavaScript", "HTML", "CSS", "SQL", "MySQL", "Java", "C#", "C++", "PHP", "GitHub", "Git", "Arduino", "Raspberry Pi", "Linux", "Windows", "macOS", "Android", "iOS", "X (Twitter)", "Pinterest", "Snapchat", "Twitch", "Spotify", "Waze", "Uber", "DiDi", "Amazon", "Mercado Libre", "Booking", "Expedia", "Airbnb", "TripAdvisor", "Sabre", "Amadeus", "Fidelio", "Aspel", "Aspel COI", "Aspel NOI", "Aspel SAE", "Bind ERP", "Odoo", "Tableau", "Looker Studio", "Google Sheets", "Google Docs", "Google Forms", "Google Workspace", "Microsoft 365", "Office"];
+function marca(v) {
+  const t = String(v || "").trim(), k = norm(t).replace(/[\s.-]+/g, "");
+  if (!t) return t;
+  const cat = [...Object.values(CV_CONFIG.herramientas || {}).flat(), ...MARCAS_EXTRA];
+  const hit = cat.find(x => norm(x).replace(/[\s.-]+/g, "") === k);
+  return hit || t;
+}
+/* Teléfonos de relleno: 1234567, 0000000, 9999999 */
+const telRelleno = t => { const d = String(t || "").replace(/\D/g, "").slice(-7); return /^(\d)\1{6}$/.test(d) || "0123456789".includes(d) || "9876543210".includes(d); };
+
 /* Detecta ejemplos que no tienen sentido como logro: un resultado negativo («aumenté las quejas»)
    o un incidente personal («me caí») contado como si fuera un mérito. */
 const NEG_RX = "da[nñ]os?|perdidas?|errores|quejas|reclamos|reclamaciones|accidentes?|lesion(es)?|retrasos?|faltas|ausencias|multas?|deudas?|mermas?|rotacion|conflictos?|problemas|fallas|desperdicios?|devoluciones|cancelaciones|costos|gastos|riesgos";
@@ -507,8 +574,8 @@ function nombrePropio(s) { return titulo(s); }
 const IDIOMAS_ACENTO = { ingles: "Inglés", frances: "Francés", aleman: "Alemán", portugues: "Portugués", japones: "Japonés", italiano: "Italiano", chino: "Chino", mandarin: "Mandarín", coreano: "Coreano", maya: "Maya", ruso: "Ruso", arabe: "Árabe", espanol: "Español", "lengua de senas mexicana": "Lengua de Señas Mexicana", lsm: "Lengua de Señas Mexicana" };
 const idiomaPropio = s => IDIOMAS_ACENTO[norm(s).trim()] || titulo(s);
 /* Objetivo vago («lo que sea», «de todo»…) */
-const OBJ_VAGO = /\b(lo que sea|lo que haya|cualquier( cosa| puesto| trabajo| area)?|de todo|no se|no lo se|algo de|ninguno|nada|lo que salga|donde sea|el que sea|x)\b/;
-const objetivoVago = s => OBJ_VAGO.test(norm(s)) || words(s).length < 1;
+const OBJ_VAGO = /\b(lo que sea|lo que haya|cualquier( cosa| puesto| trabajo| area)?|de todo|no se|no lo se|algo de|ninguno|nada|lo que salga|donde sea|el que sea)\b/;
+const objetivoVago = s => /^\s*x\s*$/i.test(s) || OBJ_VAGO.test(norm(formalizar(s))) || INF_DESINTERES.some(rx => rx.test(norm(s))) || words(s).length < 1;
 const LUGARES = { "q.roo": "Q. Roo", "q.r.": "Q. Roo", "q. r.": "Q. Roo", cancun: "Cancún", merida: "Mérida", mexico: "México", "playa del carmen": "Playa del Carmen", "q. roo": "Q. Roo", "q roo": "Q. Roo", qroo: "Q. Roo", "quintana roo": "Quintana Roo", yucatan: "Yucatán", "ciudad de mexico": "Ciudad de México", cdmx: "CDMX", tulum: "Tulum", "isla mujeres": "Isla Mujeres", cozumel: "Cozumel", chetumal: "Chetumal", "puerto morelos": "Puerto Morelos" };
 const SIGLAS = ["oxxo", "imss", "issste", "sat", "cfe", "pemex", "inegi", "ado", "dhl", "ups", "kfc", "bbva", "hsbc", "ihg", "rh", "ti", "ut", "uqroo", "unam", "ipn", "sep", "seq", "conalep", "cecyte", "cbtis", "cetis", "dif", "fonatur", "profeco", "infonavit", "fovissste", "coparmex", "canaco", "canirac", "asur", "cdmx", "tsu", "pyme", "pymes", "ong", "iva", "isr", "erp", "crm", "seo", "sem", "kpi", "kpis", "nom"];
 function titulo(s, { lugares = false } = {}) {
@@ -691,8 +758,8 @@ function revisarTexto(e) {
    Peso: Contenido 55 · Forma 27 · Coherencia 8 · Vacante 14 (si aplica).
    ========================================================= */
 const BLANDAS_SINONIMOS = { "Servicio al cliente": ["servicio al cliente", "actitud de servicio", "atencion al cliente", "atencion personalizada", "trato amable"], "Comunicación": ["comunicacion", "comunicacion efectiva", "comunicacion asertiva"], "Trabajo en equipo": ["trabajo en equipo", "colaboracion"], "Liderazgo": ["liderazgo"], "Resolución de problemas": ["resolucion de problemas", "solucion de problemas"], "Organización y manejo del tiempo": ["organizacion", "manejo del tiempo", "gestion del tiempo", "puntualidad"], "Adaptabilidad": ["adaptabilidad", "adaptacion al cambio", "flexibilidad"], "Negociación": ["negociacion"], "Pensamiento crítico": ["pensamiento critico", "analitico", "analisis"], "Creatividad": ["creatividad", "creativo", "creativa"], "Iniciativa": ["iniciativa", "proactividad", "proactivo", "proactiva"], "Tolerancia a la presión": ["tolerancia a la presion", "trabajo bajo presion"] };
-const BANDAS_CV = [[90, "¡Excelente! Tu CV está listo para competir 🏆"], [75, "¡Muy bien! Con unos detalles quedará excelente 💪"], [60, "Vas por buen camino; estos ajustes lo harán destacar 🚀"],
-  [40, "Tu CV tiene una buena base, pero aún le falta contenido para convencer 🌱"], [0, "Es un primer borrador: lo bueno es que la estructura ya está. ¡Vamos a llenarlo! 🌱"]];
+const BANDAS_CV = [[90, "¡Excelente! Tu CV está listo para competir 🏆"], [80, "¡Muy bien! Con unos detalles quedará excelente 💪"], [70, "Ya cumple lo básico para postularte; estos ajustes lo harán destacar 🚀"],
+  [50, "Tiene una base, pero todavía no está listo para enviarse. ¡Vamos a reforzarlo! 🌱"], [0, "Es un primer borrador: lo bueno es que la estructura ya está. ¡Vamos a llenarlo! 🌱"]];
 const bandaCV = n => BANDAS_CV.find(([m]) => n >= m)[1];
 const blandaDe = t => { const n = norm(t); return Object.keys(BLANDAS_SINONIMOS).find(h => BLANDAS_SINONIMOS[h].some(w => n.includes(w))) || ""; };
 
@@ -705,7 +772,14 @@ function evaluarCV(m) {
 
   /* ---- CONTENIDO (55): lo que un reclutador lee primero ---- */
   const nExp = exps.filter(x => (x.acts || []).length).length, nExpSola = exps.length - nExp, nPro = pros.length;
-  const sustancia = (joven ? nExp * 13 + nPro * 9 : nExp * 11 + nPro * 5) + nExpSola * 4;
+  // Cada experiencia o proyecto vale según qué tan bien está contado: actividades bien redactadas, con datos y en tono profesional
+  const buena = l => !coachLinea(l, {}).some(t => ["debiles", "nominal", "infinitivo", "incompleta", "corta"].includes(t.clave));
+  const calidadDe = (ls, extra = "") => { ls = (ls || []).filter(Boolean); if (!ls.length) return .35;
+    let q = .3 + .45 * ls.filter(buena).length / ls.length + .25 * (ls.some(tieneDato) ? 1 : 0);
+    if ([...ls, extra].some(l => informal(l).length)) q *= .5; return Math.min(1, q); };
+  const qExp = exps.filter(x => (x.acts || []).length).reduce((a, x) => a + calidadDe(x.acts, x.titulo), 0);
+  const qPro = pros.reduce((a, p) => a + calidadDe(p.lineas, [p.nombre, p.desc].join(" ")) * (words(p.desc || "") >= 5 || (p.lineas || []).length >= 2 ? 1 : .8), 0);
+  const sustancia = (joven ? qExp * 13 + qPro * 9 : qExp * 11 + qPro * 5) + nExpSola * 4;
   add("Contenido", "experiencia", 22, sustancia,
     !exps.length && !nPro ? (joven ? "Aún no tienes experiencia ni proyectos. Tu estadía, un proyecto integrador, un trabajo de temporada o el negocio familiar le darían muchísima fuerza a tu CV." : "Tu CV no muestra experiencia ni proyectos, y es lo primero que revisa un reclutador. Agrega tu estadía, trabajos (aunque sean de temporada) o proyectos.")
       : nExpSola && !nExp ? "Tu experiencia aparece sin actividades. Escribe qué hiciste en cada lugar: es lo que el reclutador quiere leer." : "Agrega otra experiencia o un proyecto: así muestras más de lo que sabes hacer.",
@@ -739,8 +813,9 @@ function evaluarCV(m) {
   // Una frase «común» no cuenta si es una habilidad blanda que el CV demuestra con un ejemplo
   const demostradas = bl.filter(b => b.ej).map(b => norm(b.h));
   const generica = GENERICAS.find(g => norm(m.perfil).includes(norm(g)) && !demostradas.some(h => h.includes(norm(g)) || norm(g).includes(h)));
-  add("Forma", "perfil", 4, !nwP ? 0 : nwP > 70 ? 2 : nwP < 18 ? 2.5 : generica ? 3 : 4,
-    !nwP ? "No encontré un perfil profesional. Dos o tres líneas que digan quién eres y qué ofreces ayudan mucho." : nwP > 70 ? `Tu perfil tiene ${nwP} palabras; déjalo en 2 o 3 líneas.` : nwP < 18 ? "Tu perfil es muy breve; cuenta en 2 o 3 líneas quién eres, qué sabes hacer y qué buscas." : "Tu perfil usa frases muy comunes; cámbialas por lo que sabes hacer.", "Tu perfil es claro y de buen tamaño.", { clave: "perfil" });
+  const perfilInf = informal(m.perfil || "");
+  add("Forma", "perfil", 4, !nwP ? 0 : perfilInf.length ? 1 : nwP > 70 ? 2 : nwP < 18 ? 2.5 : generica ? 3 : 4,
+    perfilInf.length ? `Tu perfil tiene frases informales o vagas (${perfilInf.slice(0, 2).map(x => "«" + x.texto + "»").join(", ")}). Cuenta en 2 o 3 líneas quién eres, qué sabes hacer y qué puesto buscas.` : !nwP ? "No encontré un perfil profesional. Dos o tres líneas que digan quién eres y qué ofreces ayudan mucho." : nwP > 70 ? `Tu perfil tiene ${nwP} palabras; déjalo en 2 o 3 líneas.` : nwP < 18 ? "Tu perfil es muy breve; cuenta en 2 o 3 líneas quién eres, qué sabes hacer y qué buscas." : "Tu perfil usa frases muy comunes; cámbialas por lo que sabes hacer.", "Tu perfil es claro y de buen tamaño.", { clave: "perfil" });
   const ac = acentos((m.alumno || []).join("\n"));
   add("Forma", "ortografia", 6, 6 - ac.length * 1.5, `Hay ${ac.length} ${ac.length === 1 ? "palabra" : "palabras"} sin acento: ${ac.slice(0, 3).map(a => `«${a.mal}» → «${a.bien}»`).join(", ")}.`, "No encontré palabras sin acento.", { acentos: ac.length > 0, clave: "ortografia" });
   const inc = [...lineas.map(x => ({ t: x.l, zona: x.zona })), ...bl.map((b, i) => ({ t: b.ej, zona: `blanda:${i}` })), ...pros.map(p => ({ t: p.desc, zona: "proyectos" }))].find(x => x.t && incompleta(x.t));
@@ -750,11 +825,17 @@ function evaluarCV(m) {
   const c = m.contacto || {};
   const typo = c.correo && correoSugerido(c.correo);
   add("Forma", "contacto", 3, typo ? 0 : (c.correo ? 1 : 0) + (c.tel ? 1 : 0) + (c.correo && !correoPocoProfesional(c.correo) ? 1 : 0),
-    typo ? `Tu correo parece tener un error: «${c.correo}». ¿Es «${typo}»? Si está mal, las empresas no podrán responderte.` : !c.correo || !c.tel ? `No encontré tu ${!c.correo && !c.tel ? "correo ni tu teléfono" : !c.correo ? "correo" : "teléfono de 10 dígitos"}. ¡Sin eso no pueden contactarte!` : "Tu correo podría verse poco profesional; uno con tu nombre da mejor imagen.", "Tus datos de contacto están completos y se ven profesionales.", { danger: !c.correo || !c.tel || !!typo, clave: !c.correo || !c.tel ? "contacto" : "correo" });
+    typo ? `Tu correo parece tener un error: «${c.correo}». ¿Es «${typo}»? Si está mal, las empresas no podrán responderte.` : !c.correo || !c.tel ? `No encontré tu ${!c.correo && !c.tel ? "correo ni tu teléfono" : !c.correo ? "correo" : "teléfono de 10 dígitos"}. ¡Sin eso no pueden contactarte!` : `Tu correo «${c.correo}» se ve poco profesional. Crea uno gratis con tu nombre (por ejemplo, nombre.apellido@gmail.com): es lo primero que ve la empresa.`, "Tus datos de contacto están completos y se ven profesionales.", { danger: !c.correo || !c.tel || !!typo || correoPocoProfesional(c.correo), clave: !c.correo || !c.tel ? "contacto" : "correo" });
   if (!joven && !c.link) add("Forma", "link", 1, .5, "Opcional: un enlace a LinkedIn o portafolio ayuda a que conozcan más de ti.", "", { opcional: true });
   const pag = m.paginas || 1, d = m.diseno || {};
   add("Forma", "", 3, (d.imagenes || d.columnas ? 1.5 : 3) - (pag > 2 ? 1.5 : pag > 1 && joven ? .75 : 0),
     d.imagenes || d.columnas ? "Tu CV parece tener columnas, tablas o imágenes. Los sistemas de las empresas leen mejor un diseño de una sola columna." : pag > 2 ? "Tu CV pasa de 2 páginas; recórtalo." : "Intenta dejarlo en 1 página: deja lo más fuerte.", "Diseño de una sola columna y buena extensión.", { clave: d.imagenes || d.columnas ? "diseno" : "extension" });
+
+  // Tono profesional: risas, abreviaturas de chat, groserías o frases de desinterés en cualquier parte del CV
+  const inf = []; String(m.texto || "").split("\n").forEach(l => informal(l).forEach(x => { if (!inf.some(y => y.tipo === x.tipo && norm(y.texto) === norm(x.texto))) inf.push(x); }));
+  const gros = inf.some(x => x.tipo === "groseria");
+  add("Forma", "lenguaje", 8, gros ? 0 : 8 - inf.length * 3, inf.length ? `Encontré lenguaje informal: ${informalMsg(inf)}` : "", "Tu CV usa un tono profesional.", { danger: inf.length > 0, clave: "informal", informal: inf });
+  if (c.tel && telRelleno(c.tel)) add("Forma", "contacto", 2, 0, `Tu teléfono (${c.tel}) parece un número de ejemplo. Revisa que sea tu número real: es por donde te van a llamar.`, "", { danger: true, clave: "contacto" });
 
   /* ---- COHERENCIA (8) ---- */
   const prob = m.coherencia || [];
@@ -784,13 +865,15 @@ function evaluarCV(m) {
   // Un dato sensible o la falta de contacto hacen que el CV no esté listo para enviarse, sin importar lo demás
   const grave = its.some(x => x.danger && !x.ok);
   // Varios datos sensibles a la vez son un descuido serio para un reclutador
-  const score = Math.min(sens.length >= 3 ? 49 : grave ? 69 : 100, Math.round(pts / max * 100));
+  // Topes: lo que haría que un reclutador descarte el CV aunque lo demás esté bien
+  const tope = Math.min(sens.length >= 3 ? 49 : 100, gros || inf.length >= 3 ? 45 : inf.length ? 59 : 100, grave ? 69 : 100);
+  const score = Math.min(tope, Math.round(pts / max * 100));
   const mejoras = its.filter(x => !x.ok && !x.oculto).sort((a, b) => (b.danger - a.danger) || ((b.max - b.pts) - (a.max - a.pts)));
   mejoras.forEach(x => { x.gana = Math.max(1, Math.round((x.max - x.pts) / max * 100)); });
   const top = mejoras.filter(x => !x.opcional).slice(0, 3);
   const potencial = Math.min(100, score + top.reduce((a, x) => a + x.gana, 0));
   const bien = [...its.filter(x => x.ok && !x.oculto && x.msg).map(x => x.msg), ...its.filter(x => !x.ok && x.parcial && x.pts >= x.max * .3).map(x => x.parcial)];
-  return { score, potencial: Math.max(potencial, score), top: top.length, bien, mejoras, faltas: ac, sensibles: sens, grave, banda: grave ? "Antes de enviarlo, corrige lo marcado con ⚠️: es lo primero que nota un reclutador." : bandaCV(score) };
+  return { items: its, score, potencial: Math.max(potencial, score), top: top.length, bien, mejoras, faltas: ac, sensibles: sens, grave, informal: inf, banda: inf.length ? "Tu CV tiene lenguaje informal: corrígelo antes de enviarlo, es lo primero que nota un reclutador. ¡Con unos cambios queda mucho mejor! 💪" : grave ? "Antes de enviarlo, corrige lo marcado con ⚠️: es lo primero que nota un reclutador." : bandaCV(score) };
 }
 
 const recorta = (t, n = 60) => { t = String(t || ""); return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, "") + "…" : t; };
@@ -839,8 +922,8 @@ function modeloDesdePDF(e) {
   // Proyectos: renglón corto = nombre; el primer renglón largo sin verbo = de qué trataba; lo demás = lo que se hizo
   const pros = []; let pr = null;
   for (const l of sec.proyectos || []) {
-    if (words(l).length <= 7 && !empiezaVerbo(l)) { pr = { nombre: l, lineas: [], desc: "" }; pros.push(pr); continue; }
-    if (!pr) { pr = { nombre: "", lineas: [], desc: "" }; pros.push(pr); }
+    if (vinetas.has(l)) { if (!pr) { pr = { nombre: "", lineas: [], desc: "" }; pros.push(pr); } pr.lineas.push(l); continue; }
+    if (!pr || ((pr.desc || pr.lineas.length) && words(l) <= 12 && !empiezaVerbo(l))) { pr = { nombre: l, lineas: [], desc: "" }; pros.push(pr); continue; }
     if (!pr.desc && !pr.lineas.length && !empiezaVerbo(l)) pr.desc = l; else pr.lineas.push(l);
   }
   // Habilidades blandas: en su sección (con o sin ejemplo) o mencionadas en cualquier parte
@@ -949,5 +1032,5 @@ function matchVacante(v, { texto = "", respuestas = null } = {}) {
 
 window.CV_REGLAS = { recorta, nombrePropio, idiomaPropio, objetivoVago, evaluarCV, modeloDesdePDF, bandaCV, BLANDAS_SINONIMOS, acentos, corregirAcentos, incompleta, BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
   norm, words, datosSensibles, pareceDireccion, correoPocoProfesional, alertasLinea, cambiarInicio,
-  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS };
+  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca };
 })();

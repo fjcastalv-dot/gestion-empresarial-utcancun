@@ -301,11 +301,28 @@ function formulario(html, { onSig, textoSig, ejemplo, extra } = {}) {
   const f = document.createElement("form"); f.className = "cv-form"; f.noValidate = true;
   f.innerHTML = `<div class="cv-fields">${html}<p class="cv-err" role="alert" data-err></p></div>`;
   f.appendChild(navegacion({ siguiente: !!onSig, textoSig, ejemplo, extra }));
-  f.addEventListener("submit", ev => { ev.preventDefault(); f.querySelector("[data-err]").textContent = ""; onSig && onSig(f); });
+  f.addEventListener("submit", ev => { ev.preventDefault(); f.querySelector("[data-err]").textContent = ""; if (onSig && pedirFormal(f)) return; onSig && onSig(f); });
   ctl.appendChild(f);
   f.querySelectorAll("input,textarea").forEach(el => vigilarSensibles(el, f));
   f.addEventListener("input", () => { const p = f.querySelector("[data-err]"); if (p.textContent) p.textContent = ""; });
   return f;
+}
+/* Tono profesional en cualquier campo de texto: bloquea risas, abreviaturas de chat, groserías y frases de desinterés.
+   Lo que se puede arreglar solo (abreviaturas, risas, emojis) se corrige con un toque; lo demás lo reescribe la persona. */
+function pedirFormal(f) {
+  const els = [...f.querySelectorAll("input,textarea")].filter(el => !["email", "tel", "url", "checkbox", "radio", "hidden", "number"].includes(el.type) && el.value.trim() && !el.value.includes("@"));
+  const hall = els.map(el => ({ el, lst: R.informal(el.value) })).filter(x => x.lst.length);
+  if (!hall.length) return false;
+  const todos = hall.flatMap(x => x.lst), soloAuto = todos.every(x => ["risa", "emoji", "abrev", "grito"].includes(x.tipo));
+  const grave = todos.some(x => x.tipo === "groseria"), desint = todos.some(x => x.tipo === "desinteres");
+  err(f, `${grave ? "Uy, eso no puede ir en un CV 🙂 " : "¡Casi! Solo cuidemos el tono 😉 "}${R.informalMsg(todos)}${desint ? " Escríbelo como se lo dirías a la persona que te va a entrevistar." : ""}`);
+  leccion("informal");
+  const p = f.querySelector("[data-err]");
+  if (hall.some(x => R.formalizar(x.el.value) !== x.el.value)) {
+    p.insertAdjacentHTML("beforeend", ` <button type="button" class="cv-fix" data-formal>${soloAuto ? "Corregir el tono" : "Corregir lo que se pueda"}</button>`);
+    p.querySelector("[data-formal]").addEventListener("click", () => { hall.forEach(x => { x.el.value = R.formalizar(x.el.value); x.el.dispatchEvent(new Event("input")); }); err(f, ""); hall[0].el.focus(); });
+  }
+  return true;
 }
 /* Bloquea si hay palabras sin acento y ofrece corregirlas con un toque */
 function pedirAcentos(f, el) {
@@ -448,7 +465,7 @@ function etiquetas(arr, { label = "Agrega una herramienta", extra = null, alCamb
       ${todas ? "" : `<button type="button" class="cv-link" data-todas>Ver más categorías (${cats.length - 3})</button>`}`;
     nuevo = "";
   };
-  const agregar = (v, enfocar) => { v = String(v || "").trim().replace(/,$/, ""); if (v && !tiene(v)) { arr.push(v); nuevo = v; sonar("tick"); } pintarTags(); alCambiar && alCambiar(); if (enfocar) d.querySelector("[data-new]").focus({ preventScroll: true }); };
+  const agregar = (v, enfocar) => { v = R.marca(String(v || "").trim().replace(/,$/, "")); if (v && !tiene(v)) { arr.push(v); nuevo = v; sonar("tick"); } pintarTags(); alCambiar && alCambiar(); if (enfocar) d.querySelector("[data-new]").focus({ preventScroll: true }); };
   d.addEventListener("click", ev => {
     const x = ev.target.closest("[data-del]"), s = ev.target.closest("[data-s]"), a = ev.target.closest("[data-add]");
     if (ev.target.closest("[data-todas]")) { todas = true; pintarTags(); return; }
@@ -967,6 +984,8 @@ STEPS.req = { bloque: "Requisitos", run(i) {
     : [["✅ Sí", "si"], ["🟡 Un poco", "poco"], ["⏳ Todavía no", "no"]];
   botones(ops, (a, t) => {
     S.eco = t.replace(/^\S+\s/, ""); if (a === "cursando") a = "poco"; S.req[r] = a;
+    const prog = programaCV();
+    if (a === "si" && k === "formacion" && prog && R.cubreReq(prog, r) === 0) { S.req[r] = "poco"; S.flash = `Ojo 👀 Registraste <b>${e(prog)}</b> y la vacante pide <b>${e(R.limpiaReq(r))}</b>. Lo tomaré como formación afín: en tu perfil explica cómo se relaciona con el puesto. Si tu carrera es otra, corrígela en Educación.`; S.flashMood = "piensa"; return sig(); }
     if (a !== "no" && k === "formacion") { S.flash = a === "si" ? "¡Perfecto! 🎓 Tu formación ya aparece en la sección de Educación de tu CV." : "Va 🙂 Tu formación aparece en Educación; en tu perfil conviene explicar cómo se relaciona con este puesto."; S.flashMood = "feliz"; return sig(); }
     if (a !== "no" && k === "condicion") { S.flash = "Anotado ✅ Si te lo preguntan en la entrevista, confírmalo con seguridad."; S.flashMood = "feliz"; return sig(); }
     if (a === "no") { leccion("todaviaNo"); S.flash = `¡Gracias por tu honestidad! No lo pondremos en tu CV, pero al final te doy ideas para prepararte.${porQue("todaviaNo")}`; S.flashMood = "feliz"; go(i + 1 < rs.length ? "req:" + (i + 1) : trasReqs()); }
@@ -1258,6 +1277,7 @@ STEPS.b6_ciudad = { bloque: "Contacto", run() {
 } };
 STEPS.b6_tel = pasoTexto("Contacto", { msg: "¿Cuál es tu teléfono o WhatsApp? 📱", label: "Teléfono (10 dígitos)", type: "tel", get: () => S.cv.tel, ph: "998 123 4567", sig: "b6_correo",
   limpiar: v => { const d = v.replace(/\D/g, "").replace(/^52(?=\d{10}$)/, "").replace(/^521(?=\d{10}$)/, ""); return d.length === 10 ? d.replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3") : v; },
+  aviso: v => R.telRelleno(v) ? `«${v}» parece un número de ejemplo. Si de verdad es el tuyo, toca «Continuar» otra vez.` : "",
   set: v => { S.cv.tel = v; }, validar: v => { const d = v.replace(/\D/g, ""); return d.length !== 10 ? "Escribe un número de 10 dígitos, sin lada internacional." : (/^(\d)\1{9}$/.test(d) || /^(0123456789|1234567890|9876543210)$/.test(d) ? "Ese número no parece real. Escribe tu teléfono o WhatsApp." : ""); } });
 STEPS.b6_correo = { bloque: "Contacto", run() {
   bot("¿Cuál es tu correo? ✉️");
@@ -1265,7 +1285,7 @@ STEPS.b6_correo = { bloque: "Contacto", run() {
     const v = f.elements.v.value.trim().toLowerCase(); if (!R.EMAIL_RX.test(v) || v.match(R.EMAIL_RX)[0] !== v) return err(f, "Revisa tu correo: debe verse como nombre@dominio.com");
     const sug = R.correoSugerido(v); if (sug) return err(f, `Parece que tu correo tiene un error: ¿es ${sug}? Toca «Usar este correo» o escríbelo de nuevo. Si está mal, las empresas no podrán responderte.`);
     if (/@(example|ejemplo|test|prueba)\./.test(v) || /^(correo|ejemplo|test|prueba|nombre|nombre\.apellido)@/.test(v)) return err(f, "Parece un correo de ejemplo. Escribe tu correo real.");
-    if (R.correoPocoProfesional(v)) leccion("correo");
+    if (R.correoPocoProfesional(v)) { leccion("correo"); if (avisoUnaVez(f, "c", v, `Tu correo «${v}» puede hacer que un reclutador no te tome en serio. Te recomiendo crear uno gratis con tu nombre (por ejemplo, nombre.apellido@gmail.com). Si por ahora quieres usar este, toca «Continuar» otra vez; tu calificación quedará por debajo de 70 hasta que lo cambies.`)) return; }
     S.cv.correo = v; S.eco = v; go("b6_link");
   } });
   const box = document.createElement("div"); f.elements.v.insertAdjacentElement("afterend", box);
@@ -1308,7 +1328,7 @@ STEPS.b8_preview = { bloque: "Tu CV", run() {
     if (s) { S.cv.skills.push(s.dataset.addSkill); S.flash = `Listo, agregué «${e(s.dataset.addSkill)}» a tus habilidades. ✅`; S.flashMood = "feliz"; ultimo = ""; pintar(); }
     if (ev.target.closest("[data-acentos]")) { corregirTodo(); if (!S.cv.perfilEditado) S.cv.perfil = perfilAuto(); S.flash = "¡Listo! Corregí los acentos en todo tu CV. ✨"; S.flashMood = "fiesta"; ultimo = ""; pintar(); }
   });
-  if (q.score < 60 || q.faltas.length || q.sensibles.length) bot(`Puedes descargarlo cuando quieras. Solo te cuento: para postularte desde aquí tu CV necesita <b>al menos 60 puntos</b>, sin faltas de ortografía ni datos personales sensibles. Con los «Corregir» de arriba lo logras rápido. 😉`, "", "guino");
+  if (q.score < MIN_POSTULAR || q.faltas.length || q.sensibles.length || (q.informal || []).length) bot(`Puedes descargarlo cuando quieras. Solo te cuento: para postularte desde aquí tu CV necesita <b>al menos ${MIN_POSTULAR} puntos</b>, sin faltas de ortografía, lenguaje informal ni datos personales sensibles. Con los «Corregir» de arriba lo logras rápido. 😉`, "", "guino");
   if (v && reqsDe(v).length) bot(matchHTML(R.matchVacante(v, { texto: DX.textoPlano(S.cv, v), respuestas: S.req })));
   const ap = aprendiste(); if (ap) bloque(ap);
   const ed = document.createElement("p"); ed.className = "cv-sub"; ed.textContent = "¿Quieres editar algo?"; ctl.appendChild(ed);
@@ -1401,11 +1421,13 @@ STEPS.rev_res = { bloque: "Resultado", run() {
 } };
 
 /* ---- Postulación (reutiliza postularHref de js/app.js) ---- */
-/* Candado amable: para postularse el CV necesita 60 puntos o más, sin faltas de ortografía ni datos graves */
+/* Candado amable: para postularse el CV necesita 70 puntos o más, sin faltas de ortografía, lenguaje informal ni datos graves */
+const MIN_POSTULAR = 70;
 function listoParaPostular(r) {
   if (!r) return { ok: false, sinRevision: true, motivos: [] };
   const m = [];
-  if (r.score < 60) m.push(`Llegar a <b>60 puntos</b> (hoy tienes ${r.score}).`);
+  if (r.score < MIN_POSTULAR) m.push(`Llegar a <b>${MIN_POSTULAR} puntos</b> (hoy tienes ${r.score}).`);
+  if ((r.informal || []).length) m.push(`Cambiar el lenguaje informal: ${R.informalMsg(r.informal)}`);
   if ((r.faltas || []).length) m.push(`Corregir ${r.faltas.length === 1 ? "1 palabra" : r.faltas.length + " palabras"} sin acento: ${r.faltas.slice(0, 3).map(a => `«${e(a.mal)}» → «${e(a.bien)}»`).join(", ")}.`);
   if ((r.sensibles || []).length) m.push(`Quitar ${r.sensibles.length === 1 ? "un dato personal" : "datos personales"} que no van en el CV (${r.sensibles.map(x => x.tipo === "dirección" ? "tu dirección" : e(x.texto)).join(", ")}).`);
   r.mejoras.filter(x => x.danger && x.zona === "contacto").forEach(x => m.push(e(x.msg)));
