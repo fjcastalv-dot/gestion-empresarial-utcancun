@@ -485,3 +485,4 @@
 .banco-asunto{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--band);border-radius:12px;padding:10px 12px}
 .banco-asunto code{flex:1;min-width:200px;font-size:.8rem;word-break:break-word;white-space:normal}
 .banco-asunto .cv-fix{margin:0}
+.banco-mail{justify-self:start;text-decoration:none}

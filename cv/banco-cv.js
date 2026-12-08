@@ -35,6 +35,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <div class="banco-listo" hidden>
     <button class="banco-x" type="button" data-banco-cerrar aria-label="Cerrar">×</button>
     <h3>¡Ya casi! ✅</h3>
+    <a class="btn btn-primary banco-mail" data-mail href="#">📧 Abrir mi correo con el mensaje listo</a>
     <ol><li>Revisa el mensaje en tu correo (puedes agregar qué buscas y tu disponibilidad).</li><li><b>Adjunta tu CV en PDF.</b></li><li>Envíalo. Cuando tengamos una oportunidad para ti, te avisaremos.</li></ol>
     <p class="muted" style="font-size:.84rem">¿No se abrió tu correo? Envíalo a <b>${e(CORREO)}</b> con este asunto:</p>
     <div class="banco-asunto"><code data-asunto></code><button type="button" class="cv-fix" data-copiar>Copiar asunto</button></div>
@@ -71,7 +72,9 @@ f.addEventListener("submit", ev => {
   listo.querySelector("[data-asunto]").textContent = asunto;
   listo.querySelector("[data-gmail]").href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CORREO)}&su=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
   f.hidden = true; listo.hidden = false;
-  window.location.href = href;
+  // Igual que «Postularme»: un enlace mailto real. Se intenta abrir solo y, si el navegador no lo permite, queda el botón.
+  const a = listo.querySelector("[data-mail]"); a.href = href;
+  a.click();
 });
 dlg.addEventListener("click", ev => {
   if (ev.target.closest("[data-banco-cerrar]") || ev.target === dlg) cerrar();
