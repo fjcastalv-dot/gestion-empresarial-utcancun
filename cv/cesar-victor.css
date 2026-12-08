@@ -486,3 +486,7 @@
 .banco-asunto code{flex:1;min-width:200px;font-size:.8rem;word-break:break-word;white-space:normal}
 .banco-asunto .cv-fix{margin:0}
 .banco-mail{justify-self:start;text-decoration:none}
+
+/* Menú con «Seguir donde me quedé»: en una columna se conserva el orden Seguir, Crear, Revisar, Vacante */
+.cv-opts.con-seguir > :nth-child(2){order:2}.cv-opts.con-seguir > :nth-child(3){order:1}.cv-opts.con-seguir > :nth-child(4){order:3}
+@media (min-width:1100px) and (min-height:600px){.cv-opts.con-seguir > *{order:0!important}}

@@ -773,15 +773,20 @@ STEPS.inicio = { bloque: "", run() {
 STEPS.menu = { bloque: "", run() {
   bot(`¡Mucho gusto, ${nom()}! 🙌 ¿Qué hacemos hoy?`, "", "saluda");
   const n = vacantes().length, ret = S.retomar && STEPS[base(S.retomar)] ? S.retomar : "";
-  if (ret) botones([["Seguir donde me quedé", "seguir", `Íbamos en ${STEPS[base(ret)].bloque}; tu avance está guardado.`, "↩️"]], () => { S.retomar = ""; S.eco = "Seguir donde me quedé"; go(ret); }, { col: true });
-  botones([["Crear mi CV desde cero", "crear", "Te guío paso a paso y lo descargas en Word.", "✍️"], ["Revisar el CV que ya tengo", "revisar", "Sube tu PDF o Word y te digo qué mejorar.", "🔍"],
-    ["Preparar mi CV para una vacante", "vacante", n ? `${n} ${n === 1 ? "vacante abierta" : "vacantes abiertas"} en la Bolsa de Trabajo.` : "Ajusta tu CV a lo que pide la empresa.", "🎯"]], (o, t) => {
+  // Un solo grupo: con «Seguir donde me quedé», «Revisar» ocupa el espacio de al lado en computadora
+  const crear = ["Crear mi CV desde cero", "crear", "Te guío paso a paso y lo descargas en Word.", "✍️"];
+  const revisar = ["Revisar el CV que ya tengo", "revisar", "Sube tu PDF o Word y te digo qué mejorar.", "🔍"];
+  const vacante = ["Preparar mi CV para una vacante", "vacante", n ? `${n} ${n === 1 ? "vacante abierta" : "vacantes abiertas"} en la Bolsa de Trabajo.` : "Ajusta tu CV a lo que pide la empresa.", "🎯"];
+  const ops = ret ? [["Seguir donde me quedé", "seguir", `Íbamos en ${STEPS[base(ret)].bloque}; tu avance está guardado.`, "↩️"], revisar, crear, vacante] : [crear, revisar, vacante];
+  const g = botones(ops, (o, t) => {
+    if (o === "seguir") { S.retomar = ""; S.eco = "Seguir donde me quedé"; return go(ret); }
     S.eco = t; S.final = false;
     S.retomar = "";
     if (o === "crear") { S.modo = "crear"; S.vacId = ""; go("b1_nombre"); }
     if (o === "revisar") { S.modo = "revisar"; S.vacId = ""; go("rev_sit"); }
     if (o === "vacante") { S.modo = "vacante"; go("vac_lista"); }
   }, { col: true });
+  if (ret) g.classList.add("con-seguir");   // en celular (una columna) «Revisar» vuelve a quedar después de «Crear»
   ctl.appendChild(navegacion());
 } };
 STEPS.reanudar = { bloque: "", run() {
