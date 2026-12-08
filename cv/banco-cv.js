@@ -1,8 +1,8 @@
 /* =========================================================
    BANCO DE CV · Bolsa de trabajo
    Un cuestionario corto (nombre, situación, carrera y generación) arma un
-   asunto fácil de ubicar y abre el correo del estudiante. El mensaje lo
-   escribe el estudiante y adjunta su CV. No se guarda nada en la página.
+   asunto fácil de ubicar y un mensaje predeterminado, y abre el correo del
+   estudiante para que adjunte su CV. No se guarda nada en la página.
    ========================================================= */
 (function () {
 "use strict";
@@ -17,7 +17,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <form method="dialog" class="banco-form" novalidate>
     <button class="banco-x" type="button" data-banco-cerrar aria-label="Cerrar">×</button>
     <h3 id="bancoTit">Envía tu CV a la Bolsa de Trabajo</h3>
-    <p class="muted">Responde 4 datos y se abrirá tu correo con el asunto listo. Tú escribes el mensaje y adjuntas tu CV.</p>
+    <p class="muted">Responde 4 datos y se abrirá tu correo con el mensaje listo. Solo adjunta tu CV en PDF y envíalo.</p>
     <label class="cv-field"><span>Nombre completo</span><input class="cv-in" name="nombre" autocomplete="name" placeholder="Nombre(s) y apellidos"></label>
     <fieldset class="banco-sit"><legend>Eres…</legend>
       <label><input type="radio" name="sit" value="Estudiante"> Estudiante</label>
@@ -35,7 +35,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <div class="banco-listo" hidden>
     <button class="banco-x" type="button" data-banco-cerrar aria-label="Cerrar">×</button>
     <h3>¡Ya casi! ✅</h3>
-    <ol><li>En tu correo, escribe un mensaje breve: qué buscas y tu disponibilidad.</li><li><b>Adjunta tu CV en PDF.</b></li><li>Envíalo. Cuando tengamos una oportunidad para ti, te avisaremos.</li></ol>
+    <ol><li>Revisa el mensaje en tu correo (puedes agregar qué buscas y tu disponibilidad).</li><li><b>Adjunta tu CV en PDF.</b></li><li>Envíalo. Cuando tengamos una oportunidad para ti, te avisaremos.</li></ol>
     <p class="muted" style="font-size:.84rem">¿No se abrió tu correo? Envíalo a <b>${e(CORREO)}</b> con este asunto:</p>
     <div class="banco-asunto"><code data-asunto></code><button type="button" class="cv-fix" data-copiar>Copiar asunto</button></div>
     <p style="margin-top:8px"><a class="cv-link" data-gmail target="_blank" rel="noopener">Abrir en Gmail</a></p>
@@ -65,9 +65,11 @@ f.addEventListener("submit", ev => {
   if (!m) return err("Escribe la generación con años de 4 dígitos, por ejemplo 2023-2026.");
   if (m[2] && +m[2] < +m[1]) return err("El año de egreso no puede ser anterior al de ingreso.");
   const asunto = `BANCO DE CV · ${corta(carrera)} · Gen. ${gen} · ${sit} · ${nombre}`;
-  const href = `mailto:${CORREO}?subject=${encodeURIComponent(asunto)}`;
+  // Cuerpo predeterminado, con el mismo formato que el de las vacantes, dirigido al banco de CV
+  const cuerpo = `Hola, equipo de Bolsa de Trabajo UT Cancún:\r\n\r\nMe interesa que guarden mi CV en el banco de CV para futuras oportunidades afines a mi carrera.\r\n\r\nCarrera: ${carrera}\r\nGeneración: ${gen}\r\nSituación: ${sit}\r\n\r\nAutorizo que se comparta mi CV con las empresas vinculadas cuando haya una vacante afín a mi perfil.\r\n\r\n>> IMPORTANTE: antes de enviar este correo, anexa tu CV en formato PDF.\r\n\r\nSaludos,\r\n${nombre}`;
+  const href = `mailto:${CORREO}?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
   listo.querySelector("[data-asunto]").textContent = asunto;
-  listo.querySelector("[data-gmail]").href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CORREO)}&su=${encodeURIComponent(asunto)}`;
+  listo.querySelector("[data-gmail]").href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CORREO)}&su=${encodeURIComponent(asunto)}&body=${encodeURIComponent(cuerpo)}`;
   f.hidden = true; listo.hidden = false;
   window.location.href = href;
 });
