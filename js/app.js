@@ -165,6 +165,11 @@ window.vacantesActivas = vacantesActivas;
         ${det && !v.flyer?`<details class="vac-more"><summary>Ver detalles</summary><div class="vac-body">${det}</div></details>`:""}
         <div class="vac-foot"><div class="vac-acts"><a class="btn btn-primary" href="${postularHref(v)}" aria-label="Postularme a ${esc(v.puesto)}">Postularme</a><button class="btn btn-ghost cv-vac-btn" type="button" data-cv-vac="${esc(v.id||"")}" aria-label="Preparar mi CV para la vacante ${esc(v.puesto)} con Carlos Veraza">Preparar mi CV para esta vacante</button></div><p class="note">Se abre tu correo con el asunto listo. Recuerda anexar tu CV. <a href="#privacidad">Aviso de privacidad</a></p></div></div></article>`;
     }).join("") : `<div class="empty" style="grid-column:1/-1">No hay vacantes publicadas para esta división por ahora. Únete al canal de WhatsApp de Bolsa de Trabajo para enterarte primero.</div>`;
+
+    // Ajusta el recuadro de cada cartel a su proporción real (vertical, cuadrado u horizontal) para no dejar espacios vacíos
+    const fitVac=img=>{ if(!img.naturalWidth) return; const box=img.closest(".flyer"); const r=img.naturalWidth/img.naturalHeight;
+      box.style.setProperty("--ar", Math.min(2.2, Math.max(.56, r)).toFixed(4)); box.classList.toggle("ancho", r>.9); };
+    $("#vacList").querySelectorAll(".flyer img").forEach(img=>{ if(img.complete) fitVac(img); else img.addEventListener("load",()=>fitVac(img),{once:true}); });
   };
   // Visor del cartel a pantalla completa
   const lb=$("#lightbox"), lbImg=$("#lbImg"), lbCap=$("#lbCap");

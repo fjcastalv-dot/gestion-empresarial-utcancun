@@ -266,6 +266,9 @@ details.faq ul{margin:0;padding-left:20px;display:grid;gap:4px}
 .vac.has-flyer{padding:0;gap:0;overflow:hidden}
 .vac-info{display:grid;gap:12px;align-content:start}
 .vac.has-flyer .vac-info{padding:18px 18px 20px}
+.vac .flyer{aspect-ratio:var(--ar,4/5)}
+.vac .flyer.ancho{padding:0}
+.vac .flyer.ancho img{border-radius:0}
 .flyer{position:relative;display:block;width:100%;aspect-ratio:4/5;padding:12px;border:0;border-bottom:1px solid var(--line);background:var(--band);cursor:zoom-in;overflow:hidden}
 .flyer img{width:100%;height:100%;object-fit:contain;display:block;border-radius:6px;transition:transform .6s var(--ease)}
 .flyer:hover img{transform:scale(1.035)}
