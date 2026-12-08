@@ -101,12 +101,12 @@ const animo = m => { headAv.dataset.mood = m; if (sideAv.dataset.mood !== m) { s
 
 /* ---------------- Bloques y progreso ---------------- */
 const BLOQUES_CREAR = ["Sobre ti", "Educación", "Requisitos", "Experiencia", "Proyectos", "Habilidades blandas", "Habilidades", "Contacto", "Perfil", "Tu CV"];
-const BLOQUES_REV = ["Tu situación", "Tu PDF", "Resultado"];
-const ICONO_BLOQUE = { "Sobre ti": "👋", "Educación": "🎓", "Requisitos": "📋", "Experiencia": "💼", "Proyectos": "🏆", "Habilidades blandas": "🤝", "Habilidades": "🧰", "Contacto": "📱", "Perfil": "✍️", "Tu CV": "📄", "Tu situación": "🧭", "Tu PDF": "📄", "Resultado": "📊" };
+const BLOQUES_REV = ["Tu situación", "Tu archivo", "Resultado"];
+const ICONO_BLOQUE = { "Sobre ti": "👋", "Educación": "🎓", "Requisitos": "📋", "Experiencia": "💼", "Proyectos": "🏆", "Habilidades blandas": "🤝", "Habilidades": "🧰", "Contacto": "📱", "Perfil": "✍️", "Tu CV": "📄", "Tu situación": "🧭", "Tu archivo": "📄", "Resultado": "📊" };
 function progreso(bloque) {
   const crear = BLOQUES_CREAR.includes(bloque), rev = BLOQUES_REV.includes(bloque);
   $("cvProg").hidden = !(crear || rev);
-  if (!crear && !rev) { $("cvSideProg").innerHTML = `<ul class="cv-side-feat"><li>✍️ Crea tu CV paso a paso</li><li>🔍 Revisa tu PDF</li><li>🎯 Prepárate para una vacante</li></ul>`; return; }
+  if (!crear && !rev) { $("cvSideProg").innerHTML = `<ul class="cv-side-feat"><li>✍️ Crea tu CV paso a paso</li><li>🔍 Revisa tu CV (PDF o Word)</li><li>🎯 Prepárate para una vacante</li></ul>`; return; }
   const L = crear ? BLOQUES_CREAR.filter(b => b !== "Requisitos" || reqsDe(vac()).length) : BLOQUES_REV;
   const i = Math.max(0, L.indexOf(bloque)), p = Math.round(((i + 1) / L.length) * 100);
   $("cvBlock").textContent = `${ICONO_BLOQUE[bloque] || ""} ${bloque} · ${i + 1} de ${L.length}`; $("cvPct").textContent = p + "%";
@@ -612,6 +612,50 @@ async function leerPdf(file) {
   return { texto, lineas, paginas: doc.numPages, imagenes, columnas: total >= 8 && conHueco / total > .2 && conHueco >= 4 };
 }
 
+/* ---------------- Lectura de Word (.docx) en el navegador ----------------
+   Un .docx es un ZIP: se busca word/document.xml, se descomprime con DecompressionStream
+   (incluido en los navegadores actuales) y se lee el texto de cada párrafo. */
+async function unzipArchivo(buf, nombre) {
+  const dv = new DataView(buf), u8 = new Uint8Array(buf);
+  let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 66000); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("zip");
+  const total = dv.getUint16(eocd + 10, true); let off = dv.getUint32(eocd + 16, true);
+  for (let k = 0; k < total; k++) {
+    const metodo = dv.getUint16(off + 10, true), tam = dv.getUint32(off + 20, true), ln = dv.getUint16(off + 28, true), le = dv.getUint16(off + 30, true), lc = dv.getUint16(off + 32, true), loc = dv.getUint32(off + 42, true);
+    const name = new TextDecoder().decode(u8.subarray(off + 46, off + 46 + ln));
+    if (name === nombre) {
+      const ini = loc + 30 + dv.getUint16(loc + 26, true) + dv.getUint16(loc + 28, true), datos = u8.subarray(ini, ini + tam);
+      if (metodo === 0) return new TextDecoder().decode(datos);
+      const st = new Blob([datos]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return await new Response(st).text();
+    }
+    off += 46 + ln + le + lc;
+  }
+  return null;
+}
+async function leerDocx(file) {
+  const buf = await file.arrayBuffer();
+  const xml = await unzipArchivo(buf, "word/document.xml"); if (!xml) throw new Error("docx");
+  const app = await unzipArchivo(buf, "docProps/app.xml").catch(() => null);
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  const lineas = [];
+  for (const p of doc.getElementsByTagNameNS(W, "p")) {
+    if (p.closest && p.closest("Fallback")) continue;   // cuadros de texto duplicados
+    let t = "";
+    p.querySelectorAll("*").forEach(n => { if (n.namespaceURI !== W) return; if (n.localName === "t") t += n.textContent; else if (n.localName === "tab") t += " "; else if (n.localName === "br") t += "\n"; });
+    const vin = p.getElementsByTagNameNS(W, "numPr").length ? "• " : "";
+    t.split("\n").map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean).forEach((x, i) => lineas.push((i ? "" : vin) + x));
+  }
+  const cols = [...doc.getElementsByTagNameNS(W, "cols")].some(c => +(c.getAttributeNS(W, "num") || c.getAttribute("w:num") || 1) > 1);
+  const tablas = doc.getElementsByTagNameNS(W, "tbl").length > 0;
+  const imagenes = /<w:drawing|<w:pict|<v:imagedata/.test(xml);
+  const pagApp = app && +((app.match(/<Pages>(\d+)<\/Pages>/) || [])[1] || 0);
+  const palabras = lineas.join(" ").split(/\s+/).length;
+  return { texto: lineas.join("\n"), lineas, paginas: pagApp || Math.max(1, Math.ceil(palabras / 450)), imagenes, columnas: cols || tablas };
+}
+
 /* ---------------- Descarga del .docx ---------------- */
 async function descargar(btn) {
   if (btn) { btn.disabled = true; btn.innerHTML = '<span class="cv-spin"></span> Preparando tu CV…'; }
@@ -655,7 +699,7 @@ function pasoTexto(bloque, { msg, label, get, set, ph, sig, ayuda, opcional, val
 STEPS.inicio = { bloque: "", run() {
   const v = vac();
   bloque(`<div class="cv-hero">${avatar("saluda", "hero")}<h3>¡Hola! Soy Carlos Veraza</h3><p>Pero mis amigos me dicen <b>CV</b> 😉 Soy el asistente de CV de Gestión Empresarial de la UT Cancún.</p>
-    <div class="cv-feat"><span>✍️ Crea tu CV</span><span>🔍 Revisa tu PDF</span><span>🎯 Postúlate</span></div></div>`);
+    <div class="cv-feat"><span>✍️ Crea tu CV</span><span>🔍 Revisa tu CV</span><span>🎯 Postúlate</span></div></div>`);
   bot(v ? `Veo que te interesa la vacante de <b>${e(v.puesto)}</b> en <b>${e(v.empresa)}</b>. ¡Vamos a preparar tu CV para ella! ¿Cómo te llamas?` : "Te voy a ayudar a tener un CV que te abra puertas. Para empezar, ¿cómo te llamas?");
   formulario(campo("Tu nombre", inTxt("v", S.nombre, { ph: "Escribe tu nombre", ac: "given-name" })), { onSig(f) {
     const n = R.titulo(f.elements.v.value.trim()); if (!n) return err(f, "Escribe tu nombre para empezar.");
@@ -668,7 +712,7 @@ STEPS.menu = { bloque: "", run() {
   bot(`¡Mucho gusto, ${nom()}! 🙌 ¿Qué hacemos hoy?`, "", "saluda");
   const n = vacantes().length, ret = S.retomar && STEPS[base(S.retomar)] ? S.retomar : "";
   if (ret) botones([["Seguir donde me quedé", "seguir", `Íbamos en ${STEPS[base(ret)].bloque}; tu avance está guardado.`, "↩️"]], () => { S.retomar = ""; S.eco = "Seguir donde me quedé"; go(ret); }, { col: true });
-  botones([["Crear mi CV desde cero", "crear", "Te guío paso a paso y lo descargas en Word.", "✍️"], ["Revisar el CV que ya tengo", "revisar", "Sube tu PDF y te digo qué mejorar.", "🔍"],
+  botones([["Crear mi CV desde cero", "crear", "Te guío paso a paso y lo descargas en Word.", "✍️"], ["Revisar el CV que ya tengo", "revisar", "Sube tu PDF o Word y te digo qué mejorar.", "🔍"],
     ["Preparar mi CV para una vacante", "vacante", n ? `${n} ${n === 1 ? "vacante abierta" : "vacantes abiertas"} en la Bolsa de Trabajo.` : "Ajusta tu CV a lo que pide la empresa.", "🎯"]], (o, t) => {
     S.eco = t; S.final = false;
     S.retomar = "";
@@ -680,8 +724,8 @@ STEPS.menu = { bloque: "", run() {
 } };
 STEPS.reanudar = { bloque: "", run() {
   if (S.terminado) {
-    bot(`¡Qué bueno verte de nuevo, ${nom()}! 👋 ¿Ya tienes tu CV en PDF? ¡Súbelo para la revisión final!`, "", "saluda");
-    botones([["Subir mi PDF para la revisión final", "pdf", "", "🔍"], ["Descargar de nuevo mi CV", "dl", "", "⬇️"], ["Empezar de nuevo", "nuevo", "", "🔄"]].map(x => [x[0], x[1], "", x[3]]), o => {
+    bot(`¡Qué bueno verte de nuevo, ${nom()}! 👋 ¿Ya tienes tu CV en PDF o Word? ¡Súbelo para la revisión final!`, "", "saluda");
+    botones([["Subir mi CV para la revisión final", "pdf", "", "🔍"], ["Descargar de nuevo mi CV", "dl", "", "⬇️"], ["Empezar de nuevo", "nuevo", "", "🔄"]].map(x => [x[0], x[1], "", x[3]]), o => {
       if (o === "pdf") { S.final = true; S.hist = []; go("rev_pdf"); }
       if (o === "dl") { S.hist = []; go("cierre"); }
       if (o === "nuevo") reiniciar(true);
@@ -715,7 +759,7 @@ STEPS.vac_elige = { bloque: "", run() {
   if (!S.hist.length || base(S.hist[S.hist.length - 1]) !== "inicio")
     bot(`¡Hola${S.nombre ? ", " + nom() : ""}! 👋 Veo que te interesa la vacante de <b>${e(v.puesto)}</b> en <b>${e(v.empresa)}</b>.`);
   bot("¿Empezamos tu CV desde cero o revisamos el que ya tienes?");
-  botones([["Empezar desde cero", "crear", "Lo armamos juntos, enfocado en esta vacante.", "✍️"], ["Revisar el que ya tengo", "revisar", "Comparo tu PDF con lo que pide la vacante.", "🔍"]], (o, t) => {
+  botones([["Empezar desde cero", "crear", "Lo armamos juntos, enfocado en esta vacante.", "✍️"], ["Revisar el que ya tengo", "revisar", "Comparo tu CV con lo que pide la vacante.", "🔍"]], (o, t) => {
     S.eco = t; S.final = false;
     if (o === "crear") { const n = S.cv.nombreCompleto; S.modo = "crear"; S.cv = nuevoCV(); S.cv.nombreCompleto = n; elegirVacante(v); S.terminado = false; go(reqsDe(v).length ? "vac_resumen" : "b1_nombre"); }
     else { S.modo = "revisar"; go("rev_sit"); }
@@ -1167,10 +1211,10 @@ STEPS.cierre = { bloque: "", run() {
   if (S.celebrar) { S.celebrar = false; setTimeout(confeti, 250); }
   bot(`¡Felicidades, ${nom()}! 🎉 Tu CV está listo y descargado.`, "", "fiesta");
   bot("✅ Antes de enviarlo, revisa: nombres de empresas, fechas, tu correo y tu teléfono.<br>📄 Ábrelo en Google Docs o Word y guárdalo como PDF. Si lo pasas a Canva, mantén una sola columna para que los sistemas de las empresas lo lean bien.");
-  bot(`Cuando lo tengas en PDF, <b>súbelo aquí para una última revisión</b> y te ayudo a postularte. 😉`);
+  bot(`Cuando lo tengas listo (en PDF o Word), <b>súbelo aquí para una última revisión</b> y te ayudo a postularte. 😉`);
   tarjetasEntrevista();
   bot(`¿Dudas? Escríbenos a <a href="mailto:${CFG.contacto.correo}">${CFG.contacto.correo}</a> o llama al ${e(CFG.contacto.telefono)}. ¡Mucho éxito! 🍀`);
-  botones([["Subir mi PDF para la revisión final", "pdf", "", "🔍"], ["Descargar de nuevo", "dl", "", "⬇️"], ["Preparar para otra vacante", "otra", "", "🎯"], ["Borrar mis datos", "borrar", "", "🧹"]].map(x => [x[3] + " " + x[0], x[1]]), async (o, t) => {
+  botones([["Subir mi CV para la revisión final", "pdf", "", "🔍"], ["Descargar de nuevo", "dl", "", "⬇️"], ["Preparar para otra vacante", "otra", "", "🎯"], ["Borrar mis datos", "borrar", "", "🧹"]].map(x => [x[3] + " " + x[0], x[1]]), async (o, t) => {
     if (o === "pdf") { S.final = true; S.eco = t.replace(/^\S+\s/, ""); go("rev_pdf"); }
     if (o === "dl") descargar();
     if (o === "otra") { S.modo = "otra"; go("vac_lista"); }
@@ -1184,20 +1228,22 @@ STEPS.rev_sit = { bloque: "Tu situación", run() {
   botones(CFG.situaciones.map(s => [s, s]), s => { S.sitRev = s; S.eco = s; go("rev_pdf"); });
   ctl.appendChild(navegacion());
 } };
-STEPS.rev_pdf = { bloque: "Tu PDF", run() {
+STEPS.rev_pdf = { bloque: "Tu archivo", run() {
   if (S.final) bot(`¡Excelente, ${nom()}! Vamos a darle una última revisada a tu CV antes de que lo envíes. 🔍`, "", "guino");
-  bot(`${S.final ? "Sube" : `¡Perfecto, ${nom()}! Sube`} tu CV en PDF 📄 Si lo tienes en Drive, descárgalo primero como PDF y súbelo aquí.`);
+  bot(`${S.final ? "Sube" : `¡Perfecto, ${nom()}! Sube`} tu CV en PDF o Word (.docx) 📄 Si lo tienes en Drive o en Canva, descárgalo primero en alguno de esos formatos.`);
   const d = document.createElement("label"); d.className = "cv-drop";
-  const zona = () => { d.innerHTML = `${ICON.up}<b>Toca para elegir tu PDF</b><small>o arrástralo aquí · máximo ${CFG.maxPdfMB} MB</small><input type="file" accept="application/pdf,.pdf" hidden>`; };
+  const zona = () => { d.innerHTML = `${ICON.up}<b>Toca para elegir tu CV</b><small>PDF o Word (.docx) · o arrástralo aquí · máximo ${CFG.maxPdfMB} MB</small><input type="file" accept="application/pdf,.pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx" hidden>`; };
   zona(); ctl.appendChild(d); ctl.appendChild(navegacion());
   const tomar = async file => {
     if (!file) return;
-    if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") return bot("Ese archivo no es PDF. Súbelo en formato .pdf, por favor.", "", "piensa");
-    if (file.size > CFG.maxPdfMB * 1024 * 1024) return bot(`Tu PDF pesa más de ${CFG.maxPdfMB} MB. Guárdalo de nuevo como PDF más ligero e inténtalo otra vez.`, "", "piensa");
+    const esDocx = /\.docx$/i.test(file.name), esPdf = /\.pdf$/i.test(file.name) || file.type === "application/pdf";
+    if (/\.doc$/i.test(file.name)) return bot("Ese archivo es .doc, una versión antigua de Word. Ábrelo y elige «Guardar como» → Word (.docx) o PDF, y súbelo de nuevo.", "", "piensa");
+    if (!esDocx && !esPdf) return bot("Ese formato no lo puedo leer. Súbelo en PDF o en Word (.docx), por favor.", "", "piensa");
+    if (file.size > CFG.maxPdfMB * 1024 * 1024) return bot(`Tu archivo pesa más de ${CFG.maxPdfMB} MB. Guárdalo de nuevo más ligero (sin imágenes pesadas) e inténtalo otra vez.`, "", "piensa");
     d.innerHTML = `<span class="cv-scan">${avatar("piensa")}<i></i></span><b>Leyendo tu CV…</b><small>Se procesa aquí en tu dispositivo; no se guarda.</small>`; animo("piensa");
     try {
-      const pdf = await leerPdf(file);
-      if (pdf.texto.replace(/\s/g, "").length < 40) { zona(); abajo(); return bot("No logro leer el texto de tu PDF; parece una imagen escaneada. Súbelo en una versión exportada desde Word, Google Docs o Canva.", "", "wow"); }
+      const pdf = esDocx ? await leerDocx(file) : await leerPdf(file);
+      if (pdf.texto.replace(/\s/g, "").length < 40) { zona(); abajo(); return bot(esDocx ? "Tu Word casi no tiene texto que pueda leer; quizá está hecho con imágenes o cuadros de diseño. Súbelo en PDF exportado desde Word o Google Docs." : "No logro leer el texto de tu PDF; parece una imagen escaneada. Súbelo en una versión exportada desde Word, Google Docs o Canva.", "", "wow"); }
       const res = R.evaluarCV(R.modeloDesdePDF({ ...pdf, situacion: S.final ? (S.cv.situacion || S.sitRev) : S.sitRev, vacante: vac() }));
       if (vac()) res.match = R.matchVacante(vac(), { texto: pdf.texto });
       res.mejoras.forEach(m => m.clave && leccion(m.clave));
@@ -1205,7 +1251,7 @@ STEPS.rev_pdf = { bloque: "Tu PDF", run() {
     } catch (er) {
       console.error(er);
       zona();
-      bot("No pude abrir ese PDF 😕 Puede estar protegido con contraseña o dañado. Expórtalo de nuevo desde Word, Google Docs o Canva.", "", "wow");
+      bot(esDocx ? "No pude abrir ese Word 😕 Puede estar dañado o protegido. Guárdalo de nuevo como .docx o expórtalo a PDF." : "No pude abrir ese PDF 😕 Puede estar protegido con contraseña o dañado. Expórtalo de nuevo desde Word, Google Docs o Canva.", "", "wow");
     }
   };
   d.addEventListener("change", () => tomar(d.querySelector("input").files[0]));
@@ -1224,7 +1270,7 @@ STEPS.rev_res = { bloque: "Resultado", run() {
   const ap = aprendiste(); if (ap) bloque(ap);
   if (!S.final) {
     bot("¿Quieres rehacerlo con todo corregido? Te llevo a «Crear mi CV» y te guío paso a paso. 🚀");
-    botones([["Crear mi CV con Carlos Veraza", "crear", "", "✍️"], ["Subir otro PDF", "otro", "", "📄"]].map(x => [x[3] + " " + x[0], x[1]]), o => {
+    botones([["Crear mi CV con Carlos Veraza", "crear", "", "✍️"], ["Subir otro archivo", "otro", "", "📄"]].map(x => [x[3] + " " + x[0], x[1]]), o => {
       if (o === "crear") { S.modo = "crear"; if (!S.cv.situacion) S.cv.situacion = S.sitRev; if (v) S.cv.objetivo = v.puesto; go(v && reqsDe(v).length ? "vac_resumen" : "b1_nombre"); }
       else go("rev_pdf");
     }, { col: true });
@@ -1235,7 +1281,7 @@ STEPS.rev_res = { bloque: "Resultado", run() {
   if (v) return postularUI(v);
   bot("¿A qué vacante te quieres postular?");
   if (!tarjetasVacantes(x => { S.vacId = idDe(x); S.eco = x.puesto; go("post"); })) bot("Por ahora no hay vacantes activas. Únete al canal de WhatsApp de Bolsa de Trabajo para enterarte primero.");
-  ctl.appendChild(navegacion({ extra: '<button class="cv-link" type="button" data-otro>Subir otro PDF</button>' }));
+  ctl.appendChild(navegacion({ extra: '<button class="cv-link" type="button" data-otro>Subir otro archivo</button>' }));
   ctl.querySelector("[data-otro]").addEventListener("click", () => go("rev_pdf"));
 } };
 
