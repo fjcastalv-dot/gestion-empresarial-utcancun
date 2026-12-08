@@ -630,6 +630,178 @@ function revisarTexto(e) {
   return out;
 }
 
+/* =========================================================
+   MOTOR ÚNICO DE EVALUACIÓN (rúbrica de reclutador)
+   Lo usan la revisión del CV armado en el asistente y la del PDF,
+   para que el mismo CV obtenga la misma calificación por ambos caminos.
+   Peso: Contenido 55 · Forma 27 · Coherencia 8 · Vacante 14 (si aplica).
+   ========================================================= */
+const BLANDAS_SINONIMOS = { "Servicio al cliente": ["servicio al cliente", "actitud de servicio", "atencion al cliente", "atencion personalizada", "trato amable"], "Comunicación": ["comunicacion", "comunicacion efectiva", "comunicacion asertiva"], "Trabajo en equipo": ["trabajo en equipo", "colaboracion"], "Liderazgo": ["liderazgo"], "Resolución de problemas": ["resolucion de problemas", "solucion de problemas"], "Organización y manejo del tiempo": ["organizacion", "manejo del tiempo", "gestion del tiempo", "puntualidad"], "Adaptabilidad": ["adaptabilidad", "adaptacion al cambio", "flexibilidad"], "Negociación": ["negociacion"], "Pensamiento crítico": ["pensamiento critico", "analitico", "analisis"], "Creatividad": ["creatividad", "creativo", "creativa"], "Iniciativa": ["iniciativa", "proactividad", "proactivo", "proactiva"], "Tolerancia a la presión": ["tolerancia a la presion", "trabajo bajo presion"] };
+const BANDAS_CV = [[90, "¡Excelente! Tu CV está listo para competir 🏆"], [75, "¡Muy bien! Con unos detalles quedará excelente 💪"], [60, "Vas por buen camino; estos ajustes lo harán destacar 🚀"],
+  [40, "Tu CV tiene una buena base, pero aún le falta contenido para convencer 🌱"], [0, "Es un primer borrador: lo bueno es que la estructura ya está. ¡Vamos a llenarlo! 🌱"]];
+const bandaCV = n => BANDAS_CV.find(([m]) => n >= m)[1];
+const blandaDe = t => { const n = norm(t); return Object.keys(BLANDAS_SINONIMOS).find(h => BLANDAS_SINONIMOS[h].some(w => n.includes(w))) || ""; };
+
+function evaluarCV(m) {
+  const its = [];
+  const add = (grupo, zona, max, pts, mal, bien, extra = {}) => { pts = Math.max(0, Math.min(max, pts)); its.push({ grupo, zona, max, pts, ok: pts >= max - .01, msg: pts >= max - .01 ? bien : mal, ...extra }); };
+  const joven = /estudiante|estad/i.test(m.situacion || "");
+  const exps = m.exps || [], pros = m.pros || [], bl = (m.blandas || []);
+  const lineas = [...exps.flatMap(x => (x.acts || []).map(l => ({ l, actual: x.actual, zona: "experiencia" }))), ...pros.flatMap(p => (p.lineas || []).map(l => ({ l, actual: false, zona: "proyectos" })))];
+
+  /* ---- CONTENIDO (55): lo que un reclutador lee primero ---- */
+  const nExp = exps.filter(x => (x.acts || []).length).length, nExpSola = exps.length - nExp, nPro = pros.length;
+  const sustancia = (joven ? nExp * 13 + nPro * 9 : nExp * 11 + nPro * 5) + nExpSola * 4;
+  add("Contenido", "experiencia", 22, sustancia,
+    !exps.length && !nPro ? (joven ? "Aún no tienes experiencia ni proyectos. Tu estadía, un proyecto integrador, un trabajo de temporada o el negocio familiar le darían muchísima fuerza a tu CV." : "Tu CV no muestra experiencia ni proyectos, y es lo primero que revisa un reclutador. Agrega tu estadía, trabajos (aunque sean de temporada) o proyectos.")
+      : nExpSola && !nExp ? "Tu experiencia aparece sin actividades. Escribe qué hiciste en cada lugar: es lo que el reclutador quiere leer." : "Agrega otra experiencia o un proyecto: así muestras más de lo que sabes hacer.",
+    "Tu experiencia y tus proyectos le dan sustancia a tu CV.", { parcial: exps.length || nPro ? `Ya incluyes ${[exps.length ? `${exps.length} ${exps.length === 1 ? "experiencia" : "experiencias"}` : "", nPro ? `${nPro} ${nPro === 1 ? "proyecto" : "proyectos"}` : ""].filter(Boolean).join(" y ")}.` : "" });
+  if (lineas.length) {
+    const malas = lineas.filter(x => coachLinea(x.l, { actual: x.actual }).some(t => ["debiles", "nominal", "infinitivo", "tiempo", "incompleta", "corta"].includes(t.clave)));
+    const conDato = lineas.filter(x => tieneDato(x.l)).length;
+    add("Contenido", (malas[0] || lineas[0]).zona, 6, 6 * (1 - malas.length / lineas.length), `${malas.length} de ${lineas.length} actividades se pueden redactar mejor (empezar con un verbo de acción, terminar la idea).`, "Tus actividades empiezan con un verbo de acción y están completas.", { cita: malas[0] && malas[0].l, clave: "debiles" });
+    add("Contenido", lineas[0].zona, 5, 5 * Math.min(1, conDato / lineas.length / .6), `Solo ${conDato} de ${lineas.length} actividades tienen datos (cuántos, cada cuánto, %). Agrégalos donde los sepas; no inventes.`, `${conDato} de ${lineas.length} actividades tienen datos concretos.`, { clave: "logros" });
+  } else add("Contenido", "", 11, 0, "", "", { oculto: true });
+  const fuerzas = bl.map((b, i) => { const k = b.ej ? coachBlanda(b.ej, b.h) : { nivel: -1 }; return { b, i, nivel: k.nivel, pts: k.nivel >= 3 ? 4 : k.nivel === 2 ? 2.5 : k.nivel >= 0 ? 1 : .5 }; });
+  const debil = fuerzas.find(x => x.nivel < 2);
+  add("Contenido", debil ? `blanda:${debil.i}` : "blandas", 10, fuerzas.reduce((a, x) => a + x.pts, 0),
+    !bl.length ? "No encontré habilidades blandas (comunicación, trabajo en equipo, servicio al cliente…). Las empresas las buscan: agrega 2 o 3, cada una con un ejemplo."
+      : debil ? (debil.nivel < 0 ? `Mencionas «${debil.b.h}», pero sin un ejemplo que lo demuestre. Cuenta qué pasó, qué hiciste y cómo terminó.` : `Tu ejemplo de «${debil.b.h}» ${incompleta(debil.b.ej) ? "está incompleto" : "aún es general"}: cuenta qué pasó, qué hiciste y cómo terminó.`)
+      : bl.length === 1 ? "Tienes 1 habilidad blanda; con 2 o 3, cada una con un buen ejemplo, tu CV se ve más completo."
+      : bl.length === 2 && fuerzas.every(x => x.nivel >= 3) ? "Tus 2 habilidades blandas están bien demostradas; una tercera con su ejemplo completaría esta parte." : "Agrega una habilidad blanda más o un resultado más claro en tus ejemplos.",
+    "Tus habilidades blandas están demostradas con ejemplos concretos.", { clave: "blandas", parcial: bl.length ? `Mencionas ${bl.length === 1 ? "una habilidad blanda" : bl.length + " habilidades blandas"}.` : "" });
+  const nSk = (m.skills || []).length, ia = (m.skills || []).some(h => categoriaDe(h) === "Inteligencia artificial");
+  add("Contenido", "skills", 7, nSk * 1.75, nSk ? `Tienes ${nSk} ${nSk === 1 ? "herramienta" : "herramientas"}. Agrega las que domines de verdad (lo ideal son 4 o más).` : "No encontré herramientas ni programas. Incluso Excel, Word o una IA cuentan.", "Muestras varias herramientas que dominas.",
+    { parcial: nSk >= 2 ? `Ya muestras ${nSk} herramientas${ia ? ", incluida una de inteligencia artificial" : ""}.` : "" });
+  const v = m.vacante, pideIngles = v && /ingl/.test(norm([...(v.obligatorios || []), ...(v.deseables || []), ...(v.requisitos || [])].join(" ")));
+  const idi = (m.idiomas || []).filter(i => !/^espa/i.test(i.idioma || i));
+  add("Contenido", "idiomas", 3, idi.length ? 3 : pideIngles ? 0 : 2, pideIngles ? "La vacante pide inglés y no aparece en tu CV. Si lo hablas, aunque sea básico, agrégalo con su nivel." : "Si hablas otro idioma, aunque sea nivel básico, agrégalo.", "Incluyes otro idioma con su nivel.", { opcional: !pideIngles });
+  add("Contenido", "certs", 2, m.certs ? 2 : 1, "Un curso o certificación (también los gratuitos en línea) suma puntos.", "Tienes cursos o certificaciones.", { opcional: true });
+
+  /* ---- FORMA (27) ---- */
+  const falt = m.faltanSecciones || [];
+  add("Forma", "", 4, 4 - falt.length * 1.5, `No encontré ${falt.length === 1 ? "la sección" : "las secciones"} de ${falt.join(", ")}. Usa títulos claros para que te entiendan rápido.`, "Tu CV tiene títulos de sección claros.", { clave: "secciones" });
+  const nwP = words(m.perfil || "").length;
+  add("Forma", "perfil", 4, !nwP ? 0 : nwP > 70 ? 2 : nwP < 18 ? 2.5 : GENERICAS.some(g => norm(m.perfil).includes(norm(g))) ? 3 : 4,
+    !nwP ? "No encontré un perfil profesional. Dos o tres líneas que digan quién eres y qué ofreces ayudan mucho." : nwP > 70 ? `Tu perfil tiene ${nwP} palabras; déjalo en 2 o 3 líneas.` : nwP < 18 ? "Tu perfil es muy breve; cuenta en 2 o 3 líneas quién eres, qué sabes hacer y qué buscas." : "Tu perfil usa frases muy comunes; cámbialas por lo que sabes hacer.", "Tu perfil es claro y de buen tamaño.", { clave: "perfil" });
+  const ac = acentos((m.alumno || []).join("\n"));
+  add("Forma", "ortografia", 6, 6 - ac.length * 1.5, `Hay ${ac.length} ${ac.length === 1 ? "palabra" : "palabras"} sin acento: ${ac.slice(0, 3).map(a => `«${a.mal}» → «${a.bien}»`).join(", ")}.`, "No encontré palabras sin acento.", { acentos: ac.length > 0, clave: "ortografia" });
+  const inc = [...lineas.map(x => ({ t: x.l, zona: x.zona })), ...bl.map((b, i) => ({ t: b.ej, zona: `blanda:${i}` })), ...pros.map(p => ({ t: p.desc, zona: "proyectos" }))].find(x => x.t && incompleta(x.t));
+  add("Forma", inc ? inc.zona : "", 3, inc ? 0 : 3, `Hay una frase que parece cortada: «${inc ? inc.t : ""}».`, "Todas tus frases están completas.", { clave: "incompleta" });
+  const sens = datosSensibles(m.texto || "");
+  add("Forma", "sensibles", 4, sens.length ? 0 : 4, `Encontré «${sens.length ? sens[0].texto : ""}». Ese dato personal no va en el CV.`, "No incluiste datos personales sensibles.", { danger: sens.length > 0, clave: "sensibles" });
+  const c = m.contacto || {};
+  add("Forma", "contacto", 3, (c.correo ? 1 : 0) + (c.tel ? 1 : 0) + (c.correo && !correoPocoProfesional(c.correo) ? 1 : 0),
+    !c.correo || !c.tel ? `No encontré tu ${!c.correo && !c.tel ? "correo ni tu teléfono" : !c.correo ? "correo" : "teléfono de 10 dígitos"}. ¡Sin eso no pueden contactarte!` : "Tu correo podría verse poco profesional; uno con tu nombre da mejor imagen.", "Tus datos de contacto están completos y se ven profesionales.", { danger: !c.correo || !c.tel, clave: !c.correo || !c.tel ? "contacto" : "correo" });
+  if (!joven && !c.link) add("Forma", "link", 1, .5, "Opcional: un enlace a LinkedIn o portafolio ayuda a que conozcan más de ti.", "", { opcional: true });
+  const pag = m.paginas || 1, d = m.diseno || {};
+  add("Forma", "", 3, (d.imagenes || d.columnas ? 1.5 : 3) - (pag > 2 ? 1.5 : pag > 1 && joven ? .75 : 0),
+    d.imagenes || d.columnas ? "Tu CV parece tener columnas, tablas o imágenes. Los sistemas de las empresas leen mejor un diseño de una sola columna." : pag > 2 ? "Tu CV pasa de 2 páginas; recórtalo." : "Intenta dejarlo en 1 página: deja lo más fuerte.", "Diseño de una sola columna y buena extensión.", { clave: d.imagenes || d.columnas ? "diseno" : "extension" });
+
+  /* ---- COHERENCIA (8) ---- */
+  const prob = m.coherencia || [];
+  add("Coherencia", prob.length ? prob[0][1] : "", 8, 8 - prob.length * 4, prob.length ? prob[0][0] : "", "Tus fechas y tu situación son coherentes entre sí.");
+
+  /* ---- VACANTE (14) ---- */
+  if (v && ((v.obligatorios || []).length || (v.deseables || []).length)) {
+    const rs = [...(v.obligatorios || []).map(r => ({ r, peso: 2 })), ...(v.deseables || []).map(r => ({ r, peso: 1 }))], tot = rs.reduce((a, x) => a + x.peso, 0);
+    // Con respuestas del asistente se usan; con un PDF se busca en el texto
+    // El reclutador solo ve lo que está escrito: se mide en el texto del CV (igual en el asistente y en el PDF)
+    const val = x => cobertura(m.texto || "", x.r);
+    const cub = rs.reduce((a, x) => a + x.peso * val(x), 0);
+    add("Vacante", "", 7, 7 * cub / tot, `Cubres alrededor de ${Math.round(cub / tot * 100)}% de los requisitos. Lo que aún no tienes no se inventa: prepáralo para la entrevista.`, "Cubres los requisitos de la vacante.");
+    const mv = matchVacante(v, { texto: m.texto || "" });
+    if (mv.pct !== null) add("Vacante", "experiencia", 4, 4 * mv.pct / 100, `Tu CV usa ${mv.pct}% de las palabras clave de la vacante. Úsalas donde sea verdad.`, "Tu CV usa las palabras clave de la vacante.", { clave: "palabrasClave" });
+    if (m.req) {
+      const deBlanda = r => bl.some(b => (BLANDAS_SINONIMOS[b.h] || [norm(b.h)]).some(w => norm(r).includes(w)));
+      const faltan = rs.filter(x => (m.req[x.r] === "si" || m.req[x.r] === "poco") && !/disponib|rolar|turno|horario|radicar|residir|vivir en|viajar|licencia|vehiculo|manejo de auto/.test(norm(x.r)) && !deBlanda(x.r) && !cobertura(m.texto || "", x.r));
+      add("Vacante", "", 3, faltan.length ? 0 : 3, faltan.length ? `Dijiste que tienes «${limpiaReq(faltan[0].r)}», pero no aparece en tu CV.` : "", "Lo que dijiste que cumples aparece en tu CV.", { agregar: faltan.length && words(limpiaReq(faltan[0].r)).length <= 5 ? limpiaReq(faltan[0].r) : "", porque: "coherencia" });
+    }
+  }
+
+  const max = its.reduce((a, x) => a + x.max, 0), pts = its.reduce((a, x) => a + x.pts, 0);
+  // Un dato sensible o la falta de contacto hacen que el CV no esté listo para enviarse, sin importar lo demás
+  const grave = its.some(x => x.danger && !x.ok);
+  const score = Math.min(grave ? 69 : 100, Math.round(pts / max * 100));
+  const mejoras = its.filter(x => !x.ok && !x.oculto).sort((a, b) => (b.danger - a.danger) || ((b.max - b.pts) - (a.max - a.pts)));
+  mejoras.forEach(x => { x.gana = Math.max(1, Math.round((x.max - x.pts) / max * 100)); });
+  const top = mejoras.filter(x => !x.opcional).slice(0, 3);
+  const potencial = Math.min(100, score + top.reduce((a, x) => a + x.gana, 0));
+  const bien = [...its.filter(x => x.ok && !x.oculto && x.msg).map(x => x.msg), ...its.filter(x => !x.ok && x.parcial && x.pts >= x.max * .3).map(x => x.parcial)];
+  return { score, potencial: Math.max(potencial, score), top: top.length, bien, mejoras, banda: grave ? "Antes de enviarlo, corrige lo marcado con ⚠️: es lo primero que nota un reclutador." : bandaCV(score) };
+}
+
+/* ---------- Del PDF al mismo modelo que usa el asistente ---------- */
+const SECCION_DE = [
+  ["blandas", ["habilidades blandas", "competencias blandas", "soft skills", "habilidades interpersonales", "competencias personales"]],
+  ["idiomas", ["idiomas", "idioma", "lenguas"]],
+  ["certs", ["certificaciones", "cursos", "cursos y certificaciones", "certificaciones y cursos", "diplomados", "capacitacion"]],
+  ["proyectos", ["proyectos", "proyectos destacados", "logros", "voluntariado"]],
+  ["experiencia", SECCIONES["Experiencia"]], ["educacion", SECCIONES["Educación"]], ["habilidades", SECCIONES["Habilidades"]], ["perfil", SECCIONES["Perfil"]],
+  ["otra", ["contacto", "datos de contacto", "referencias", "informacion adicional"]]
+];
+const TITULOS_PDF = SECCION_DE.flatMap(x => x[1]);
+const tituloPdf = l => { const n = norm(l).replace(/[:•|]/g, "").trim(); if (n.length > 40 || words(n).length > 5) return ""; const k = SECCION_DE.find(([, al]) => al.some(t => n === t || n.startsWith(t + " ") || n.endsWith(" " + t) || n.startsWith(t + " y "))); return k ? k[0] : ""; };
+const VINETA = /^[•\-*▪●◦·–]\s*/;
+function modeloDesdePDF(e) {
+  const texto = e.texto || "", crudas = (e.lineas || texto.split("\n")).map(l => l.trim()).filter(Boolean);
+  // Une los renglones que el PDF partió por el ancho de la hoja (la continuación empieza en minúscula o la línea anterior quedó abierta)
+  const lineas = [];
+  for (const l of crudas) {
+    const prev = lineas[lineas.length - 1];
+    if (prev && !tituloPdf(l) && !VINETA.test(l) && !tituloPdf(prev) && (/^[a-záéíóúüñ(]/.test(l) || /[,;:]$|\b(de|del|la|el|los|las|un|una|y|e|o|a|al|en|con|para|por|que)$/i.test(prev))) lineas[lineas.length - 1] = prev + " " + l;
+    else lineas.push(l);
+  }
+  const sec = {}; let cur = "cabecera";
+  for (const l of lineas) { const t = tituloPdf(l); if (t) { cur = t; sec[cur] ||= []; continue; } (sec[cur] ||= []).push(l.replace(VINETA, "")); }
+  const conFecha = l => { DATE_RX.lastIndex = 0; return DATE_RX.test(l) || /actualidad|presente/i.test(l); };
+  // Experiencia: cada renglón con fecha abre un puesto; los renglones largos sin fecha son actividades
+  const empiezaVerbo = l => { const w = primera(l), k = norm(w); return /[éí]$/.test(w) || !!ORTO_VERBOS[k] || !!PRESENTE[k] || IRREG_PASADO.includes(k); };
+  const exps = []; let x = null;
+  for (const l of sec.experiencia || []) {
+    const actual = /actualidad|presente/i.test(l);
+    if (conFecha(l) && words(sinFechas(l)).length <= 12) {
+      if (x && !x.acts.length && x.sinFecha) { x.sinFecha = false; x.actual = x.actual || actual; }
+      else { x = { titulo: l, acts: [], actual }; exps.push(x); }
+      continue;
+    }
+    if (words(l) .length >= 4 || empiezaVerbo(l)) { if (!x) { x = { titulo: "", acts: [], actual: false }; exps.push(x); } x.acts.push(l); }
+    else if (!x || x.acts.length) { x = { titulo: l, acts: [], actual: false, sinFecha: true }; exps.push(x); }
+  }
+  // Proyectos: renglón corto = nombre; el primer renglón largo sin verbo = de qué trataba; lo demás = lo que se hizo
+  const pros = []; let pr = null;
+  for (const l of sec.proyectos || []) {
+    if (words(l).length <= 7 && !empiezaVerbo(l)) { pr = { nombre: l, lineas: [], desc: "" }; pros.push(pr); continue; }
+    if (!pr) { pr = { nombre: "", lineas: [], desc: "" }; pros.push(pr); }
+    if (!pr.desc && !pr.lineas.length && !empiezaVerbo(l)) pr.desc = l; else pr.lineas.push(l);
+  }
+  // Habilidades blandas: en su sección (con o sin ejemplo) o mencionadas en cualquier parte
+  const blandas = [];
+  for (const l of sec.blandas || []) { const h = blandaDe(l.split(/[:\-–]/)[0]) || blandaDe(l); if (!h || blandas.some(b => b.h === h)) continue; const ej = l.includes(":") ? l.split(":").slice(1).join(":").trim() : (words(l).length > 6 ? l : ""); blandas.push({ h, ej }); }
+  if (!blandas.length) for (const l of [...(sec.habilidades || []), ...(sec.perfil || [])]) l.split(/[,·|•;]/).forEach(t => { const h = blandaDe(t); if (h && !blandas.some(b => b.h === h)) blandas.push({ h, ej: "" }); });
+  // Habilidades técnicas e idiomas
+  const IDI = /\b(ingles|frances|aleman|portugues|italiano|chino|mandarin|japones|coreano|maya|ruso|arabe)\b/;
+  const skills = [], idiomas = [];
+  const trozos = l => l.replace(/^[^:]{2,30}:\s*/, "").split(/\s*[,·|•;]\s*|\s+y\s+/).map(t => t.trim()).filter(t => t && words(t).length <= 5);
+  for (const l of sec.habilidades || []) for (const t of trozos(l)) { if (IDI.test(norm(t))) idiomas.push({ idioma: t }); else if (!blandaDe(t)) skills.push(t); }
+  for (const l of sec.idiomas || []) for (const t of trozos(l)) if (IDI.test(norm(t))) idiomas.push({ idioma: t });
+  if (!idiomas.length) lineas.forEach(l => { const mm = norm(l).match(IDI); if (mm && /(nivel|a1|a2|b1|b2|c1|c2|basico|intermedio|avanzado|toefl|cambridge)/.test(norm(l))) idiomas.push({ idioma: mm[1] }); });
+  const perfil = (sec.perfil || []).join(" ");
+  // Secciones que espera un reclutador
+  const faltanSecciones = [["experiencia", "Experiencia"], ["educacion", "Educación"], ["habilidades", "Habilidades"], ["perfil", "Perfil"]]
+    .filter(([k]) => !sec[k] && !(k === "experiencia" && sec.proyectos) && !(k === "habilidades" && sec.blandas)).map(x => x[1]);
+  // Coherencia visible en el PDF: un solo formato de fechas
+  const fmts = new Set();
+  if (/\b\d{1,2}\s*[\/\-.]\s*(19|20)\d{2}\b/.test(texto)) fmts.add(1);
+  if (/\b\d{1,2}\s*[\/\-.]\s*\d{1,2}\s*[\/\-.]\s*(19|20)\d{2}\b/.test(texto)) fmts.add(2);
+  if (/\b(ene(ro)?|feb(rero)?|mar(zo)?|abr(il)?|mayo|jun(io)?|jul(io)?|ago(sto)?|sep(t(iembre)?)?|oct(ubre)?|nov(iembre)?|dic(iembre)?)\.?\s*(de\s*)?(19|20)\d{2}\b/i.test(texto)) fmts.add(3);
+  const coherencia = fmts.size > 1 ? [["Usa el mismo formato en todas las fechas, por ejemplo 03/2025.", ""]] : [];
+  const alumno = Object.entries(sec).filter(([k]) => k !== "cabecera").flatMap(([, ls]) => ls);
+  return { fuente: "pdf", situacion: e.situacion, vacante: e.vacante, req: null, texto, alumno, perfil,
+    contacto: { correo: (texto.match(EMAIL_RX) || [])[0] || "", tel: telefono10(texto) || "", link: (texto.match(/(linkedin\.com\/\S+|https?:\/\/\S+)/i) || [])[0] || "" },
+    exps, pros, blandas, skills, idiomas, certs: (sec.certs || []).length, faltanSecciones, paginas: e.paginas, diseno: { imagenes: e.imagenes, columnas: e.columnas }, coherencia };
+}
+
 /* ---------- Match con la vacante ----------
    modo crear: respuestas { req: "si"|"poco"|"no" }; modo PDF: busca en el texto */
 const limpiaReq = r => String(r || "").replace(/\s*\((indispensable|deseable|obligatorio|obligatoria)\)\s*/gi, " ").replace(/\s+/g, " ").trim();
@@ -658,7 +830,7 @@ function matchVacante(v, { texto = "", respuestas = null } = {}) {
   return { items, palabras: kws.map(k => ({ k, ok: enc.includes(k) })), pct: kws.length ? Math.round(enc.length / kws.length * 100) : null };
 }
 
-window.CV_REGLAS = { acentos, corregirAcentos, incompleta, BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
+window.CV_REGLAS = { evaluarCV, modeloDesdePDF, bandaCV, BLANDAS_SINONIMOS, acentos, corregirAcentos, incompleta, BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
   norm, words, datosSensibles, pareceDireccion, correoPocoProfesional, alertasLinea, cambiarInicio,
   revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX };
 })();

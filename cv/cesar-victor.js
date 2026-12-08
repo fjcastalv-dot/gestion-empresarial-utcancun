@@ -478,55 +478,13 @@ function perfilAuto() {
 }
 
 /* ---------- Revisión de calidad del CV armado (antes de descargar) ---------- */
-function calidad() {
-  const c = S.cv, v = vac(), its = [];
-  // max: puntos posibles; pts: obtenidos; mal/bien: mensaje según el caso; ir: «paso|bloque» para corregir
-  const add = (grupo, max, pts, mal, bien, ir = "", extra = {}) => { pts = Math.max(0, Math.min(max, pts)); its.push({ grupo, max, pts, ok: pts >= max - .01, msg: pts >= max - .01 ? bien : mal, ir, ...extra }); };
-  const joven = /estudiante|estad/i.test(c.situacion);
+/* Revisión del CV armado: arma el mismo modelo que se obtiene de un PDF y usa el motor único de reglas-revision.js */
+const IR = { experiencia: "b3_intro|Experiencia", proyectos: "b4_si|Proyectos", blandas: "bl_elige|Habilidades blandas", skills: "b5_tools|Habilidades", idiomas: "b5_idioma|Habilidades",
+  certs: "b5_cert|Habilidades", perfil: "b7_perfil|Perfil", sensibles: "b1_nombre|Sobre ti", contacto: "b6_tel|Contacto", link: "b6_link|Contacto" };
+const irDe = z => !z ? "" : z.includes("|") ? z : z.startsWith("blanda:") ? `bl_ej:${z.split(":")[1]}|Habilidades blandas` : IR[z] || "";
+function modeloAsistente() {
+  const c = S.cv, v = vac(), joven = /estudiante|estad/i.test(c.situacion);
   const exps = c.experiencias.filter(x => x.puesto), pros = c.proyectos.filter(p => p.nombre);
-  const lineas = [...exps.flatMap(x => (x.acts || []).map(l => ({ l, actual: x.actual, d: "b3_intro|Experiencia" }))), ...pros.flatMap(p => (p.logro || "").split("\n").filter(Boolean).map(l => ({ l, actual: false, d: "b4_si|Proyectos" })))];
-  const bl = (c.blandas || []).filter(b => b.ej);
-
-  /* ---- Contenido (lo que más pesa) ---- */
-  const nExp = exps.filter(x => (x.acts || []).length).length, nPro = pros.length;
-  add("Contenido", 22, joven ? nExp * 13 + nPro * 9 : nExp * 11 + nPro * 5,
-    !nExp && !nPro ? (joven ? "Aún no tienes experiencia ni proyectos. Tu estadía, un proyecto integrador, un trabajo de temporada o el negocio familiar le darían muchísima fuerza a tu CV." : "Tu CV no muestra experiencia ni proyectos, y es lo primero que revisa un reclutador. Agrega tu estadía, trabajos (aunque sean de temporada) o proyectos.")
-      : "Agrega otra experiencia o un proyecto: así muestras más de lo que sabes hacer.",
-    "Tu experiencia y tus proyectos le dan sustancia a tu CV.", nExp || !nPro ? "b3_intro|Experiencia" : "b4_si|Proyectos");
-  if (nExp || nPro) its[its.length - 1].parcial = `Ya incluyes ${[nExp ? `${nExp} ${nExp === 1 ? "experiencia" : "experiencias"}` : "", nPro ? `${nPro} ${nPro === 1 ? "proyecto" : "proyectos"}` : ""].filter(Boolean).join(" y ")}.`;
-  if (lineas.length) {
-    const malas = lineas.filter(x => R.coachLinea(x.l, { actual: x.actual }).some(t => ["debiles", "nominal", "infinitivo", "tiempo", "incompleta", "corta"].includes(t.clave)));
-    const conDato = lineas.filter(x => R.tieneDato(x.l)).length;
-    add("Contenido", 6, 6 * (1 - malas.length / lineas.length), `${malas.length} de ${lineas.length} actividades se pueden redactar mejor (empezar con verbo, terminar la idea).`, "Tus actividades empiezan con un verbo de acción y están completas.", (malas[0] || {}).d);
-    add("Contenido", 5, 5 * Math.min(1, conDato / lineas.length / .6), `Solo ${conDato} de ${lineas.length} actividades tienen datos (cuántos, cada cuánto, %). Agrégalos donde los sepas; no inventes.`, `${conDato} de ${lineas.length} actividades tienen datos concretos.`, lineas[0].d);
-  } else add("Contenido", 11, 0, "", "", "", { oculto: true });
-  const fuerza = b => { const k = R.coachBlanda(b.ej, b.h); return k.nivel >= 3 ? 4 : k.nivel === 2 ? 2.5 : 1; };
-  const debil = bl.map((b, i) => ({ b, i, k: R.coachBlanda(b.ej, b.h) })).find(x => x.k.nivel < 2);
-  add("Contenido", 10, bl.reduce((a, b) => a + fuerza(b), 0),
-    !bl.length ? "Aún no tienes habilidades blandas con ejemplo; las empresas las buscan mucho." : debil ? `Tu ejemplo de «${debil.b.h}» ${R.incompleta(debil.b.ej) ? "está incompleto" : "aún es general"}: cuenta qué pasó, qué hiciste y cómo terminó.` : bl.length === 1 ? "Tienes 1 habilidad blanda; con 2 o 3, cada una con un buen ejemplo, tu CV se ve más completo." : bl.length === 2 && bl.every(b => R.coachBlanda(b.ej, b.h).nivel >= 3) ? "Tus 2 habilidades blandas están bien demostradas; una tercera con su ejemplo completaría esta parte." : bl.length === 2 ? "Agrega una tercera habilidad blanda o un resultado más claro en tus ejemplos." : "Tus ejemplos de habilidades blandas se pueden fortalecer con un resultado concreto.",
-    "Tus habilidades blandas están demostradas con ejemplos concretos.", debil ? `bl_ej:${debil.i}|Habilidades blandas` : "bl_elige|Habilidades blandas");
-  const nSk = c.skills.length;
-  add("Contenido", 7, nSk * 1.75, nSk ? `Tienes ${nSk} ${nSk === 1 ? "herramienta" : "herramientas"}. Agrega las que domines de verdad (lo ideal son 4 o más).` : "No agregaste herramientas ni programas. Incluso Excel, Word o una IA cuentan.", "Muestras varias herramientas que dominas.", "b5_tools|Habilidades",
-    { parcial: nSk >= 2 ? `Ya muestras ${nSk} herramientas${c.skills.some(h => R.categoriaDe(h) === "Inteligencia artificial") ? ", incluida una de inteligencia artificial" : ""}.` : "" });
-  const pideIngles = v && /ingl/i.test(R.norm([...(v.obligatorios || []), ...(v.deseables || []), ...(v.requisitos || [])].join(" ")));
-  const idi = (c.idiomas || []).filter(i => !/^espa/i.test(i.idioma));
-  add("Contenido", 4, idi.length ? 4 : pideIngles ? 0 : 2.5, pideIngles ? "La vacante pide inglés y no aparece en tu CV. Si lo hablas, aunque sea básico, agrégalo con su nivel." : "Si hablas otro idioma, aunque sea nivel básico, agrégalo.", "Incluyes otro idioma con su nivel.", "b5_idioma|Habilidades", { opcional: !pideIngles });
-  add("Contenido", 3, (c.certs || []).length ? 3 : 1.5, "Un curso o certificación (también los gratuitos en línea) suma puntos.", "Tienes cursos o certificaciones.", "b5_cert|Habilidades", { opcional: true });
-
-  /* ---- Forma ---- */
-  const nwP = R.words(c.perfil).length;
-  add("Forma", 4, nwP > 60 ? 2 : nwP < 18 ? 2.5 : 4, nwP > 60 ? `Tu perfil tiene ${nwP} palabras; déjalo en 2 o 3 líneas.` : "Tu perfil es muy breve; cuando sumes experiencia o habilidades, se enriquecerá solo.", "Tu perfil es claro y de buen tamaño.", "b7_perfil|Perfil");
-  const todo = textosAlumno();
-  const ac = R.acentos(todo.join("\n"));
-  add("Forma", 7, 7 - ac.length * 2, `Hay ${ac.length} ${ac.length === 1 ? "palabra" : "palabras"} sin acento: ${ac.slice(0, 3).map(a => `«${a.mal}» → «${a.bien}»`).join(", ")}.`, "No encontré palabras sin acento.", "", { acentos: ac.length > 0 });
-  const inc = [...lineas.map(x => ({ t: x.l, d: x.d })), ...bl.map((b, i) => ({ t: b.ej, d: `bl_ej:${i}|Habilidades blandas` })), ...pros.map(p => ({ t: p.desc, d: "b4_si|Proyectos" }))].find(x => x.t && R.incompleta(x.t));
-  add("Forma", 4, inc ? 0 : 4, `Hay una frase que parece cortada: «${inc ? inc.t : ""}».`, "Todas tus frases están completas.", inc ? inc.d : "");
-  const sens = R.datosSensibles(DX.textoPlano(c, v));
-  add("Forma", 4, sens.length ? 0 : 4, `Encontré «${sens.length ? sens[0].texto : ""}». Ese dato personal no va en el CV.`, "No incluiste datos personales sensibles.", "b1_nombre|Sobre ti", { danger: sens.length > 0 });
-  add("Forma", 3, (c.tel && c.correo ? 2 : 0) + (R.correoPocoProfesional(c.correo) ? 0 : 1), "Tu correo podría verse poco profesional; uno con tu nombre da mejor imagen.", "Tus datos de contacto están completos y se ven profesionales.", "b6_correo|Contacto");
-  if (!joven && !c.link) add("Forma", 1, .5, "Opcional: un enlace a LinkedIn o portafolio ayuda a que conozcan más de ti.", "", "b6_link|Contacto", { opcional: true });
-
-  /* ---- Coherencia ---- */
   const prob = [];
   const hayEst = exps.some(x => /estad[ií]a|pr[aá]ctica/i.test(x.puesto + " " + x.empresa));
   if (c.situacion === "En estadía" && !hayEst) prob.push(["Dijiste que estás en estadía, pero no aparece en tu experiencia.", "b3_intro|Experiencia"]);
@@ -535,29 +493,29 @@ function calidad() {
   if (c.situacion === "Egresado(a) reciente" && c.egreso && num(HOY) - num(c.egreso) > 36) prob.push([`Egresaste en ${c.egreso.y}; «Egresado(a) reciente» no coincide. Revisa la fecha o tu situación.`, "b1_sit|Sobre ti"]);
   const mal = exps.find(x => x.ini && (x.actual ? num(x.ini) > num(HOY) : (!x.fin || num(x.fin) < num(x.ini))));
   if (mal) prob.push([`Las fechas de «${mal.puesto}» no son coherentes.`, `b3_fechas:${exps.indexOf(mal)}|Experiencia`]);
-  add("Coherencia", 8, 8 - prob.length * 4, prob.length ? prob[0][0] : "", "Tus fechas y tu situación son coherentes entre sí.", prob.length ? prob[0][1] : "");
-
-  /* ---- Ajuste a la vacante ---- */
-  if (v && reqsDe(v).length) {
-    const rs = reqsDe(v), peso = x => x.tipo === "obligatorio" ? 2 : 1, tot = rs.reduce((a, x) => a + peso(x), 0);
-    const cub = rs.reduce((a, x) => a + peso(x) * (S.req[x.r] === "si" ? 1 : S.req[x.r] === "poco" ? .5 : 0), 0);
-    add("Vacante", 7, 7 * cub / tot, `Cubres ${Math.round(cub / tot * 100)}% de los requisitos. Lo que aún no tienes no se inventa: prepáralo para la entrevista.`, "Cubres los requisitos de la vacante.", "");
-    const m = R.matchVacante(v, { texto: DX.textoPlano(c, v), respuestas: S.req });
-    if (m.pct !== null) add("Vacante", 4, 4 * m.pct / 100, `Tu CV usa ${m.pct}% de las palabras clave de la vacante. Úsalas donde sea verdad.`, "Tu CV usa las palabras clave de la vacante.", "b3_intro|Experiencia");
-    const txt = DX.textoPlano(c, v);
-    const deBlanda = r => (c.blandas || []).some(b => (PALABRAS_BLANDAS[b.h] || [R.norm(b.h)]).some(w => R.norm(r).includes(w)));
-    const faltan = rs.filter(x => (S.req[x.r] === "si" || S.req[x.r] === "poco") && !/disponib|rolar|turno|horario|radicar|residir|vivir en|viajar|licencia|vehiculo|manejo de auto/.test(R.norm(x.r)) && !deBlanda(x.r) && !R.cobertura(txt, x.r));
-    if (faltan.length) add("Vacante", 3, 0, `Dijiste que tienes «${R.limpiaReq(faltan[0].r)}», pero no aparece en tu CV.${porQue("coherencia")}`, "", "", { html: true, agregar: R.words(R.limpiaReq(faltan[0].r)).length <= 5 ? R.limpiaReq(faltan[0].r) : "" });
-  }
-
-  const max = its.reduce((a, x) => a + x.max, 0), pts = its.reduce((a, x) => a + x.pts, 0);
-  const score = Math.round(pts / max * 100);
-  const mejoras = its.filter(x => !x.ok && !x.oculto).sort((a, b) => (b.danger - a.danger) || ((b.max - b.pts) - (a.max - a.pts)));
-  mejoras.forEach(x => { x.gana = Math.max(1, Math.round((x.max - x.pts) / max * 100)); });
-  const top = mejoras.filter(x => !x.opcional).slice(0, 3);
-  const potencial = Math.min(100, score + top.reduce((a, x) => a + x.gana, 0));
-  const bien = [...its.filter(x => x.ok && !x.oculto && x.msg), ...its.filter(x => !x.ok && x.parcial && x.pts >= x.max * .4).map(x => ({ msg: x.parcial }))];
-  return { score, potencial, top: top.length, bien, mejoras };
+  const texto = DX.textoPlano(c, v);
+  const faltanSecciones = [...(!exps.length && !pros.length ? ["Experiencia"] : []), ...(!c.skills.length && !(c.blandas || []).length && !(c.idiomas || []).length ? ["Habilidades"] : [])];
+  const lineasCV = texto.split("\n").length + exps.flatMap(x => x.acts || []).length * .3;
+  return { fuente: "asistente", situacion: c.situacion, vacante: v, req: v ? S.req : null, texto, alumno: textosAlumno(), perfil: c.perfil,
+    contacto: { correo: c.correo, tel: c.tel, link: c.link }, exps: exps.map(x => ({ titulo: x.puesto, acts: x.acts || [], actual: x.actual })),
+    pros: pros.map(p => ({ nombre: p.nombre, desc: p.desc, lineas: (p.logro || "").split("\n").filter(Boolean) })), blandas: (c.blandas || []).filter(b => b.ej),
+    skills: c.skills, idiomas: c.idiomas, certs: (c.certs || []).length, faltanSecciones, paginas: lineasCV > 58 ? 2 : 1, diseno: {}, coherencia: prob };
+}
+function calidad() {
+  const q = R.evaluarCV(modeloAsistente());
+  q.mejoras.forEach(x => { x.ir = irDe(x.zona); });
+  return q;
+}
+/* Tarjeta de calificación (la misma para el CV armado y para el PDF) */
+function qaHTML(q, { titulo, editable = false } = {}) {
+  const li = (x, k) => `<li class="${x.danger ? "danger" : x.opcional ? "opt" : "tip"}"><span>${x.danger ? "⚠️" : x.opcional ? "💡" : "🔧"}</span><span>${e(x.msg)}${porQue(x.porque || x.clave || "")}
+      ${x.gana && !x.opcional ? ` <b class="cv-gana">+${x.gana}</b>` : ""}${x.cita && !editable ? `<span class="cv-quote">«${e(x.cita)}»</span>` : ""}
+      ${editable ? `<br>${x.ir ? `<button type="button" class="cv-fix" data-ir="${k}">Corregir</button>` : ""}${x.acentos ? `<button type="button" class="cv-fix" data-acentos>✨ Corregir acentos en todo mi CV</button>` : ""}${x.agregar ? `<button type="button" class="cv-fix" data-add-skill="${e(x.agregar)}">Agregar «${e(x.agregar)}» a Habilidades</button>` : ""}` : ""}</span></li>`;
+  return `<div class="cv-qa">${ringHTML(q.score, `<b>${titulo}</b>`, q.banda)}
+    ${q.bien.length ? `<p class="cv-qa-h">✅ Lo que ya suma</p><ul>${q.bien.slice(0, 4).map(b => `<li class="ok"><span>✅</span><span>${e(b)}</span></li>`).join("")}</ul>` : ""}
+    ${q.mejoras.length ? `<p class="cv-qa-h">🚀 Lo que más lo subiría</p><ul>${q.mejoras.map(li).join("")}</ul>` : ""}
+    ${q.top && q.potencial > q.score ? `<p class="cv-pot">Con ${q.top === 1 ? "el primer cambio" : `los primeros ${q.top} cambios`} podrías llegar a <b>${q.potencial} puntos</b>. ¡Tú puedes! 💪</p>` : ""}
+    <p class="muted" style="font-size:.76rem;margin:0">La calificación usa los mismos criterios en el asistente y en la revisión de PDF. No mide tu valor como persona.</p></div>`;
 }
 /* Todo lo que escribió el estudiante (para ortografía) */
 function textosAlumno(c = S.cv) {
@@ -573,9 +531,6 @@ function corregirTodo() {
   (c.estudios || []).forEach(x => { x.titulo = f(x.titulo); });
   (c.certs || []).forEach(x => { x.nombre = f(x.nombre); });
 }
-const BANDAS = [[90, "¡Excelente! Tu CV está listo para competir 🏆"], [75, "¡Muy bien! Con unos detalles quedará excelente 💪"], [60, "Vas por buen camino; estos ajustes lo harán destacar 🚀"],
-  [40, "Tu CV tiene una buena base, pero aún le falta contenido para convencer 🌱"], [0, "Es un primer borrador: lo bueno es que la estructura ya está. ¡Vamos a llenarlo! 🌱"]];
-const banda = n => BANDAS.find(([m]) => n >= m)[1];
 
 /* ---------- Consejos para la entrevista según cada escenario ---------- */
 function consejosEntrevista() {
@@ -1187,13 +1142,7 @@ STEPS.b8_preview = { bloque: "Tu CV", run() {
   const v = vac(), q = calidad();
   bot(q.score >= 75 ? `¡Tu CV está casi listo, ${nom()}! 📄 Así quedará:` : `Aquí está tu CV, ${nom()} 📄 Ya tiene forma; abajo te digo con honestidad cómo va y qué lo haría crecer.`, "", q.score >= 75 ? "fiesta" : "feliz");
   ancla = bloque(`<div class="cv-preview" aria-label="Vista previa de tu CV">${DX.vistaPrevia(S.cv, v)}</div>`);
-  const li = (x, k) => `<li class="${x.danger ? "danger" : x.opcional ? "opt" : "tip"}"><span>${x.danger ? "⚠️" : x.opcional ? "💡" : "🔧"}</span><span>${x.html ? x.msg : e(x.msg)}
-      ${x.gana && !x.opcional ? ` <b class="cv-gana">+${x.gana}</b>` : ""}<br>${x.ir ? `<button type="button" class="cv-fix" data-ir="${k}">Corregir</button>` : ""}${x.acentos ? `<button type="button" class="cv-fix" data-acentos>✨ Corregir acentos en todo mi CV</button>` : ""}${x.agregar ? `<button type="button" class="cv-fix" data-add-skill="${e(x.agregar)}">Agregar «${e(x.agregar)}» a Habilidades</button>` : ""}</span></li>`;
-  const qb = bloque(`<div class="cv-qa">${ringHTML(q.score, `<b>Revisión de Carlos Veraza</b>`, banda(q.score))}
-    ${q.bien.length ? `<p class="cv-qa-h">✅ Lo que ya suma</p><ul>${q.bien.slice(0, 4).map(x => `<li class="ok"><span>✅</span><span>${e(x.msg)}</span></li>`).join("")}</ul>` : ""}
-    ${q.mejoras.length ? `<p class="cv-qa-h">🚀 Lo que más lo subiría</p><ul>${q.mejoras.map(li).join("")}</ul>` : ""}
-    ${q.top && q.potencial > q.score ? `<p class="cv-pot">Con ${q.top === 1 ? "el primer cambio" : `los primeros ${q.top} cambios`} podrías llegar a <b>${q.potencial} puntos</b>. ¡Tú puedes! 💪</p>` : ""}
-    <p class="muted" style="font-size:.76rem;margin:0">Esta calificación mide el contenido y la forma de tu CV, no tu valor como persona.</p></div>`);
+  const qb = bloque(qaHTML(q, { titulo: "Revisión de Carlos Veraza", editable: true }));
   qb.addEventListener("click", ev => {
     const a = ev.target.closest("[data-ir]"), s = ev.target.closest("[data-add-skill]");
     if (a) { const [id, bl] = q.mejoras[+a.dataset.ir].ir.split("|"); S.editando = bl; go(id); }
@@ -1249,8 +1198,9 @@ STEPS.rev_pdf = { bloque: "Tu PDF", run() {
     try {
       const pdf = await leerPdf(file);
       if (pdf.texto.replace(/\s/g, "").length < 40) { zona(); abajo(); return bot("No logro leer el texto de tu PDF; parece una imagen escaneada. Súbelo en una versión exportada desde Word, Google Docs o Canva.", "", "wow"); }
-      const res = R.revisarTexto({ ...pdf, situacion: S.final ? (S.cv.situacion || S.sitRev) : S.sitRev, vacante: vac() });
-      res.mejoras.forEach(m => leccion(m.clave));
+      const res = R.evaluarCV(R.modeloDesdePDF({ ...pdf, situacion: S.final ? (S.cv.situacion || S.sitRev) : S.sitRev, vacante: vac() }));
+      if (vac()) res.match = R.matchVacante(vac(), { texto: pdf.texto });
+      res.mejoras.forEach(m => m.clave && leccion(m.clave));
       S.res = res; S.eco = file.name; go("rev_res");
     } catch (er) {
       console.error(er);
@@ -1266,12 +1216,10 @@ STEPS.rev_pdf = { bloque: "Tu PDF", run() {
 STEPS.rev_res = { bloque: "Resultado", run() {
   const r = S.res, v = vac(); if (!r) { S.step = "rev_pdf"; return pintar(); }
   if (S.final) bot("<b>Revisión final</b> 🔍", "", "piensa");
-  bloque(ringHTML(r.score, `📊 <b>Calificación general: ${r.score} de 100</b>`, "Esta calificación revisa la forma de tu CV, no el valor de tu experiencia."), "cv-card");
-  if (r.bien.length) bot(`✅ <b>Lo que ya está muy bien</b><ul>${r.bien.map(b => `<li>${e(b)}</li>`).join("")}</ul>`, "", r.score >= 80 ? "fiesta" : "feliz");
-  const prio = r.mejoras.filter(m => m.clave === "sensibles" || m.clave === "contacto");
-  if (S.final && prio.length) bot(`<b>Antes de postularte, te recomiendo corregir esto:</b><ul>${prio.map(m => `<li>${e(m.msg)}${porQue(m.clave)}</li>`).join("")}</ul>`, "", "wow");
-  const resto = r.mejoras.filter(m => !(S.final && prio.includes(m)));
-  if (resto.length) bot(`🔧 <b>Mejoras puntuales</b>, de la más importante a la menos:<ul>${resto.slice(0, 12).map(m => `<li>${e(m.msg)}${m.cita ? `<span class="cv-quote">«${e(m.cita)}»</span>` : ""}${porQue(m.clave)}</li>`).join("")}</ul>`, "", "piensa");
+  const prio = r.mejoras.filter(m => m.danger);
+  if (S.final && prio.length) bot(`<b>Antes de postularte, te recomiendo corregir esto:</b><ul>${prio.map(m => `<li>${e(m.msg)}</li>`).join("")}</ul>`, "", "wow");
+  else if (!S.final) bot(r.score >= 75 ? "¡Buen CV! 🙌 Esto es lo que encontré:" : "Revisé tu CV con los mismos criterios que usa un reclutador. Con honestidad, esto es lo que encontré:", "", r.score >= 75 ? "fiesta" : "feliz");
+  bloque(qaHTML(r, { titulo: "📊 Calificación de tu CV" }));
   if (r.match && reqsDe(v).length) bot(matchHTML(r.match, true));
   const ap = aprendiste(); if (ap) bloque(ap);
   if (!S.final) {
@@ -1283,7 +1231,7 @@ STEPS.rev_res = { bloque: "Resultado", run() {
     ctl.appendChild(navegacion());
     return;
   }
-  if (!prio.length && r.score >= 70) { bot(`¡Tu CV quedó muy bien, ${nom()}! 🙌 Ya estás listo(a) para postularte.`, "", "fiesta"); if (vez("confetiFinal")) setTimeout(confeti, 600); }
+  if (!prio.length && r.score >= 75) { bot(`¡Tu CV quedó muy bien, ${nom()}! 🙌 Ya estás listo(a) para postularte.`, "", "fiesta"); if (vez("confetiFinal")) setTimeout(confeti, 600); }
   if (v) return postularUI(v);
   bot("¿A qué vacante te quieres postular?");
   if (!tarjetasVacantes(x => { S.vacId = idDe(x); S.eco = x.puesto; go("post"); })) bot("Por ahora no hay vacantes activas. Únete al canal de WhatsApp de Bolsa de Trabajo para enterarte primero.");
