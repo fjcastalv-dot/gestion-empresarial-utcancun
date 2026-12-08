@@ -1,6 +1,7 @@
 [
  "README.md",
  "css/styles.css",
+ "cv/banco-cv.js",
  "cv/cesar-victor.css",
  "cv/cesar-victor.js",
  "cv/generar-docx.js",
