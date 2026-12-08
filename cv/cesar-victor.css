@@ -388,3 +388,60 @@
   .cv-hero{padding:12px}.cv-hero .cv-av.hero{width:96px;height:96px}
 }
 @media (max-height:560px){.cv-prog{display:none}.cv-legal{display:none}.cv-foot{padding:0;border:0}}
+
+/* ---------- Computadora: ventana amplia con columna del personaje ---------- */
+.cv-side{display:none}
+@media (min-width:1100px) and (min-height:600px){
+  .cv-panel{width:min(1060px,calc(100vw - 48px));height:min(920px,calc(100dvh - 32px));display:grid;
+    grid-template-columns:270px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
+  .cv-head{grid-column:1/-1}
+  .cv-head .cv-av.big{display:none}
+  .cv-prog{display:none!important}
+  .cv-side{display:flex;flex-direction:column;align-items:center;gap:12px;grid-column:1;grid-row:2/5;padding:24px 20px;overflow:auto;
+    background:linear-gradient(180deg,#FFF6EC,#FFFDF9 55%);border-right:1px solid var(--line)}
+  .cv-side .cv-av.side{width:190px;height:190px;--sw:3.6px;margin:-6px 0 -8px;animation:cvFloat 3.4s ease-in-out infinite}
+  .cv-side .cv-av.side.habla{animation:cvHop .6s var(--ease),cvFloat 3.4s ease-in-out .6s infinite}
+  .cv-side-dice{position:relative;margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-size:.9rem;font-weight:600;text-align:center;color:var(--ink);box-shadow:0 6px 14px -10px rgba(26,38,64,.4)}
+  .cv-side-dice::before{content:"";position:absolute;top:-7px;left:50%;width:12px;height:12px;background:#fff;border-left:1px solid var(--line);border-top:1px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+  #cvSideProg{width:100%}
+  .cv-side-pct{display:flex;justify-content:space-between;font-size:.82rem;font-weight:700;margin-top:6px}
+  .cv-side-pct b{color:var(--green-ink)}
+  .cv-side-bar{height:7px;border-radius:99px;background:var(--band);margin:6px 0 10px;overflow:hidden}
+  .cv-side-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green),var(--green-ink));transition:width .6s var(--ease)}
+  .cv-side-steps{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+  .cv-side-steps li{display:flex;align-items:center;gap:10px;font-size:.86rem;color:var(--muted);padding:5px 8px;border-radius:10px}
+  .cv-side-steps li span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--band);font-size:.78rem;flex:none;filter:grayscale(1);opacity:.75}
+  .cv-side-steps li.done{color:var(--ink)}.cv-side-steps li.done span{background:var(--green-ink);color:#fff;filter:none;opacity:1;font-weight:700}
+  .cv-side-steps li.cur{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 0 0 1.5px var(--green)}.cv-side-steps li.cur span{background:var(--mist);filter:none;opacity:1}
+  .cv-side-feat{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px;font-size:.88rem}
+  .cv-side-feat li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+  .cv-body{grid-column:2;grid-row:2;padding:22px 28px 0}
+  .cv-dock{grid-column:2;grid-row:3;padding:12px 28px}
+  .cv-foot{grid-column:2;grid-row:4;padding-left:28px;padding-right:28px}
+  /* En pantalla grande el personaje vive en la columna: se quitan las caritas pequeñas */
+  .cv-msg .cv-av{display:none}
+  .cv-msg{max-width:86%}
+  .cv-bub{font-size:1rem;padding:12px 16px}
+  .cv-hero .cv-av.hero{display:none}
+  .cv-ctl{padding:16px}
+  /* Vacantes más grandes */
+  .cv-vmini .cv-vac{flex:0 0 calc(50% - 5px);grid-template-columns:72px 1fr}
+  .cv-vmini .cv-vac img,.cv-vmini .cv-vac-ph{width:72px;height:72px}
+  .cv-vmini h4,.cv-vac h4{font-size:.98rem}
+  .cv-vacs{grid-template-columns:1fr 1fr}
+  .cv-vac{grid-template-columns:84px 1fr}
+  .cv-vac img,.cv-vac-ph{width:84px;height:84px}
+  .cv-opts.cards{grid-template-columns:1fr 1fr}
+  .cv-opts.cards.col{grid-template-columns:1fr 1fr}
+  .cv-preview{padding:26px 30px}
+  .cvv-doc{font-size:13.5px}
+  .cv-tip{min-height:130px}
+}
+@media (min-width:1100px) and (min-height:600px){
+  .cv-head{padding:14px 20px}.cv-head b{font-size:1.25rem}
+}
+@media (min-width:1100px) and (min-height:600px) and (max-height:880px){
+  .cv-side{padding:14px 18px;gap:8px}
+  .cv-side .cv-av.side{width:140px;height:140px}
+  .cv-side-steps{gap:1px}.cv-side-steps li{padding:3px 8px;font-size:.82rem}.cv-side-steps li span{width:22px;height:22px}
+}

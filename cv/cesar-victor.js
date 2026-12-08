@@ -82,6 +82,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <header class="cv-head">${avatar("feliz", "big")}<div><b id="cvTitle">Carlos Veraza</b><small id="cvStatus"><i class="cv-online"></i><span>Asistente de CV · UT Cancún</span></small></div>
     <button class="cv-x cv-home" type="button" id="cvHome" aria-label="Ir al menú principal" title="Menú principal">${ICON.home}</button>
     <button class="cv-x" type="button" id="cvClose" aria-label="Cerrar el asistente" title="Cerrar">${ICON.x}</button></header>
+  <aside class="cv-side" id="cvSide" aria-hidden="true">${avatar("saluda", "side")}<p class="cv-side-dice" id="cvSideDice">¡Hola! Estoy para ayudarte.</p><div id="cvSideProg"></div></aside>
   <div class="cv-prog" id="cvProg"><div class="lbl"><span id="cvBlock"></span><span id="cvPct"></span></div>
     <ol class="cv-steps" id="cvSteps" aria-hidden="true"></ol>
     <div class="bar" role="progressbar" aria-labelledby="cvBlock" aria-valuemin="0" aria-valuemax="100" id="cvBarWrap"><i id="cvBar"></i></div></div>
@@ -94,7 +95,9 @@ document.querySelectorAll(".cv-invite .cv-av").forEach(a => { a.innerHTML = CARA
 const $ = id => document.getElementById(id);
 const panel = $("cvPanel"), fab = $("cvFab"), body = $("cvBody"), msgs = $("cvMsgs"), ctl = $("cvCtl"), dock = $("cvDock");
 const headAv = panel.querySelector(".cv-head .cv-av");
-const animo = m => { headAv.dataset.mood = m; };
+const sideAv = panel.querySelector(".cv-side .cv-av");
+const DICE = { feliz: "Te escucho 🙂", saluda: "¡Hola! Estoy para ayudarte.", guino: "Tengo un tip para ti 😉", piensa: "Hmm… revisemos esto juntos.", wow: "¡Ojo con ese dato!", fiesta: "¡Eso es! ¡Excelente! 🎉" };
+const animo = m => { headAv.dataset.mood = m; if (sideAv.dataset.mood !== m) { sideAv.dataset.mood = m; $("cvSideDice").textContent = DICE[m] || ""; } };
 
 /* ---------------- Bloques y progreso ---------------- */
 const BLOQUES_CREAR = ["Sobre ti", "Educación", "Requisitos", "Experiencia", "Proyectos", "Habilidades blandas", "Habilidades", "Contacto", "Perfil", "Tu CV"];
@@ -103,12 +106,15 @@ const ICONO_BLOQUE = { "Sobre ti": "👋", "Educación": "🎓", "Requisitos": "
 function progreso(bloque) {
   const crear = BLOQUES_CREAR.includes(bloque), rev = BLOQUES_REV.includes(bloque);
   $("cvProg").hidden = !(crear || rev);
-  if (!crear && !rev) return;
+  if (!crear && !rev) { $("cvSideProg").innerHTML = `<ul class="cv-side-feat"><li>✍️ Crea tu CV paso a paso</li><li>🔍 Revisa tu PDF</li><li>🎯 Prepárate para una vacante</li></ul>`; return; }
   const L = crear ? BLOQUES_CREAR.filter(b => b !== "Requisitos" || reqsDe(vac()).length) : BLOQUES_REV;
   const i = Math.max(0, L.indexOf(bloque)), p = Math.round(((i + 1) / L.length) * 100);
   $("cvBlock").textContent = `${ICONO_BLOQUE[bloque] || ""} ${bloque} · ${i + 1} de ${L.length}`; $("cvPct").textContent = p + "%";
   $("cvSteps").innerHTML = L.map((b, k) => `<li class="${k < i ? "done" : k === i ? "cur" : ""}" title="${e(b)}">${k < i ? "✓" : ICONO_BLOQUE[b]}</li>`).join("");
   $("cvBar").style.setProperty("--p", p + "%"); $("cvBarWrap").setAttribute("aria-valuenow", p);
+  // Columna lateral (solo se ve en computadora): avance por secciones con nombre
+  $("cvSideProg").innerHTML = `<div class="cv-side-pct"><span>${crear ? "Tu CV" : "Revisión"}</span><b>${p}%</b></div><div class="cv-side-bar"><i style="width:${p}%"></i></div>
+    <ol class="cv-side-steps">${L.map((b, k) => `<li class="${k < i ? "done" : k === i ? "cur" : ""}"><span>${k < i ? "✓" : ICONO_BLOQUE[b]}</span>${e(b)}</li>`).join("")}</ol>`;
 }
 
 /* ---------------- Mensajes con «escribiendo…» ---------------- */
@@ -142,7 +148,7 @@ function bot(html, cls = "", mood = "") {
   msgs.insertAdjacentHTML("beforeend", `<div class="cv-msg bot ${cls}">${avatar(mood || "feliz")}<div class="cv-bub"><span class="cv-dots" aria-hidden="true"><i></i><i></i><i></i></span></div></div>`);
   const el = msgs.lastElementChild, bub = el.lastElementChild;
   const t = turno(msgs.querySelectorAll(".cv-msg.bot").length > 1 ? 330 : 480);
-  const mostrar = () => { if (g !== gen) return; bub.innerHTML = html; el.classList.add("in"); if (mood) animo(mood); abajo(); };
+  const mostrar = () => { if (g !== gen) return; bub.innerHTML = html; el.classList.add("in"); if (mood) animo(mood); sideAv.classList.remove("habla"); void sideAv.offsetWidth; sideAv.classList.add("habla"); abajo(); };
   if (t) { setTimeout(mostrar, t); escribiendo(); } else mostrar();
   return el;
 }
