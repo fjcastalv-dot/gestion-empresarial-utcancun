@@ -22,13 +22,19 @@ function estructura(cv, vacante) {
   const contacto = [cv.ciudad, cv.tel, cv.correo, cv.link].filter(Boolean).join(" | ");
   const encabezado = { nombre: cv.nombreCompleto || "", objetivo: cv.objetivo || "", contacto };
 
-  // Experiencia: con palabras clave de la vacante primero
+  // Experiencia: actividades con palabras clave de la vacante primero
   let exps = (cv.experiencias || []).filter(e => e.puesto || e.empresa).map(e => {
     let acts = (e.acts || []).filter(Boolean);
     if (claves.length) acts = acts.slice().sort((a, b) => contieneClave(b, claves) - contieneClave(a, claves));
     return { ...e, acts };
   });
-  if (claves.length) exps.sort((a, b) => contieneClave([b.puesto, ...b.acts].join(" "), claves) - contieneClave([a.puesto, ...a.acts].join(" "), claves));
+  // Orden de reclutador: el trabajo actual primero y luego del más reciente al más antiguo (por fecha de término y de inicio).
+  // Con una vacante solo se reordenan las actividades dentro de cada trabajo, nunca los trabajos.
+  const mes = f => f && f.y ? f.y * 12 + (f.m || 1) : 0;
+  exps = exps.map((e, i) => ({ e, i })).sort((a, b) => {
+    const fa = a.e.actual ? 1e7 : mes(a.e.fin), fb = b.e.actual ? 1e7 : mes(b.e.fin);
+    return (fb - fa) || (mes(b.e.ini) - mes(a.e.ini)) || (a.i - b.i);
+  }).map(x => x.e);
   const hayEstadia = exps.some(e => /estad[ií]a|pr[aá]ctica/i.test(e.puesto + " " + e.empresa));
 
   const S = {};
