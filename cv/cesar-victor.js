@@ -264,6 +264,15 @@ function formulario(html, { onSig, textoSig, ejemplo, extra } = {}) {
   f.addEventListener("input", () => { const p = f.querySelector("[data-err]"); if (p.textContent) p.textContent = ""; });
   return f;
 }
+/* Bloquea si hay palabras sin acento y ofrece corregirlas con un toque */
+function pedirAcentos(f, el) {
+  const ac = R.acentos(el.value); if (!ac.length) return false;
+  err(f, `Revisa los acentos antes de seguir: ${ac.slice(0, 3).map(a => `«${a.mal}» → «${a.bien}»`).join(", ")}. Un CV sin faltas da muy buena impresión. ✨`);
+  const p = f.querySelector("[data-err]");
+  p.insertAdjacentHTML("beforeend", ` <button type="button" class="cv-fix" data-acc-fix>Corregir acentos</button>`);
+  p.querySelector("[data-acc-fix]").addEventListener("click", () => { el.value = R.corregirAcentos(el.value); el.dispatchEvent(new Event("input")); err(f, ""); el.focus(); });
+  return true;
+}
 const err = (f, m) => { const p = f.querySelector("[data-err]"); p.textContent = m; if (m) { p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake"); p.scrollIntoView({ block: "nearest", behavior: reduce() ? "auto" : "smooth" }); animo("piensa"); } };
 /* Aviso que se muestra una sola vez: si el estudiante vuelve a presionar Continuar con el mismo valor, avanza. */
 function avisoUnaVez(f, clave, valor, msg) {
@@ -464,16 +473,27 @@ function perfilAuto() {
   const top = Object.entries(cuenta).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
   const idi = (c.idiomas || []).find(i => !/^esp/i.test(i.idioma) && !/^A[12]$/.test(i.nivel));
   const idiTxt = idi ? `${idi.idioma.toLowerCase()} ${/^[ABC][12]$/.test(idi.nivel) ? "nivel " : ""}${idi.nivel}` : "";
-  if (top.length) p += `, con ${conExp ? "experiencia en el uso de" : "manejo de"} ${lista(top)}${idiTxt ? ", además de " + idiTxt : ""}`;
-  else if (idiTxt) p += `, con ${idiTxt}`;
-  p += ".";
+  // Con experiencia laboral: abre con el puesto más reciente y los años de experiencia
+  const conFecha = exps.filter(x => x.ini);
+  if (c.situacion === "Con experiencia laboral" && conFecha.length) {
+    const reciente = conFecha.slice().sort((a, b) => (b.actual ? 1e6 : num(b.fin)) - (a.actual ? 1e6 : num(a.fin)))[0];
+    const meses = num(HOY) - Math.min(...conFecha.map(x => num(x.ini)));
+    const anios = Math.max(1, Math.round(meses / 12));
+    p = `${reciente.puesto} con ${anios} ${anios === 1 ? "año" : "años"} de experiencia y formación de ${prog} por la UT Cancún.`;
+    if (top.length) p += ` Domino ${lista(top)}${idiTxt ? ` y hablo ${idiTxt}` : ""}.`;
+    else if (idiTxt) p += ` Hablo ${idiTxt}.`;
+  } else {
+    if (top.length) p += `, con ${conExp ? "experiencia en el uso de" : "manejo de"} ${lista(top)}${idiTxt ? ", además de " + idiTxt : ""}`;
+    else if (idiTxt) p += `, con ${idiTxt}`;
+    p += ".";
+  }
   const bl = (c.blandas || []).filter(b => b.ej).slice(0, 2).map(b => b.h.toLowerCase());
   if (bl.length) p += ` Destaco en ${lista(bl)}.`;
   const vineta = [...exps.flatMap(x => x.acts || []), ...c.proyectos.flatMap(p => (p.logro || "").split("\n"))].map(s => s.trim()).find(l => R.tieneDato(l) && R.words(l).length <= 22);
   if (vineta) p += " " + vineta.replace(/\.$/, "") + ".";
   // «Analista de capacitación» → «analista de capacitación»; «Customer Experience» se respeta
   const minus = t => /[A-ZÁÉÍÓÚÑ]/.test(t.slice(1)) ? t : t.charAt(0).toLowerCase() + t.slice(1);
-  const meta = v ? `${minus(v.puesto)} en ${v.empresa.replace(/\s*\(.*?\)/g, "")}` : (c.objetivo ? minus(c.objetivo) : "");
+  const meta = v ? `${minus(v.puesto)} en ${v.empresa.replace(/\s*\(.*?\)/g, "")}` : (c.objetivo && !R.objetivoVago(c.objetivo) ? minus(c.objetivo) : "");
   if (meta && R.words(p).length < 48) p += ` Busco aportar como ${meta}.`;
   return p;
 }
@@ -520,7 +540,7 @@ function qaHTML(q, { titulo, editable = false } = {}) {
 }
 /* Todo lo que escribió el estudiante (para ortografía) */
 function textosAlumno(c = S.cv) {
-  return [c.objetivo, c.perfilEditado ? c.perfil : "", ...c.experiencias.flatMap(x => [x.puesto, ...(x.acts || [])]), ...c.proyectos.flatMap(p => [p.nombre, p.desc, p.logro]),
+  return [c.objetivo, c.perfilEditado ? c.perfil : "", ...c.experiencias.flatMap(x => [x.puesto, x.empresa, ...(x.acts || [])]), ...(c.idiomas || []).map(i => i.idioma), ...c.proyectos.flatMap(p => [p.nombre, p.desc, p.logro]),
     ...(c.blandas || []).map(b => b.ej), ...(c.estudios || []).map(x => x.titulo), ...(c.certs || []).map(x => x.nombre)].filter(Boolean);
 }
 function corregirTodo() {
@@ -545,8 +565,8 @@ function consejosEntrevista() {
   if (v) {
     out.push({ ic: "🏢", t: `Investiga a ${v.empresa}`, d: `Antes de la entrevista revisa qué hace ${v.empresa}, sus valores y por qué te interesa la vacante de ${v.puesto}.` });
     reqsDe(v).forEach(({ r }) => {
-      if (S.req[r] === "no") out.push({ ic: "🧩", t: `Si te preguntan por «${R.limpiaReq(r)}»`, d: "Di con honestidad que aún no lo dominas y qué estás haciendo para aprenderlo (un curso, práctica, un proyecto)." });
-      else if (S.req[r] === "poco") out.push({ ic: "🟡", t: `Sobre «${R.limpiaReq(r)}»`, d: `Explica dónde lo usaste${S.donde[r] ? " («" + S.donde[r] + "»)" : ""} y hasta dónde llegas. La honestidad suma.` });
+      if (S.req[r] === "no") out.push({ ic: "🧩", t: `Si te preguntan por «${R.recorta(R.limpiaReq(r))}»`, d: "Di con honestidad que aún no lo dominas y qué estás haciendo para aprenderlo (un curso, práctica, un proyecto)." });
+      else if (S.req[r] === "poco") out.push({ ic: "🟡", t: `Sobre «${R.recorta(R.limpiaReq(r))}»`, d: `Explica dónde lo usaste${S.donde[r] ? " («" + S.donde[r] + "»)" : ""} y hasta dónde llegas. La honestidad suma.` });
     });
   }
   const idi = (c.idiomas || []).find(i => !/^esp/i.test(i.idioma) && !/^A[12]$/.test(i.nivel));
@@ -654,7 +674,7 @@ async function leerDocx(file) {
   const imagenes = /<w:drawing|<w:pict|<v:imagedata/.test(xml);
   const pagApp = app && +((app.match(/<Pages>(\d+)<\/Pages>/) || [])[1] || 0);
   const palabras = lineas.join(" ").split(/\s+/).length;
-  return { texto: lineas.join("\n"), lineas, paginas: pagApp || Math.max(1, Math.ceil(palabras / 450)), imagenes, columnas: cols || tablas };
+  return { word: true, texto: lineas.join("\n"), lineas, paginas: pagApp || Math.max(1, Math.ceil(palabras / 450)), imagenes, columnas: cols || tablas };
 }
 
 /* ---------------- Descarga del .docx ---------------- */
@@ -682,7 +702,7 @@ const exp = i => (S.cv.experiencias[i] ||= { puesto: "", empresa: "", ciudad: ""
 const proy = i => (S.cv.proyectos[i] ||= { nombre: "", desc: "", logro: "" });
 
 /* Paso de texto simple. limpiar: normaliza la escritura; aviso: advertencia que se puede pasar con un segundo clic */
-function pasoTexto(bloque, { msg, label, get, set, ph, sig, ayuda, opcional, validar, aviso, limpiar, ejemplo, type, mood }) {
+function pasoTexto(bloque, { msg, label, get, set, ph, sig, ayuda, opcional, validar, aviso, limpiar, ejemplo, type, mood, revisaAcentos }) {
   return { bloque, run(i) {
     bot(typeof msg === "function" ? msg(i) : msg, "", mood || "");
     formulario(campo(label, inTxt("v", get(i), { ph, type }), ayuda), { ejemplo, onSig(f) {
@@ -690,6 +710,7 @@ function pasoTexto(bloque, { msg, label, get, set, ph, sig, ayuda, opcional, val
       if (!v && !opcional) return err(f, "Escribe tu respuesta para continuar.");
       if (v && limpiar) v = limpiar(v);
       const m = validar && v ? validar(v) : ""; if (m) return err(f, m);
+      if (v && revisaAcentos && pedirAcentos(f, f.elements.v)) return;
       const a = aviso && v ? aviso(v, i) : ""; if (a && avisoUnaVez(f, "a", v, a)) return;
       set(v, i); if (v) S.eco = v; go(typeof sig === "function" ? sig(i, v) : sig);
     } });
@@ -776,9 +797,10 @@ STEPS.vac_resumen = { bloque: "Requisitos", run() {
 
 /* ---- Bloque 1 · Sobre ti ---- */
 STEPS.b1_nombre = pasoTexto("Sobre ti", { msg: "¿Cuál es tu nombre completo, tal como quieres que aparezca en tu CV?", label: "Nombre completo",
-  get: () => S.cv.nombreCompleto || S.nombre, set: v => { S.cv.nombreCompleto = v; }, ph: "Nombre(s) y apellidos", sig: "b1_sit", limpiar: v => R.titulo(v),
+  get: () => S.cv.nombreCompleto || S.nombre, set: v => { S.cv.nombreCompleto = v; }, ph: "Nombre(s) y apellidos", sig: "b1_sit", limpiar: v => R.nombrePropio(v),
   validar: v => /\d|@|[#$%&*_=+<>\/\\]/.test(v) ? "Escribe solo tu nombre y apellidos, sin números ni símbolos." : (v.length > 70 ? "Tu nombre es muy largo; revisa que no tenga texto de más." : (v.split(/\s+/).some(w => w.length === 1 && !/^[yeYE]$/.test(w)) && v.split(/\s+/).length < 3 ? "Escribe tus apellidos completos, sin iniciales." : "")),
-  aviso: v => v.split(/\s+/).length < 2 ? "¿Agregas tus apellidos? Así te identifican las empresas. Si prefieres dejarlo así, toca «Continuar» otra vez." : "" });
+  aviso: v => v.split(/\s+/).length < 2 ? "¿Agregas tus apellidos? Así te identifican las empresas. Si prefieres dejarlo así, toca «Continuar» otra vez."
+    : v.split(/\s+/).length === 2 ? `¿«${v.split(/\s+/)[1]}» es tu apellido? Si escribiste dos nombres, agrega también tus apellidos. Si está bien, toca «Continuar» otra vez.` : "" });
 STEPS.b1_sit = { bloque: "Sobre ti", run() {
   bot("¿En qué situación estás ahora?");
   const IC = { "Estudiante": "📚", "En estadía": "🏢", "Egresado(a) reciente": "🎓", "Con experiencia laboral": "💼" };
@@ -798,6 +820,7 @@ STEPS.b1_obj = { bloque: "Sobre ti", run() {
     const t = f.elements.v.value.trim();
     if (!t && v) { S.eco = v.puesto; return go("b2_carrera"); }
     if (!t) return err(f, vs.length ? "Toca una vacante o escribe el puesto que buscas." : "Escribe el puesto o área que te gustaría.");
+    if (R.objetivoVago(t)) return err(f, "Te entiendo, a veces aún no lo tenemos claro 🙂 Pero «" + t + "» no le dice nada a una empresa. Escribe un puesto o un área concreta, por ejemplo: «Auxiliar de mercadotecnia», «Ventas» o «Recepción de hotel».");
     if (v && R.norm(t) !== R.norm(v.puesto)) { S.vacId = ""; S.req = {}; S.donde = {}; }
     S.cv.objetivo = t.charAt(0).toUpperCase() + t.slice(1); S.eco = S.cv.objetivo; go("b2_carrera");
   } });
@@ -882,7 +905,7 @@ STEPS.b2_est = { bloque: "Educación", run(i) {
 STEPS.req = { bloque: "Requisitos", run(i) {
   const rs = reqsDe(vac()); if (!rs[i]) return go(trasReqs());
   const { r, tipo } = rs[i];
-  bot(`<span class="cv-reqn">Requisito ${i + 1} de ${rs.length}</span>La vacante pide <b>${e(R.limpiaReq(r))}</b>${tipo === "deseable" ? " (deseable)" : ""}. ¿Lo tienes?`, "", "piensa");
+  bot(`<span class="cv-reqn">Requisito ${i + 1} de ${rs.length}</span>La vacante pide <b>${e(R.recorta(R.limpiaReq(r), 90))}</b>${tipo === "deseable" ? " (deseable)" : ""}. ¿Lo tienes?`, "", "piensa");
   botones([["✅ Sí", "si"], ["🟡 Un poco", "poco"], ["⏳ Todavía no", "no"]], (a, t) => {
     S.req[r] = a; S.eco = t.replace(/^\S+\s/, "");
     if (a === "no") { leccion("todaviaNo"); S.flash = `¡Gracias por tu honestidad! No lo pondremos en tu CV, pero al final te doy ideas para prepararte.${porQue("todaviaNo")}`; S.flashMood = "feliz"; go(i + 1 < rs.length ? "req:" + (i + 1) : trasReqs()); }
@@ -914,12 +937,12 @@ STEPS.b3_intro = { bloque: "Experiencia", run() {
   });
   ctl.appendChild(navegacion());
 } };
-STEPS.b3_puesto = pasoTexto("Experiencia", { msg: "¿Cuál era tu puesto? Si fue tu estadía, escribe el área.", label: "Puesto", get: i => exp(i).puesto, ph: "Ejemplo: Estadía en Recursos Humanos",
+STEPS.b3_puesto = pasoTexto("Experiencia", { revisaAcentos: true, msg: "¿Cuál era tu puesto? Si fue tu estadía, escribe el área.", label: "Puesto", get: i => exp(i).puesto, ph: "Ejemplo: Estadía en Recursos Humanos",
   limpiar: v => v.charAt(0).toUpperCase() + v.slice(1),
   validar: v => R.EMAIL_RX.test(v) || /\d{7,}/.test(v.replace(/\s/g, "")) ? "Escribe solo el nombre del puesto." : "",
   aviso: v => R.words(v).length > 9 ? "Parece una descripción de actividades. Aquí va solo el nombre del puesto (las actividades te las pido después). Toca «Continuar» otra vez si así lo quieres." : "",
   set: (v, i) => { exp(i).puesto = v; if (/estad[ií]a|pr[aá]ctica/i.test(v) && vez("estadia")) S.flash = "¡Tu estadía cuenta como experiencia real! 💼 Vamos a contarla como se merece."; }, sig: i => "b3_empresa:" + i });
-STEPS.b3_empresa = pasoTexto("Experiencia", { msg: "¿En qué empresa o lugar?", label: "Empresa o lugar", get: i => exp(i).empresa, limpiar: v => R.titulo(v),
+STEPS.b3_empresa = pasoTexto("Experiencia", { revisaAcentos: true, msg: "¿En qué empresa o lugar?", label: "Empresa o lugar", get: i => exp(i).empresa, limpiar: v => R.titulo(v),
   validar: v => R.EMAIL_RX.test(v) || /https?:|www\./i.test(v) || /\d{7,}/.test(v.replace(/\s/g, "")) ? "Escribe solo el nombre de la empresa o lugar, sin correos, teléfonos ni enlaces." : "",
   aviso: (v, i) => R.norm(v) === R.norm(exp(i).puesto) ? "El nombre de la empresa es igual al del puesto. ¿Es correcto? Toca «Continuar» otra vez si sí." : "", set: (v, i) => { exp(i).empresa = v; }, sig: i => "b3_ciudad:" + i });
 STEPS.b3_ciudad = pasoTexto("Experiencia", { msg: "¿En qué ciudad?", label: "Ciudad", get: i => exp(i).ciudad, limpiar: v => R.titulo(v, { lugares: true }),
@@ -958,6 +981,8 @@ STEPS.b3_acts = { bloque: "Experiencia", run(i) {
     if (new Set(ls.map(R.norm)).size < ls.length) return err(f, "Repetiste una actividad. Borra la línea duplicada.");
     const otra = S.cv.experiencias.find((o, k) => k !== i && (o.acts || []).some(a => ls.some(l => R.norm(l) === R.norm(a))));
     if (otra && avisoUnaVez(f, "d", ls.join("|"), `Una de estas actividades ya está en tu experiencia en ${otra.empresa}. Si de verdad la hiciste en ambos lugares, toca «Continuar» otra vez.`)) return;
+    if (pedirAcentos(f, f.elements.v)) return;
+    const cortada = ls.find(R.incompleta); if (cortada) return err(f, `La línea «${R.recorta(cortada, 50)}» parece cortada. Termina la idea antes de seguir.`);
     contarAlertas(ls, { actual: x.actual }); x.acts = ls;
     const d = ls.filter(R.tieneDato).length;
     S.eco = ls.length + (ls.length === 1 ? " actividad" : " actividades");
@@ -991,10 +1016,10 @@ STEPS.b4_si = { bloque: "Proyectos", run() {
   botones(ps.length ? [["Agregar otro proyecto", "si"], ["Continuar", "no"]] : [["Sí", "si"], ["No", "no"]], (o, t) => { S.eco = t; go(o === "si" ? "b4_nombre:" + ps.length : "bl_elige"); });
   ctl.appendChild(navegacion());
 } };
-STEPS.b4_nombre = pasoTexto("Proyectos", { msg: "¿Cómo se llama el proyecto?", label: "Nombre del proyecto", get: i => proy(i).nombre, limpiar: v => v.charAt(0).toUpperCase() + v.slice(1),
+STEPS.b4_nombre = pasoTexto("Proyectos", { revisaAcentos: true, msg: "¿Cómo se llama el proyecto?", label: "Nombre del proyecto", get: i => proy(i).nombre, limpiar: v => v.charAt(0).toUpperCase() + v.slice(1),
   validar: (v) => R.words(v).length > 14 ? "Escribe solo el nombre del proyecto; los detalles te los pido después." : "",
   aviso: (v, i) => S.cv.proyectos.some((p, k) => k !== i && R.norm(p.nombre) === R.norm(v)) ? "Ya tienes un proyecto con ese nombre. Si es otro, toca «Continuar» otra vez." : "", set: (v, i) => { proy(i).nombre = v; }, ph: "Ejemplo: Feria de emprendimiento UT 2026", sig: i => "b4_desc:" + i });
-STEPS.b4_desc = pasoTexto("Proyectos", { msg: "¿De qué trataba? (en una línea)", label: "De qué trataba", get: i => proy(i).desc, limpiar: R.oracion,
+STEPS.b4_desc = pasoTexto("Proyectos", { revisaAcentos: true, msg: "¿De qué trataba? (en una línea)", label: "De qué trataba", get: i => proy(i).desc, limpiar: R.oracion,
   aviso: (v, i) => R.norm(v) === R.norm(proy(i).nombre) ? "Repetiste el nombre del proyecto. Cuenta en una línea de qué se trataba. Toca «Continuar» otra vez si así lo quieres." : (R.words(v).length > 35 ? "Es un poco largo; intenta dejarlo en una línea. Toca «Continuar» otra vez si así lo quieres." : ""), set: (v, i) => { proy(i).desc = v; }, ph: "Ejemplo: Venta de productos ecológicos hechos por estudiantes", sig: i => "b4_logro:" + i });
 STEPS.b4_logro = { bloque: "Proyectos", run(i) {
   const p = proy(i);
@@ -1003,6 +1028,7 @@ STEPS.b4_logro = { bloque: "Proyectos", run(i) {
     const ls = f.elements.v.value.split("\n").map(R.oracion).filter(Boolean);
     if (!ls.length) return err(f, "Escribe al menos una línea.");
     if (ls.length > 2) return err(f, "Déjalo en 1 o 2 líneas.");
+    if (pedirAcentos(f, f.elements.v)) return;
     contarAlertas(ls, { actual: false }); p.logro = ls.join("\n"); S.eco = ls[0]; go("b4_otro:" + i);
   } });
   coachActividades(f.elements.v, { maxLineas: 2, actual: false });
@@ -1032,8 +1058,10 @@ STEPS.bl_elige = { bloque: "Habilidades blandas", run() {
   ctl.appendChild(d);
   const cnt = document.createElement("p"); cnt.className = "cv-sub"; ctl.appendChild(cnt);
   const contar = () => { const n = d.querySelectorAll('[aria-pressed="true"]').length; cnt.textContent = `${n} de ${CFG.maxBlandas} elegidas`; };
+  const orden1 = [...sel];   // el orden en que el estudiante las elige es el orden en que se le piden los ejemplos
   const f = formulario("", { onSig(f) {
-    const elegidas = [...d.querySelectorAll('[aria-pressed="true"]')].map(b => b.dataset.b);
+    const marcadas = [...d.querySelectorAll('[aria-pressed="true"]')].map(b => b.dataset.b);
+    const elegidas = [...orden1.filter(h => marcadas.includes(h)), ...marcadas.filter(h => !orden1.includes(h))];
     if (!elegidas.length) return err(f, "Elige al menos una. Todos tenemos alguna. 😉");
     S.cv.blandas = elegidas.map(h => (S.cv.blandas || []).find(b => b.h === h) || { h, ej: "" });
     S.eco = elegidas.join(", "); go("bl_ej:0");
@@ -1043,6 +1071,7 @@ STEPS.bl_elige = { bloque: "Habilidades blandas", run() {
     const on = b.getAttribute("aria-pressed") === "true", n = d.querySelectorAll('[aria-pressed="true"]').length;
     if (!on && n >= CFG.maxBlandas) return err(f, `Elige máximo ${CFG.maxBlandas}: las que mejor te describen.`);
     err(f, ""); b.setAttribute("aria-pressed", String(!on)); contar();
+    const h = b.dataset.b; if (on) orden1.splice(orden1.indexOf(h), 1); else orden1.push(h);
   });
   contar();
 } };
@@ -1059,7 +1088,8 @@ STEPS.bl_ej = { bloque: "Habilidades blandas", run(i) {
       const c = medir();
       const rep = S.cv.blandas.find((o, k) => k !== i && o.ej && R.norm(o.ej) === R.norm(v));
       if (rep && avisoUnaVez(f, "r", v, `Es el mismo ejemplo que usaste en «${rep.h}». Un ejemplo distinto para cada habilidad convence más. Toca «Continuar» otra vez si quieres dejarlo.`)) return;
-      if (c.nivel <= 1 && avisoUnaVez(f, "s", v, "Tu ejemplo aún es muy general. Usa las pistas de arriba para mejorarlo, o toca «Continuar» otra vez para dejarlo así.")) return;
+      if (c.nivel <= 1) return err(f, `Tu ejemplo todavía no demuestra tu ${b.h.toLowerCase()} 🙂 Cuéntame dónde pasó, qué hiciste tú y cómo terminó (las pistas de arriba te ayudan). Si no tienes un ejemplo, toca «Quitar esta habilidad».`);
+      if (pedirAcentos(f, f.elements.v)) return;
       c.tips.filter(x => !x.opcional).forEach(x => leccion(x.clave)); if (c.nivel < 3) leccion("star");
       b.ej = v; S.eco = v;
       if (c.nivel === 3) S.flash = c.star.dato ? "🏆 ¡Ejemplo de reclutador! Tiene situación, acción, resultado y hasta un dato." : "🏆 ¡Ejemplo de reclutador! Tiene situación, acción y resultado.";
@@ -1105,11 +1135,14 @@ STEPS.b5_idioma = { bloque: "Habilidades", run() {
   } });
   f.elements.niv.addEventListener("change", () => { f.querySelector("[data-cert]").hidden = f.elements.niv.value !== "__cert"; });
   f.querySelector("[data-addid]").addEventListener("click", () => {
-    const id = R.titulo(f.elements.id.value.trim()), nv = f.elements.niv.value === "__cert" ? f.elements.cert.value.trim() : f.elements.niv.value;
+    const id = R.idiomaPropio(f.elements.id.value.trim()), nv = f.elements.niv.value === "__cert" ? f.elements.cert.value.trim() : f.elements.niv.value;
     if (!id || !nv) return err(f, "Escribe el idioma y elige el nivel.");
     if (/^espa[ñn]ol$/i.test(id) && nv !== "Nativo") return err(f, "Si el español es tu lengua materna, no hace falta agregarlo.");
     if (S.cv.idiomas.some(x => R.norm(x.idioma) === R.norm(id))) return err(f, "Ya agregaste ese idioma.");
-    if (nv === "Nativo" && !/^espa/i.test(id) && avisoUnaVez(f, "n", id, `«Nativo» significa que el ${id.toLowerCase()} es tu lengua materna. Si lo aprendiste después, elige tu nivel (A1 a C2). Si es correcto, toca «Agregar idioma» otra vez.`)) return;
+    if (nv === "Nativo" && !/^espa/i.test(id) && !(f.elements.nat && f.elements.nat.checked)) {
+      if (!f.elements.nat) f.querySelector("[data-addid]").insertAdjacentHTML("beforebegin", `<label class="cv-check" data-nat><input type="checkbox" name="nat"> Sí, el ${e(id.toLowerCase())} es mi lengua materna (lo aprendí en casa desde niño o niña)</label>`);
+      return err(f, `«Nativo» significa que el ${id.toLowerCase()} es tu lengua materna. Si lo aprendiste en la escuela o en un curso, elige tu nivel (A1 a C2). Si de verdad es tu lengua materna, marca la casilla.`);
+    }
     S.cv.idiomas.push({ idioma: id, nivel: nv }); S.eco = `${id} (${nv})`;
     if (/^(B2|C1|C2)$/.test(nv) || f.elements.niv.value === "__cert") S.flash = `¡Un ${id.toLowerCase()} ${nv} suma muchísimo! 🌎 Prepárate: pueden hacerte parte de la entrevista en ese idioma.`;
     pintar();
@@ -1149,7 +1182,7 @@ STEPS.b6_correo = { bloque: "Contacto", run() {
   bot("¿Cuál es tu correo? ✉️");
   const f = formulario(campo("Correo", inTxt("v", S.cv.correo, { type: "email", ph: "nombre.apellido@gmail.com", ac: "email" })), { onSig(f) {
     const v = f.elements.v.value.trim().toLowerCase(); if (!R.EMAIL_RX.test(v) || v.match(R.EMAIL_RX)[0] !== v) return err(f, "Revisa tu correo: debe verse como nombre@dominio.com");
-    const sug = R.correoSugerido(v); if (sug && avisoUnaVez(f, "c", v, `¿Quisiste decir ${sug}? Toca la sugerencia o «Continuar» otra vez si tu correo es correcto.`)) return;
+    const sug = R.correoSugerido(v); if (sug) return err(f, `Parece que tu correo tiene un error: ¿es ${sug}? Toca «Usar este correo» o escríbelo de nuevo. Si está mal, las empresas no podrán responderte.`);
     if (/@(example|ejemplo|test|prueba)\./.test(v) || /^(correo|ejemplo|test|prueba|nombre|nombre\.apellido)@/.test(v)) return err(f, "Parece un correo de ejemplo. Escribe tu correo real.");
     if (R.correoPocoProfesional(v)) leccion("correo");
     S.cv.correo = v; S.eco = v; go("b6_link");
@@ -1194,6 +1227,7 @@ STEPS.b8_preview = { bloque: "Tu CV", run() {
     if (s) { S.cv.skills.push(s.dataset.addSkill); S.flash = `Listo, agregué «${e(s.dataset.addSkill)}» a tus habilidades. ✅`; S.flashMood = "feliz"; ultimo = ""; pintar(); }
     if (ev.target.closest("[data-acentos]")) { corregirTodo(); if (!S.cv.perfilEditado) S.cv.perfil = perfilAuto(); S.flash = "¡Listo! Corregí los acentos en todo tu CV. ✨"; S.flashMood = "fiesta"; ultimo = ""; pintar(); }
   });
+  if (q.score < 60 || q.faltas.length || q.sensibles.length) bot(`Puedes descargarlo cuando quieras. Solo te cuento: para postularte desde aquí tu CV necesita <b>al menos 60 puntos</b>, sin faltas de ortografía ni datos personales sensibles. Con los «Corregir» de arriba lo logras rápido. 😉`, "", "guino");
   if (v && reqsDe(v).length) bot(matchHTML(R.matchVacante(v, { texto: DX.textoPlano(S.cv, v), respuestas: S.req })));
   const ap = aprendiste(); if (ap) bloque(ap);
   const ed = document.createElement("p"); ed.className = "cv-sub"; ed.textContent = "¿Quieres editar algo?"; ctl.appendChild(ed);
@@ -1264,8 +1298,7 @@ STEPS.rev_res = { bloque: "Resultado", run() {
   const r = S.res, v = vac(); if (!r) { S.step = "rev_pdf"; return pintar(); }
   if (S.final) bot("<b>Revisión final</b> 🔍", "", "piensa");
   const prio = r.mejoras.filter(m => m.danger);
-  if (S.final && prio.length) bot(`<b>Antes de postularte, te recomiendo corregir esto:</b><ul>${prio.map(m => `<li>${e(m.msg)}</li>`).join("")}</ul>`, "", "wow");
-  else if (!S.final) bot(r.score >= 75 ? "¡Buen CV! 🙌 Esto es lo que encontré:" : "Revisé tu CV con los mismos criterios que usa un reclutador. Con honestidad, esto es lo que encontré:", "", r.score >= 75 ? "fiesta" : "feliz");
+  if (!S.final) bot(r.score >= 75 ? "¡Buen CV! 🙌 Esto es lo que encontré:" : "Revisé tu CV con los mismos criterios que usa un reclutador. Con honestidad, esto es lo que encontré:", "", r.score >= 75 ? "fiesta" : "feliz");
   bloque(qaHTML(r, { titulo: "📊 Calificación de tu CV" }));
   if (r.match && reqsDe(v).length) bot(matchHTML(r.match, true));
   const ap = aprendiste(); if (ap) bloque(ap);
@@ -1278,8 +1311,8 @@ STEPS.rev_res = { bloque: "Resultado", run() {
     ctl.appendChild(navegacion());
     return;
   }
-  if (!prio.length && r.score >= 75) { bot(`¡Tu CV quedó muy bien, ${nom()}! 🙌 Ya estás listo(a) para postularte.`, "", "fiesta"); if (vez("confetiFinal")) setTimeout(confeti, 600); }
-  if (v) return postularUI(v);
+  if (listoParaPostular(r).ok && r.score >= 75) { bot(`¡Tu CV quedó muy bien, ${nom()}! 🙌 Ya estás listo(a) para postularte.`, "", "fiesta"); if (vez("confetiFinal")) setTimeout(confeti, 600); }
+  if (v || !listoParaPostular(r).ok) return postularUI(v || { puesto: "una vacante", empresa: "" });
   bot("¿A qué vacante te quieres postular?");
   if (!tarjetasVacantes(x => { S.vacId = idDe(x); S.eco = x.puesto; go("post"); })) bot("Por ahora no hay vacantes activas. Únete al canal de WhatsApp de Bolsa de Trabajo para enterarte primero.");
   ctl.appendChild(navegacion({ extra: '<button class="cv-link" type="button" data-otro>Subir otro archivo</button>' }));
@@ -1287,7 +1320,29 @@ STEPS.rev_res = { bloque: "Resultado", run() {
 } };
 
 /* ---- Postulación (reutiliza postularHref de js/app.js) ---- */
+/* Candado amable: para postularse el CV necesita 60 puntos o más, sin faltas de ortografía ni datos graves */
+function listoParaPostular(r) {
+  if (!r) return { ok: false, sinRevision: true, motivos: [] };
+  const m = [];
+  if (r.score < 60) m.push(`Llegar a <b>60 puntos</b> (hoy tienes ${r.score}).`);
+  if ((r.faltas || []).length) m.push(`Corregir ${r.faltas.length === 1 ? "1 palabra" : r.faltas.length + " palabras"} sin acento: ${r.faltas.slice(0, 3).map(a => `«${e(a.mal)}» → «${e(a.bien)}»`).join(", ")}.`);
+  if ((r.sensibles || []).length) m.push(`Quitar ${r.sensibles.length === 1 ? "un dato personal" : "datos personales"} que no van en el CV (${r.sensibles.map(x => x.tipo === "dirección" ? "tu dirección" : e(x.texto)).join(", ")}).`);
+  r.mejoras.filter(x => x.danger && x.zona === "contacto").forEach(x => m.push(e(x.msg)));
+  return { ok: !m.length, motivos: m };
+}
 function postularUI(v) {
+  const chk = listoParaPostular(S.res);
+  if (!chk.ok) {
+    if (chk.sinRevision) bot(`Antes de postularte, déjame darle una última revisada a tu CV, ${nom()}. 🔍 Súbelo en PDF o Word y enseguida te digo si está listo.`, "", "guino");
+    else {
+      bot(`¡Ya casi, ${nom()}! 💪 Antes de postularte a <b>${e(v.puesto)}</b>, vamos a dejar tu CV listo. Las empresas reciben muchos CV, y no quiero que el tuyo se quede fuera por un detalle que se arregla rápido.`, "", "piensa");
+      bot(`Para desbloquear «Postularme» solo falta:<ul>${chk.motivos.map(x => `<li>${x}</li>`).join("")}</ul>Cuando lo corrijas, súbelo de nuevo y te dejo postularte. ¡Tú puedes! 🙌`, "", "guino");
+    }
+    const ops = [...(S.cv.nombreCompleto && S.terminado ? [["✍️ Corregir mi CV con Carlos", "editar"]] : []), ["📄 Subir mi CV corregido", "subir"]];
+    botones(ops, o => { if (o === "editar") { S.final = false; S.editando = ""; go("b8_preview"); } else { S.final = true; go("rev_pdf"); } }, { col: true });
+    ctl.appendChild(navegacion());
+    return;
+  }
   bot(`¿Listo(a) para dar el siguiente paso? ¡Postúlate a la vacante de <b>${e(v.puesto)}</b> en <b>${e(v.empresa)}</b>! 🚀`, "", "fiesta");
   const d = document.createElement("div"); d.style.display = "grid"; d.style.gap = "10px";
   d.innerHTML = `<p class="cv-note">📎 Importante: al abrirse tu correo, <b>adjunta tu CV en PDF</b> antes de enviarlo.</p>

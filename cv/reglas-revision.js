@@ -219,7 +219,7 @@ const ORTOGRAFIA = {
   planeacion: "planeación", supervision: "supervisión", relacion: "relación", tecnico: "técnico", tecnica: "técnica",
   basico: "básico", basica: "básica", ingles: "inglés", tambien: "también", analisis: "análisis", logistica: "logística",
   turistico: "turístico", telefono: "teléfono", electronico: "electrónico", area: "área", areas: "áreas",
-  numero: "número", academico: "académico", economico: "económico", pagina: "página", linea: "línea", dia: "día", dias: "días", mas: "más",
+  numero: "número", academico: "académico", economico: "económico", pagina: "página", tia: "tía", tio: "tío", tias: "tías", tios: "tíos", linea: "línea", dia: "día", dias: "días", mas: "más",
   estadia: "estadía", estadias: "estadías", practicas: "prácticas", tambien: "también", ademas: "además", despues: "después", rapido: "rápido", rapida: "rápida",
    huespedes: "huéspedes", huesped: "huésped", maquina: "máquina", maquinas: "máquinas",
   electrico: "eléctrico", electrica: "eléctrica", mecanico: "mecánico", mecanica: "mecánica", hidraulica: "hidráulica", neumatica: "neumática", metodo: "método", tecnologia: "tecnología",
@@ -263,6 +263,9 @@ function datosSensibles(text) {
       out.push({ texto: s.substr(i, p.length), tipo: p });
     }
   }
+  // Dirección completa en un renglón (calle, número, colonia, C.P.)
+  const dir = s.split(/\n/).find(l => /\d/.test(l) && /\b(direccion|domicilio|calle|colonia|c\.?\s?p\.?\s*\d{5}|codigo postal|supermanzana|fraccionamiento)\b|\bsm\.?\s?\d+|\bmz\.?\s?\d+/i.test(norm(l)));
+  if (dir) out.push({ texto: dir.trim().slice(0, 50), tipo: "dirección" });
   return out;
 }
 
@@ -325,7 +328,7 @@ const PRESENTE = { atiendo: "Atendí", coordino: "Coordiné", elaboro: "Elaboré
 const NO_VERBO = ["cafe", "comite", "bebe", "aqui", "alli", "asi", "ahi", "si", "mi", "tambien", "jabali", "mani", "aji", "rubi", "pure", "porque", "bufe", "fue", "ti", "que", "se", "te", "de", "le", "me", "ni", "y", "pie", "fe", "vi"];
 const IRREG_PASADO = ["hice", "di", "fui", "puse", "tuve", "propuse", "traje", "dije", "supe", "pude", "estuve", "vine", "conduje", "reduje", "produje", "traduje", "obtuve", "mantuve", "guie", "vi"];
 const SOLO_RESULTADO = ["logre", "consegui", "obtuve", "gane", "alcance"];
-const RESULTADO_RX = /\b(logr\w*|consegu\w*|obtuv\w*|gan(e|amos|o|aron)\b|alcanc\w*|aument\w*|reduj\w*|reduc\w*|mejor(e|o|amos|aron)\w*|duplic\w*|triplic\w*|ahorr\w*|evit\w*|resolv\w*|resuelt\w*|soluciona\w*|gracias a|lo que (permitio|ayudo|redujo|aumento|genero|logro)|permiti\w*|sin quejas|a tiempo|en tiempo|antes de|satisfech\w*|felicit\w*|reconoc\w*|recomend\w*|aprob\w*|adopt\w*|primer lugar|segundo lugar|tercer lugar|vend(i|imos|io)\w*|cerr(e|amos)\w*|terminamos|termine|entregu\w*|cumpl(i|imos)\w*|quedaron|quedo|regresaron|volvieron|crecio|crecimos|subio|bajo|recaud\w*|asistieron|participaron|acept\w*|contrat\w*|calificacion)\b/;
+const RESULTADO_RX = /\b(logr\w*|consegu\w*|obtuv\w*|gan(e|amos|o|aron)\b|alcanc\w*|aument\w*|reduj\w*|reduc\w*|mejor(e|o|amos|aron)\w*|duplic\w*|triplic\w*|ahorr\w*|evit\w*|resolv\w*|resuelt\w*|soluciona\w*|gracias a|lo que (permitio|ayudo|redujo|aumento|genero|logro)|permiti\w*|sin quejas|a tiempo|en tiempo|antes de|satisfech\w*|felicit\w*|reconoc\w*|recomend\w*|aprob\w*|adopt\w*|primer lugar|segundo lugar|tercer lugar|vend(i|imos|io)\w*|cerr(e|amos)\w*|terminamos|termine|entregu\w*|cumpl(i|imos)\w*|quedaron|quedo|regresaron|volvieron|crecio|crecimos|subio|bajo|recaud\w*|asistieron|participaron|acept\w*|contrat\w*|calificacion|super(e|o|amos|aron|ando)|meta|metas|increment\w*|gener(e|o|amos|aron)\w*|capt(e|o|amos|aron)|conversion\w*|ingresos|ventas|record|certific\w*|promovi\w*|ascend\w*|ascenso)\b/;
 const CONTEXTO_RX = /\b(en (mi|mis|la|el|los|las|un|una|nuestra|nuestro)|durante|cuando|mientras|al (organizar|atender|preparar|presentar|cubrir|cerrar|abrir)|estadia|escuela|universidad|clase|materia|proyecto|trabajo|empresa|hotel|tienda|negocio|restaurante|oficina|feria|evento|voluntariado|servicio social|practicas|temporada|congreso|concurso|torneo|club|iglesia|comunidad|recepcion|area|departamento)\b/;
 const ABSOLUTOS_RX = /\b(siempre|nunca|jamas|cualquier|cualquiera|todo tipo|en todo momento|todas las veces|todos los problemas|toda necesidad|sin excepcion)\b/;
 const AUTODESC_RX = /^(yo\s+)?(soy|me considero|me caracterizo|me describo|tengo (facilidad|capacidad|habilidad|gran|buena|mucha|excelente)|cuento con|poseo|me gusta|se me facilita|se me da|mi fortaleza|destaco por|me distingo)/;
@@ -360,10 +363,12 @@ function incompleta(texto) {
 /* Partes del método STAR en una frase */
 function analizarSTAR(texto) {
   const t = String(texto || "").trim(), n = norm(t), toks = t.toLowerCase().split(/[^a-záéíóúüñ]+/).filter(Boolean);
+  // Situación también con nombre propio de empresa o lugar («En Grupo Hotelero Caribe…», «Para Coca-Cola…») o con año
+  const lugarPropio = /\b(en|para|con|durante)\s+(el\s+|la\s+)?[A-ZÁÉÍÓÚÑ][\wáéíóúñ-]+/.test(t) || /\ben (19|20)\d{2}\b/.test(t);
   const pasado = toks.filter(w => { const k = norm(w); if (NO_VERBO.includes(k)) return false; return (/[éí]$/.test(w) && w.length >= 3) || IRREG_PASADO.includes(k) || ORTO_VERBOS[k]; });
   const accion = pasado.some(w => !SOLO_RESULTADO.includes(norm(w))) || toks.some(w => PRESENTE[norm(w)]);
   const plural = !accion && toks.some(w => /(amos|imos)$/.test(norm(w)) && w.length > 5);
-  return { situacion: CONTEXTO_RX.test(n), accion, resultado: RESULTADO_RX.test(n), dato: tieneDato(t), plural };
+  return { situacion: CONTEXTO_RX.test(n) || lugarPropio, accion, resultado: RESULTADO_RX.test(n), dato: tieneDato(t), plural };
 }
 
 /* Consejos para el ejemplo de una habilidad blanda.
@@ -461,7 +466,19 @@ function cambiarInicio(linea, verbo) {
 }
 
 /* ---------- Normalización de escritura ---------- */
-const MINUS = ["de", "del", "la", "las", "los", "y", "e", "en", "el", "a", "al", "por", "para", "con"];
+const MINUS = ["de", "del", "la", "las", "los", "y", "e", "en", "el", "a", "al", "por", "para", "con", "mi", "mis", "su", "sus", "tu"];
+/* Nombres propios comunes con acento (solo si se escribieron sin él) e idiomas */
+const NOMBRES_ACENTO = { maria: "María", jose: "José", jesus: "Jesús", andres: "Andrés", ramon: "Ramón", ruben: "Rubén", adrian: "Adrián", julian: "Julián", sebastian: "Sebastián", martin: "Martín",
+  ivan: "Iván", hector: "Héctor", oscar: "Óscar", cesar: "César", victor: "Víctor", raul: "Raúl", ines: "Inés", monica: "Mónica", veronica: "Verónica", sofia: "Sofía", lucia: "Lucía",
+  angeles: "Ángeles", efrain: "Efraín", joaquin: "Joaquín", agustin: "Agustín", fermin: "Fermín", nicolas: "Nicolás", tomas: "Tomás", matias: "Matías", simon: "Simón", ramirez: "Ramírez",
+  gonzalez: "González", rodriguez: "Rodríguez", hernandez: "Hernández", martinez: "Martínez", lopez: "López", perez: "Pérez", sanchez: "Sánchez", gomez: "Gómez", diaz: "Díaz", fernandez: "Fernández",
+  garcia: "García", jimenez: "Jiménez", vazquez: "Vázquez", alvarez: "Álvarez", gutierrez: "Gutiérrez", chavez: "Chávez", dominguez: "Domínguez", suarez: "Suárez", ruiz: "Ruiz", munoz: "Muñoz", nunez: "Núñez", ibanez: "Ibáñez", peña: "Peña", pena: "Peña" };
+function nombrePropio(s) { return titulo(s).split(" ").map(w => NOMBRES_ACENTO[w.toLowerCase()] && w === w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() ? NOMBRES_ACENTO[w.toLowerCase()] : w).join(" "); }
+const IDIOMAS_ACENTO = { ingles: "Inglés", frances: "Francés", aleman: "Alemán", portugues: "Portugués", japones: "Japonés", italiano: "Italiano", chino: "Chino", mandarin: "Mandarín", coreano: "Coreano", maya: "Maya", ruso: "Ruso", arabe: "Árabe", espanol: "Español", "lengua de senas mexicana": "Lengua de Señas Mexicana", lsm: "Lengua de Señas Mexicana" };
+const idiomaPropio = s => IDIOMAS_ACENTO[norm(s).trim()] || titulo(s);
+/* Objetivo vago («lo que sea», «de todo»…) */
+const OBJ_VAGO = /\b(lo que sea|lo que haya|cualquier( cosa| puesto| trabajo| area)?|de todo|no se|no lo se|algo de|ninguno|nada|lo que salga|donde sea|el que sea|x)\b/;
+const objetivoVago = s => OBJ_VAGO.test(norm(s)) || words(s).length < 1;
 const LUGARES = { "q.roo": "Q. Roo", "q.r.": "Q. Roo", "q. r.": "Q. Roo", cancun: "Cancún", merida: "Mérida", mexico: "México", "playa del carmen": "Playa del Carmen", "q. roo": "Q. Roo", "q roo": "Q. Roo", qroo: "Q. Roo", "quintana roo": "Quintana Roo", yucatan: "Yucatán", "ciudad de mexico": "Ciudad de México", cdmx: "CDMX", tulum: "Tulum", "isla mujeres": "Isla Mujeres", cozumel: "Cozumel", chetumal: "Chetumal", "puerto morelos": "Puerto Morelos" };
 function titulo(s, { lugares = false } = {}) {
   let t = String(s || "").replace(/\s+/g, " ").trim();
@@ -682,17 +699,21 @@ function evaluarCV(m) {
   const falt = m.faltanSecciones || [];
   add("Forma", "", 4, 4 - falt.length * 1.5, `No encontré ${falt.length === 1 ? "la sección" : "las secciones"} de ${falt.join(", ")}. Usa títulos claros para que te entiendan rápido.`, "Tu CV tiene títulos de sección claros.", { clave: "secciones" });
   const nwP = words(m.perfil || "").length;
-  add("Forma", "perfil", 4, !nwP ? 0 : nwP > 70 ? 2 : nwP < 18 ? 2.5 : GENERICAS.some(g => norm(m.perfil).includes(norm(g))) ? 3 : 4,
+  // Una frase «común» no cuenta si es una habilidad blanda que el CV demuestra con un ejemplo
+  const demostradas = bl.filter(b => b.ej).map(b => norm(b.h));
+  const generica = GENERICAS.find(g => norm(m.perfil).includes(norm(g)) && !demostradas.some(h => h.includes(norm(g)) || norm(g).includes(h)));
+  add("Forma", "perfil", 4, !nwP ? 0 : nwP > 70 ? 2 : nwP < 18 ? 2.5 : generica ? 3 : 4,
     !nwP ? "No encontré un perfil profesional. Dos o tres líneas que digan quién eres y qué ofreces ayudan mucho." : nwP > 70 ? `Tu perfil tiene ${nwP} palabras; déjalo en 2 o 3 líneas.` : nwP < 18 ? "Tu perfil es muy breve; cuenta en 2 o 3 líneas quién eres, qué sabes hacer y qué buscas." : "Tu perfil usa frases muy comunes; cámbialas por lo que sabes hacer.", "Tu perfil es claro y de buen tamaño.", { clave: "perfil" });
   const ac = acentos((m.alumno || []).join("\n"));
   add("Forma", "ortografia", 6, 6 - ac.length * 1.5, `Hay ${ac.length} ${ac.length === 1 ? "palabra" : "palabras"} sin acento: ${ac.slice(0, 3).map(a => `«${a.mal}» → «${a.bien}»`).join(", ")}.`, "No encontré palabras sin acento.", { acentos: ac.length > 0, clave: "ortografia" });
   const inc = [...lineas.map(x => ({ t: x.l, zona: x.zona })), ...bl.map((b, i) => ({ t: b.ej, zona: `blanda:${i}` })), ...pros.map(p => ({ t: p.desc, zona: "proyectos" }))].find(x => x.t && incompleta(x.t));
   add("Forma", inc ? inc.zona : "", 3, inc ? 0 : 3, `Hay una frase que parece cortada: «${inc ? inc.t : ""}».`, "Todas tus frases están completas.", { clave: "incompleta" });
   const sens = datosSensibles(m.texto || "");
-  add("Forma", "sensibles", 4, sens.length ? 0 : 4, `Encontré «${sens.length ? sens[0].texto : ""}». Ese dato personal no va en el CV.`, "No incluiste datos personales sensibles.", { danger: sens.length > 0, clave: "sensibles" });
+  add("Forma", "sensibles", 4, sens.length ? 0 : 4, sens.length === 1 ? `Encontré «${sens[0].texto}». Ese dato personal no va en el CV.` : `Encontré ${sens.length} datos personales que no van en el CV: ${sens.map(x => x.tipo === "dirección" ? "tu dirección" : `«${x.texto}»`).join(", ")}.`, "No incluiste datos personales sensibles.", { danger: sens.length > 0, clave: "sensibles" });
   const c = m.contacto || {};
-  add("Forma", "contacto", 3, (c.correo ? 1 : 0) + (c.tel ? 1 : 0) + (c.correo && !correoPocoProfesional(c.correo) ? 1 : 0),
-    !c.correo || !c.tel ? `No encontré tu ${!c.correo && !c.tel ? "correo ni tu teléfono" : !c.correo ? "correo" : "teléfono de 10 dígitos"}. ¡Sin eso no pueden contactarte!` : "Tu correo podría verse poco profesional; uno con tu nombre da mejor imagen.", "Tus datos de contacto están completos y se ven profesionales.", { danger: !c.correo || !c.tel, clave: !c.correo || !c.tel ? "contacto" : "correo" });
+  const typo = c.correo && correoSugerido(c.correo);
+  add("Forma", "contacto", 3, typo ? 0 : (c.correo ? 1 : 0) + (c.tel ? 1 : 0) + (c.correo && !correoPocoProfesional(c.correo) ? 1 : 0),
+    typo ? `Tu correo parece tener un error: «${c.correo}». ¿Es «${typo}»? Si está mal, las empresas no podrán responderte.` : !c.correo || !c.tel ? `No encontré tu ${!c.correo && !c.tel ? "correo ni tu teléfono" : !c.correo ? "correo" : "teléfono de 10 dígitos"}. ¡Sin eso no pueden contactarte!` : "Tu correo podría verse poco profesional; uno con tu nombre da mejor imagen.", "Tus datos de contacto están completos y se ven profesionales.", { danger: !c.correo || !c.tel || !!typo, clave: !c.correo || !c.tel ? "contacto" : "correo" });
   if (!joven && !c.link) add("Forma", "link", 1, .5, "Opcional: un enlace a LinkedIn o portafolio ayuda a que conozcan más de ti.", "", { opcional: true });
   const pag = m.paginas || 1, d = m.diseno || {};
   add("Forma", "", 3, (d.imagenes || d.columnas ? 1.5 : 3) - (pag > 2 ? 1.5 : pag > 1 && joven ? .75 : 0),
@@ -715,22 +736,24 @@ function evaluarCV(m) {
     if (m.req) {
       const deBlanda = r => bl.some(b => (BLANDAS_SINONIMOS[b.h] || [norm(b.h)]).some(w => norm(r).includes(w)));
       const faltan = rs.filter(x => (m.req[x.r] === "si" || m.req[x.r] === "poco") && !/disponib|rolar|turno|horario|radicar|residir|vivir en|viajar|licencia|vehiculo|manejo de auto/.test(norm(x.r)) && !deBlanda(x.r) && !cobertura(m.texto || "", x.r));
-      add("Vacante", "", 3, faltan.length ? 0 : 3, faltan.length ? `Dijiste que tienes «${limpiaReq(faltan[0].r)}», pero no aparece en tu CV.` : "", "Lo que dijiste que cumples aparece en tu CV.", { agregar: faltan.length && words(limpiaReq(faltan[0].r)).length <= 5 ? limpiaReq(faltan[0].r) : "", porque: "coherencia" });
+      add("Vacante", "", 3, faltan.length ? 0 : 3, faltan.length ? `Dijiste que tienes «${recorta(limpiaReq(faltan[0].r))}», pero no aparece en tu CV.` : "", "Lo que dijiste que cumples aparece en tu CV.", { agregar: faltan.length && words(limpiaReq(faltan[0].r)).length <= 5 ? limpiaReq(faltan[0].r) : "", porque: "coherencia" });
     }
   }
 
   const max = its.reduce((a, x) => a + x.max, 0), pts = its.reduce((a, x) => a + x.pts, 0);
   // Un dato sensible o la falta de contacto hacen que el CV no esté listo para enviarse, sin importar lo demás
   const grave = its.some(x => x.danger && !x.ok);
-  const score = Math.min(grave ? 69 : 100, Math.round(pts / max * 100));
+  // Varios datos sensibles a la vez son un descuido serio para un reclutador
+  const score = Math.min(sens.length >= 3 ? 49 : grave ? 69 : 100, Math.round(pts / max * 100));
   const mejoras = its.filter(x => !x.ok && !x.oculto).sort((a, b) => (b.danger - a.danger) || ((b.max - b.pts) - (a.max - a.pts)));
   mejoras.forEach(x => { x.gana = Math.max(1, Math.round((x.max - x.pts) / max * 100)); });
   const top = mejoras.filter(x => !x.opcional).slice(0, 3);
   const potencial = Math.min(100, score + top.reduce((a, x) => a + x.gana, 0));
   const bien = [...its.filter(x => x.ok && !x.oculto && x.msg).map(x => x.msg), ...its.filter(x => !x.ok && x.parcial && x.pts >= x.max * .3).map(x => x.parcial)];
-  return { score, potencial: Math.max(potencial, score), top: top.length, bien, mejoras, banda: grave ? "Antes de enviarlo, corrige lo marcado con ⚠️: es lo primero que nota un reclutador." : bandaCV(score) };
+  return { score, potencial: Math.max(potencial, score), top: top.length, bien, mejoras, faltas: ac, sensibles: sens, grave, banda: grave ? "Antes de enviarlo, corrige lo marcado con ⚠️: es lo primero que nota un reclutador." : bandaCV(score) };
 }
 
+const recorta = (t, n = 60) => { t = String(t || ""); return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, "") + "…" : t; };
 /* ---------- Del PDF al mismo modelo que usa el asistente ---------- */
 const SECCION_DE = [
   ["blandas", ["habilidades blandas", "competencias blandas", "soft skills", "habilidades interpersonales", "competencias personales"]],
@@ -749,23 +772,28 @@ function modeloDesdePDF(e) {
   const lineas = [];
   for (const l of crudas) {
     const prev = lineas[lineas.length - 1];
-    if (prev && !tituloPdf(l) && !VINETA.test(l) && !tituloPdf(prev) && (/^[a-záéíóúüñ(]/.test(l) || /[,;:]$|\b(de|del|la|el|los|las|un|una|y|e|o|a|al|en|con|para|por|que)$/i.test(prev))) lineas[lineas.length - 1] = prev + " " + l;
+    // Solo en PDF (en Word cada párrafo ya viene completo) y si el renglón anterior llegó casi al margen
+    if (!e.word && prev && prev.length >= 55 && !tituloPdf(l) && !VINETA.test(l) && !tituloPdf(prev) && (/^[a-záéíóúüñ(]/.test(l) || /[,;:]$|\b(de|del|la|el|los|las|un|una|y|e|o|a|al|en|con|para|por|que)$/i.test(prev))) lineas[lineas.length - 1] = prev + " " + l;
     else lineas.push(l);
   }
   const sec = {}; let cur = "cabecera";
-  for (const l of lineas) { const t = tituloPdf(l); if (t) { cur = t; sec[cur] ||= []; continue; } (sec[cur] ||= []).push(l.replace(VINETA, "")); }
+  // Se guarda si el renglón era viñeta: en experiencia, una viñeta siempre es una actividad
+  const vinetas = new Set();
+  for (const l of lineas) { const t = tituloPdf(l); if (t) { cur = t; sec[cur] ||= []; continue; } const limpio = l.replace(VINETA, ""); if (VINETA.test(l)) vinetas.add(limpio); (sec[cur] ||= []).push(limpio); }
   const conFecha = l => { DATE_RX.lastIndex = 0; return DATE_RX.test(l) || /actualidad|presente/i.test(l); };
   // Experiencia: cada renglón con fecha abre un puesto; los renglones largos sin fecha son actividades
   const empiezaVerbo = l => { const w = primera(l), k = norm(w); return /[éí]$/.test(w) || !!ORTO_VERBOS[k] || !!PRESENTE[k] || IRREG_PASADO.includes(k); };
   const exps = []; let x = null;
   for (const l of sec.experiencia || []) {
     const actual = /actualidad|presente/i.test(l);
-    if (conFecha(l) && words(sinFechas(l)).length <= 12) {
+    if (conFecha(l) && words(sinFechas(l)).length <= 22) {
       if (x && !x.acts.length && x.sinFecha) { x.sinFecha = false; x.actual = x.actual || actual; }
       else { x = { titulo: l, acts: [], actual }; exps.push(x); }
       continue;
     }
-    if (words(l) .length >= 4 || empiezaVerbo(l)) { if (!x) { x = { titulo: "", acts: [], actual: false }; exps.push(x); } x.acts.push(l); }
+    // Actividad: viñeta, 4+ palabras, empieza con verbo, con sustantivo de acción («Atención a…») o en minúscula
+    const pw = primera(l);
+    if (vinetas.has(l) || words(l).length >= 4 || empiezaVerbo(l) || NOMINAL[norm(pw)] || (conjugar(pw) && words(l).length > 1) || /^[a-zñáéíóú]/.test(l)) { if (!x) { x = { titulo: "", acts: [], actual: false }; exps.push(x); } x.acts.push(l); }
     else if (!x || x.acts.length) { x = { titulo: l, acts: [], actual: false, sinFecha: true }; exps.push(x); }
   }
   // Proyectos: renglón corto = nombre; el primer renglón largo sin verbo = de qué trataba; lo demás = lo que se hizo
@@ -830,7 +858,7 @@ function matchVacante(v, { texto = "", respuestas = null } = {}) {
   return { items, palabras: kws.map(k => ({ k, ok: enc.includes(k) })), pct: kws.length ? Math.round(enc.length / kws.length * 100) : null };
 }
 
-window.CV_REGLAS = { evaluarCV, modeloDesdePDF, bandaCV, BLANDAS_SINONIMOS, acentos, corregirAcentos, incompleta, BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
+window.CV_REGLAS = { recorta, nombrePropio, idiomaPropio, objetivoVago, evaluarCV, modeloDesdePDF, bandaCV, BLANDAS_SINONIMOS, acentos, corregirAcentos, incompleta, BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
   norm, words, datosSensibles, pareceDireccion, correoPocoProfesional, alertasLinea, cambiarInicio,
   revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX };
 })();
