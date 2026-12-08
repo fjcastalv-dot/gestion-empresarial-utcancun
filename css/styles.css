@@ -250,7 +250,7 @@ details.faq ul{margin:0;padding-left:20px;display:grid;gap:4px}
 .chip-btn .dot{width:9px;height:9px;border-radius:50%;background:var(--c,var(--green))}
 .chip-btn[aria-pressed="true"]{background:var(--c,var(--green-ink));border-color:var(--c,var(--green-ink));color:#fff}
 .chip-btn[aria-pressed="true"] .dot{background:#fff}
-.vac{display:grid;gap:12px;align-content:start;padding:20px;border-radius:16px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--c);transition:transform .35s var(--ease),box-shadow .35s}
+.vac{display:grid;gap:12px;align-content:start;padding:20px;border-radius:16px;background:var(--surface);border:1px solid var(--line);border-top:10px solid var(--c);transition:transform .35s var(--ease),box-shadow .35s}
 .vac:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
 .vac h3{font-size:1.2rem}
 .vac .co{font-weight:500}
