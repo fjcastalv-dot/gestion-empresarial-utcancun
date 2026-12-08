@@ -445,3 +445,9 @@
   .cv-side .cv-av.side{width:140px;height:140px}
   .cv-side-steps{gap:1px}.cv-side-steps li{padding:3px 8px;font-size:.82rem}.cv-side-steps li span{width:22px;height:22px}
 }
+
+/* Aviso discreto en el encabezado */
+.cv-head{flex-wrap:wrap}
+.cv-aviso{flex-basis:100%;margin:2px 0 -2px;padding-top:7px;border-top:1px solid rgba(255,255,255,.12);font-size:.7rem;line-height:1.35;color:rgba(255,255,255,.66);letter-spacing:.01em}
+.cv-aviso span{color:var(--mint);font-style:normal;margin-right:2px}
+@media (max-height:620px){.cv-aviso{display:none}}
