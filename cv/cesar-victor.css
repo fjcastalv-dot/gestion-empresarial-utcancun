@@ -4,8 +4,7 @@
    ========================================================= */
 
 /* ---------- Personaje: Carlos Veraza (hoja de CV de línea, cálida) ---------- */
-.cv-av{--sw:1.5px;flex:none;display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#FFF1E4;overflow:visible;
-  box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 4px 10px -5px rgba(26,38,64,.45)}
+.cv-av{--sw:1.6px;flex:none;display:inline-grid;place-items:center;width:42px;height:42px;overflow:visible}
 .cv-face{width:100%;height:100%;overflow:visible}
 .cv-face path,.cv-face circle,.cv-face ellipse{vector-effect:non-scaling-stroke}
 .cv-face .hoja{fill:#FFFDF9;stroke:#1A2640;stroke-width:var(--sw);stroke-linejoin:round}
@@ -21,7 +20,11 @@
 .cv-face .brazo .dedos{stroke-width:calc(var(--sw) * .8)}
 .cv-face .spark path{fill:none;stroke:#F2B544;stroke-width:var(--sw);stroke-linecap:round}
 .cv-face .ojos,.cv-face .cejas,.cv-face .boca,.cv-face .brazo,.cv-face .spark{display:none}
-.cv-head .cv-av.big,.cv-fab .cv-av{--sw:1.8px}.cv-invite .cv-av{--sw:2.2px}.cv-hero .cv-av.hero{--sw:2.8px}.cv-scan .cv-av{--sw:2.2px}
+.cv-msg .cv-av{--sw:1.7px}.cv-head .cv-av.big{--sw:2px}.cv-fab .cv-av{--sw:1.6px}.cv-invite .cv-av{--sw:2.6px}.cv-hero .cv-av.hero{--sw:3.2px}.cv-scan .cv-av{--sw:2.4px}
+/* Solo el botón flotante conserva el círculo crema */
+.cv-fab .cv-av{border-radius:50%;background:#FFF1E4;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+/* En el encabezado azul, brazos y destellos en blanco para que se vean */
+.cv-head .cv-face .brazo path,.cv-head .cv-face .brazo .mano{stroke:#fff}.cv-head .cv-face .brazo .mano{fill:#24334F}
 /* Qué se ve en cada expresión */
 [data-mood=feliz] .o-sonrie,[data-mood=feliz] .b-abierta,
 [data-mood=saluda] .o-sonrie,[data-mood=saluda] .b-abierta,[data-mood=saluda] .br-saluda,
@@ -55,7 +58,7 @@
 .cv-fab:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 18px 34px -12px rgba(26,38,64,.65)}
 .cv-fab.is-hidden{opacity:0;pointer-events:none;transform:translateY(20px)}
 .cv-fab.fuera{display:none}
-.cv-fab .cv-av{width:40px;height:40px}
+.cv-fab .cv-av{width:44px;height:44px}
 @keyframes cvPulse{0%{box-shadow:0 14px 30px -12px rgba(26,38,64,.6),0 0 0 0 rgba(57,190,163,.55)}70%{box-shadow:0 14px 30px -12px rgba(26,38,64,.6),0 0 0 16px rgba(57,190,163,0)}100%{box-shadow:0 14px 30px -12px rgba(26,38,64,.6),0 0 0 0 rgba(57,190,163,0)}}
 .cv-tease{position:absolute;right:6px;bottom:calc(100% + 12px);white-space:nowrap;background:#fff;color:var(--ink);font-weight:600;font-size:.86rem;
   padding:9px 14px;border-radius:14px 14px 4px 14px;box-shadow:0 12px 26px -10px rgba(26,38,64,.45);opacity:0;transform:translateY(8px) scale(.9);transform-origin:bottom right;
@@ -67,7 +70,7 @@
 /* ---------- Invitación en Bolsa de trabajo ---------- */
 .cv-invite{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:20px 22px;border-radius:18px;background:linear-gradient(120deg,var(--mist),#fff);border:1px solid #BFE8DA;position:relative;overflow:hidden}
 .cv-invite::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:radial-gradient(circle,rgba(57,190,163,.25),transparent 70%)}
-.cv-invite .cv-av{width:60px;height:60px}
+.cv-invite .cv-av{width:104px;height:104px;margin:-10px -6px}
 .cv-invite > div{flex:1;min-width:220px}
 .cv-invite h3{font-size:1.2rem}
 .cv-invite p{color:var(--muted);margin-top:6px;font-size:.95rem}
@@ -85,7 +88,7 @@
 @media (max-width:560px){.cv-panel{inset:0;width:100%;height:100dvh;border-radius:0;border:0}}
 .cv-head{position:relative;display:flex;align-items:center;gap:12px;padding:12px 14px;color:#fff;
   background:radial-gradient(120% 140% at 0% 0%,rgba(57,190,163,.45),transparent 55%),linear-gradient(135deg,var(--navy),var(--navy-2,#24334F))}
-.cv-head .cv-av.big{width:46px;height:46px}
+.cv-head .cv-av.big{width:60px;height:60px;margin:-6px -4px -6px -6px}
 .cv-head b{display:block;font-family:var(--f-display);font-size:1.05rem;letter-spacing:.01em}
 .cv-head small{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.78);font-size:.74rem;letter-spacing:.03em}
 .cv-online{width:8px;height:8px;border-radius:50%;background:#4BE0B5;box-shadow:0 0 0 0 rgba(75,224,181,.6);animation:cvDot 2s infinite}
@@ -133,7 +136,7 @@
 
 /* Bienvenida */
 .cv-hero{text-align:center;padding:18px 16px 16px;border-radius:20px;background:linear-gradient(160deg,var(--mist),#fff 70%);border:1px solid #CFEDE1}
-.cv-hero .cv-av.hero{width:84px;height:84px;margin-bottom:8px;animation:cvFloat 3.2s ease-in-out infinite}
+.cv-hero .cv-av.hero{width:132px;height:132px;margin:-6px 0 0;animation:cvFloat 3.2s ease-in-out infinite}
 
 @keyframes cvFloat{50%{transform:translateY(-5px)}}
 .cv-hero h3{font-size:1.2rem}
@@ -143,7 +146,9 @@
 
 /* Burbujas */
 .cv-msg{display:flex;gap:8px;align-items:flex-end;max-width:94%}
-.cv-msg .cv-av{width:32px;height:32px}
+.cv-msg .cv-av{width:50px;height:50px;margin:0 -6px -6px -8px}
+/* Varios mensajes seguidos: el personaje aparece solo junto al último */
+.cv-msg.bot:has(+ .cv-msg.bot) .cv-av{visibility:hidden}
 .cv-bub{background:#fff;color:var(--ink);padding:10px 14px;border-radius:18px 18px 18px 5px;font-size:.94rem;line-height:1.5;
   border:1px solid #E3E8F0;box-shadow:0 4px 12px -8px rgba(26,38,64,.25)}
 .cv-msg.bot{animation:cvMsg .35s var(--ease) both}
@@ -342,9 +347,9 @@
 .cv-drop b{color:var(--green-ink)}
 .cv-drop small{color:var(--muted)}
 .cv-scan{position:relative;display:inline-grid}
-.cv-scan .cv-av{width:56px;height:56px}
+.cv-scan .cv-av{width:80px;height:80px}
 .cv-scan i{position:absolute;left:-6px;right:-6px;height:3px;border-radius:3px;background:var(--green);box-shadow:0 0 10px var(--green);animation:cvScan 1.2s ease-in-out infinite alternate}
-@keyframes cvScan{from{top:4px}to{top:50px}}
+@keyframes cvScan{from{top:10px}to{top:70px}}
 .cv-spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--green);animation:cvSpin .8s linear infinite;display:inline-block;vertical-align:middle}
 @keyframes cvSpin{to{transform:rotate(360deg)}}
 
@@ -378,8 +383,8 @@
 /* Pantallas bajas (laptops con zoom, celulares en horizontal): más espacio para la conversación */
 @media (max-height:760px){
   .cv-steps{display:none}
-  .cv-head{padding:8px 12px}.cv-head .cv-av.big{width:38px;height:38px}
+  .cv-head{padding:8px 12px}.cv-head .cv-av.big{width:48px;height:48px}
   .cv-prog{padding:7px 14px 7px}.cv-prog .bar{margin-top:6px}
-  .cv-hero{padding:12px}.cv-hero .cv-av.hero{width:64px;height:64px}
+  .cv-hero{padding:12px}.cv-hero .cv-av.hero{width:96px;height:96px}
 }
 @media (max-height:560px){.cv-prog{display:none}.cv-legal{display:none}.cv-foot{padding:0;border:0}}
