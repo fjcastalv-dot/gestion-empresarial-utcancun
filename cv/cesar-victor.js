@@ -796,11 +796,15 @@ STEPS.vac_resumen = { bloque: "Requisitos", run() {
 } };
 
 /* ---- Bloque 1 · Sobre ti ---- */
+const APELLIDOS = ["ruiz", "cruz", "castillo", "ramos", "reyes", "flores", "torres", "rivera", "morales", "ortiz", "vargas", "castro", "romero", "mendoza", "silva", "rojas", "medina", "aguilar", "herrera", "moreno",
+  "delgado", "salazar", "campos", "guerrero", "ortega", "navarro", "rios", "juarez", "vega", "leon", "cortes", "santos", "mejia", "acosta", "contreras", "soto", "luna", "estrada", "cabrera", "pacheco", "solis",
+  "can", "chan", "pech", "pool", "uc", "ku", "may", "canul", "euan", "tun", "cauich", "dzib", "chi", "cen", "poot", "balam", "cocom", "kantun", "cetina", "novelo", "pat", "chuc", "yam", "noh", "ek"];
+const pareceApellido = w => /ez$/i.test(w) || APELLIDOS.includes(R.norm(w));
 STEPS.b1_nombre = pasoTexto("Sobre ti", { msg: "¿Cuál es tu nombre completo, tal como quieres que aparezca en tu CV?", label: "Nombre completo",
   get: () => S.cv.nombreCompleto || S.nombre, set: v => { S.cv.nombreCompleto = v; }, ph: "Nombre(s) y apellidos", sig: "b1_sit", limpiar: v => R.nombrePropio(v),
   validar: v => /\d|@|[#$%&*_=+<>\/\\]/.test(v) ? "Escribe solo tu nombre y apellidos, sin números ni símbolos." : (v.length > 70 ? "Tu nombre es muy largo; revisa que no tenga texto de más." : (v.split(/\s+/).some(w => w.length === 1 && !/^[yeYE]$/.test(w)) && v.split(/\s+/).length < 3 ? "Escribe tus apellidos completos, sin iniciales." : "")),
   aviso: v => v.split(/\s+/).length < 2 ? "¿Agregas tus apellidos? Así te identifican las empresas. Si prefieres dejarlo así, toca «Continuar» otra vez."
-    : v.split(/\s+/).length === 2 ? `¿«${v.split(/\s+/)[1]}» es tu apellido? Si escribiste dos nombres, agrega también tus apellidos. Si está bien, toca «Continuar» otra vez.` : "" });
+    : v.split(/\s+/).length === 2 && !pareceApellido(v.split(/\s+/)[1]) ? `¿«${v.split(/\s+/)[1]}» es tu apellido? Si escribiste dos nombres, agrega también tus apellidos. Si está bien, toca «Continuar» otra vez.` : "" });
 STEPS.b1_sit = { bloque: "Sobre ti", run() {
   bot("¿En qué situación estás ahora?");
   const IC = { "Estudiante": "📚", "En estadía": "🏢", "Egresado(a) reciente": "🎓", "Con experiencia laboral": "💼" };
