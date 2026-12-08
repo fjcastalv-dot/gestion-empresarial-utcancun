@@ -106,12 +106,15 @@ const animo = m => { headAv.dataset.mood = m; if (sideAv.dataset.mood !== m) { s
 const BLOQUES_CREAR = ["Sobre ti", "Educación", "Requisitos", "Experiencia", "Proyectos", "Habilidades blandas", "Habilidades", "Contacto", "Perfil", "Tu CV"];
 const BLOQUES_REV = ["Tu situación", "Tu archivo", "Resultado"];
 const ICONO_BLOQUE = { "Sobre ti": "👋", "Educación": "🎓", "Requisitos": "📋", "Experiencia": "💼", "Proyectos": "🏆", "Habilidades blandas": "🤝", "Habilidades": "🧰", "Contacto": "📱", "Perfil": "✍️", "Tu CV": "📄", "Tu situación": "🧭", "Tu archivo": "📄", "Resultado": "📊" };
+let PCT = 0;
 function progreso(bloque) {
   const crear = BLOQUES_CREAR.includes(bloque), rev = BLOQUES_REV.includes(bloque);
   $("cvProg").hidden = !(crear || rev);
   if (!crear && !rev) { $("cvSideProg").innerHTML = `<ul class="cv-side-feat"><li>✍️ Crea tu CV paso a paso</li><li>🔍 Revisa tu CV (PDF o Word)</li><li>🎯 Prepárate para una vacante</li></ul>`; return; }
   const L = crear ? BLOQUES_CREAR.filter(b => b !== "Requisitos" || reqsDe(vac()).length) : BLOQUES_REV;
-  const i = Math.max(0, L.indexOf(bloque)), p = Math.round(((i + 1) / L.length) * 100);
+  // El porcentaje cuenta las secciones ya terminadas (la actual aún no); «Tu CV» es el 100 %
+  const i = Math.max(0, L.indexOf(bloque)), p = bloque === L[L.length - 1] ? 100 : Math.round((i / (L.length - 1)) * 100);
+  PCT = p;
   $("cvBlock").textContent = `${ICONO_BLOQUE[bloque] || ""} ${bloque} · ${i + 1} de ${L.length}`; $("cvPct").textContent = p + "%";
   $("cvSteps").innerHTML = L.map((b, k) => `<li class="${k < i ? "done" : k === i ? "cur" : ""}" title="${e(b)}">${k < i ? "✓" : ICONO_BLOQUE[b]}</li>`).join("");
   $("cvBar").style.setProperty("--p", p + "%"); $("cvBarWrap").setAttribute("aria-valuenow", p);
@@ -253,7 +256,7 @@ function pintar() {
   $("cvHome").hidden = ["inicio", "menu"].includes(base(S.step)) || !S.nombre;
   if (S.eco) { yo(S.eco); S.eco = ""; }
   if (S.flash) { bot(S.flash, "cheer", S.flashMood || "fiesta"); S.flash = ""; S.flashMood = ""; }
-  if (S.animo) { bot(e(ANIMO[S.cheer++ % ANIMO.length].replace("{nombre}", S.nombre || "")), "cheer", "fiesta"); S.animo = false; }
+  if (S.animo) { const pool = ANIMO.filter(a => PCT >= 70 || !/casi/.test(a)); bot(e(pool[S.cheer++ % pool.length].replace("{nombre}", S.nombre || "")), "cheer", "fiesta"); S.animo = false; }
   st.run(par());
   // La navegación (Anterior / Continuar) va al final y queda fija abajo mientras se ven las opciones
   const nav = ctl.querySelector(":scope > form > .cv-nav, :scope > .cv-nav");
@@ -348,6 +351,7 @@ function vigilarSensibles(el) {
 function coachActividades(ta, { maxLineas = 5, actual = false } = {}) {
   const box = document.createElement("div"); box.className = "cv-coach"; ta.closest("label").insertAdjacentElement("afterend", box);
   let t, masVerbos = false, cache = [];
+  const VERBOS = actual ? CFG.verbos.map(R.aPresente) : CFG.verbos;   // trabajo actual → «Coordino»; ya terminó → «Coordiné»
   const upd = () => {
     const lineas = ta.value.split("\n"), llenas = lineas.filter(l => l.trim());
     if (!llenas.length) { box.innerHTML = ""; return; }
@@ -357,7 +361,7 @@ function coachActividades(ta, { maxLineas = 5, actual = false } = {}) {
     let html = `<div class="cv-coach-head"><span>✍️ Carlos Veraza revisa tu redacción</span><span class="cv-pill ${fuertes === llenas.length ? "ok" : ""}">${fuertes} de ${llenas.length} ${llenas.length === 1 ? "lista" : "listas"}</span></div>`;
     if (llenas.length > maxLineas) html += `<div class="cv-alert">Escribe máximo ${maxLineas} ${maxLineas === 1 ? "línea" : "líneas"}: elige las más importantes.</div>`;
     const rep = R.verbosRepetidos(llenas);
-    if (rep.length) html += `<div class="cv-alert">Repites «${e(rep[0])}» en varias líneas. Varía tus verbos: ${CFG.verbos.slice(0, 4).map(v => "«" + v + "»").join(", ")}…</div>`;
+    if (rep.length) html += `<div class="cv-alert">Repites «${e(rep[0])}» en varias líneas. Varía tus verbos: ${VERBOS.slice(0, 4).map(v => "«" + v + "»").join(", ")}…</div>`;
     lineas.forEach((l, i) => {
       if (!l.trim()) return;
       const tips = cache[i], top = tips.find(x => !x.opcional) || tips[0];
@@ -366,7 +370,7 @@ function coachActividades(ta, { maxLineas = 5, actual = false } = {}) {
       html += `<div class="cv-line ${top.opcional ? "opt" : "tip"}"><span class="n">${i + 1}</span><div><p class="txt">${e(corto)}</p>
         <p class="msg">${top.opcional ? "💡 <b>Opcional:</b> " : ""}${e(top.msg)}${porQue(top.clave)}</p>
         ${top.fix ? `<button type="button" class="cv-fix" data-fix="${i}">✨ ${e(top.fix.label)}</button>` : ""}
-        ${top.verbos ? `<div class="cv-verbs" aria-label="Verbos sugeridos: toca uno para cambiar el inicio">${CFG.verbos.map((v, k) => `<button type="button" data-line="${i}" data-verb="${e(v)}" ${k >= 6 && !masVerbos ? "hidden" : ""}>${e(v)}</button>`).join("")}${masVerbos ? "" : '<button type="button" data-mas>Más verbos…</button>'}</div>` : ""}
+        ${top.verbos ? `<div class="cv-verbs" aria-label="Verbos sugeridos: toca uno para cambiar el inicio">${VERBOS.map((v, k) => `<button type="button" data-line="${i}" data-verb="${e(v)}" ${k >= 6 && !masVerbos ? "hidden" : ""}>${e(v)}</button>`).join("")}${masVerbos ? "" : '<button type="button" data-mas>Más verbos…</button>'}</div>` : ""}
         ${tips.length > 1 && !top.opcional ? `<small class="muted">${tips.filter(x => x !== top).map(x => (x.opcional ? "💡 " : "• ") + x.msg).map(e).join("<br>")}</small>` : ""}</div></div>`;
     });
     box.innerHTML = html;
@@ -518,9 +522,10 @@ function perfilAuto() {
   const conFecha = (l => l.length ? l : exps.filter(x => x.ini))(exps.filter(x => x.ini && !R.esEstadia(x)));
   if (c.situacion === "Con experiencia laboral" && conFecha.length) {
     const reciente = conFecha.slice().sort((a, b) => (b.actual ? 1e6 : num(b.fin)) - (a.actual ? 1e6 : num(a.fin)))[0];
-    const meses = num(HOY) - Math.min(...conFecha.map(x => num(x.ini)));
-    const anios = Math.max(1, Math.round(meses / 12));
-    p = `${reciente.puesto} con ${anios} ${anios === 1 ? "año" : "años"} de experiencia y formación de ${prog} por la UT Cancún.`;
+    const set = new Set(); conFecha.forEach(x => { for (let k = num(x.ini), f = x.actual || !x.fin ? num(HOY) : num(x.fin); k <= f; k++) set.add(k); });
+    const meses = set.size, anios = Math.floor(meses / 12);
+    const dur = anios >= 1 ? `${anios === 1 ? "más de 1 año" : (meses % 12 >= 3 ? "más de " : "") + anios + " años"}` : `${meses} ${meses === 1 ? "mes" : "meses"}`;
+    p = `${reciente.puesto} con ${dur} de experiencia y formación de ${prog} por la UT Cancún.`;
     if (top.length) p += ` Domino ${lista(top)}${idiTxt ? ` y hablo ${idiTxt}` : ""}.`;
     else if (idiTxt) p += ` Hablo ${idiTxt}.`;
   } else {
@@ -834,7 +839,7 @@ STEPS.vac_elige = { bloque: "", run() {
   }, { col: true });
   ctl.appendChild(navegacion());
 } };
-STEPS.vac_resumen = { bloque: "Requisitos", run() {
+STEPS.vac_resumen = { bloque: "", run() {
   const v = vac(), ob = (v.obligatorios || []).map(R.limpiaReq), de = (v.deseables || []).map(R.limpiaReq);
   bot(`📋 Esto pide la vacante:<ul>${ob.map(r => `<li><b>${e(r)}</b></li>`).join("")}${de.map(r => `<li>${e(r)} <span class="muted">(deseable)</span></li>`).join("")}</ul>`);
   bot(S.modo === "otra" ? "Te preguntaré por cada requisito para ajustar tu CV." : "Te preguntaré por cada uno más adelante, con total honestidad: lo que no tengas no se pone en tu CV. ¡Empecemos! 🚀");
@@ -1061,7 +1066,9 @@ STEPS.b3_acts = { bloque: "Experiencia", run(i) {
 STEPS.b3_tools = { bloque: "Experiencia", run(i) {
   const x = exp(i); x.tools ||= [];
   bot("¿Usabas alguna herramienta, programa o inteligencia artificial ahí? 🧰 (Se suman a tus Habilidades)");
-  ctl.appendChild(etiquetas(x.tools));
+  const et = ctl.appendChild(etiquetas(x.tools));
+  const etiqueta = () => { const b = $("cvDock").querySelector("[data-nav=sig]") || ctl.querySelector("[data-nav=sig]"); if (b) b.textContent = x.tools.length ? "Continuar" : "Ninguna, continuar"; };
+  new MutationObserver(etiqueta).observe(et, { childList: true, subtree: true });
   formulario("", { textoSig: x.tools.length ? "Continuar" : "Ninguna, continuar", onSig() {
     x.tools.forEach(t => { if (!S.cv.skills.some(s => R.norm(s) === R.norm(t))) S.cv.skills.push(t); });
     if (x.tools.length) S.eco = x.tools.join(", ");
@@ -1077,7 +1084,10 @@ STEPS.b3_otra = { bloque: "Experiencia", run(i) {
 
 /* ---- Bloque 4 · Proyectos ---- */
 STEPS.b4_si = { bloque: "Proyectos", run() {
-  bot(S.cv.sinExp ? "Tus proyectos ahora son tu mejor carta 🏆 ¿Hiciste algún proyecto escolar, integrador, concurso, feria o evento?" : "¿Hiciste algún proyecto escolar, integrador, concurso, feria o evento del que te sientas orgulloso(a)? 🏆");
+  const conExp = S.cv.situacion === "Con experiencia laboral" && S.cv.experiencias.some(x => x.puesto && !R.esEstadia(x));
+  bot(S.cv.sinExp ? "Tus proyectos ahora son tu mejor carta 🏆 ¿Hiciste algún proyecto escolar, integrador, concurso, feria o evento?"
+    : conExp ? "¿Tienes algún proyecto relevante que quieras destacar aparte de tus empleos? Por ejemplo, un emprendimiento, una consultoría, un voluntariado o un proyecto que hayas liderado. 🏆 Es opcional: tu experiencia ya es una base sólida."
+    : "¿Hiciste algún proyecto escolar, integrador, concurso, feria o evento del que te sientas orgulloso(a)? 🏆");
   const ps = S.cv.proyectos.filter(p => p.nombre); S.cv.proyectos = ps;
   listaEditable(ps, p => p.nombre, i => go("b4_nombre:" + i), i => { ps.splice(i, 1); pintar(); });
   botones(ps.length ? [["Agregar otro proyecto", "si"], ["Continuar", "no"]] : [["Sí", "si"], ["No", "no"]], (o, t) => { S.eco = t; go(o === "si" ? "b4_nombre:" + ps.length : "bl_elige"); });
@@ -1109,10 +1119,12 @@ STEPS.b4_otro = { bloque: "Proyectos", run() {
 /* ---- Bloque 4b · Habilidades blandas (con evidencia) ---- */
 const BLANDAS = Object.keys(CFG.blandas);
 const PALABRAS_BLANDAS = { "Servicio al cliente": ["actitud de servicio", "servicio al cliente", "trato amable", "atencion personalizada", "atencion al cliente"], "Comunicación": ["comunicacion"], "Trabajo en equipo": ["trabajo en equipo"], "Liderazgo": ["liderazgo", "liderar"], "Resolución de problemas": ["resolver", "resolucion de problemas", "incidencias", "quejas"], "Organización y manejo del tiempo": ["organizacion", "manejo del tiempo"], "Adaptabilidad": ["adaptabilidad", "rolar turnos"], "Negociación": ["negociacion"], "Tolerancia a la presión": ["presion"], "Iniciativa": ["proactiv", "iniciativa"] };
+const PALABRAS_EXTRA = { "Negociación": ["persuasion", "persuadir", "convencer", "negociar", "cierre de ventas"], "Adaptabilidad": ["adaptacion al cambio", "adaptarse", "flexibilidad", "flexible"], "Organización y manejo del tiempo": ["atencion al detalle", "apego a normas", "apego a procedimientos", "procedimientos establecidos", "puntualidad", "planeacion", "seguimiento y control"], "Comunicación": ["expresion oral", "presentaciones", "redaccion", "reportes tecnicos y escritos"], "Trabajo en equipo": ["colaboracion", "colaborativo", "en equipo"], "Liderazgo": ["coordinar equipos", "dirigir", "a cargo de personal", "supervision de personal"], "Pensamiento crítico": ["analitic", "analisis", "toma de decisiones", "macroeconomic"], "Creatividad": ["creativ", "innovacion", "innovador"], "Iniciativa": ["autonom", "proactiv"], "Tolerancia a la presión": ["bajo presion", "metas", "objetivos de venta"], "Servicio al cliente": ["clientes", "huespedes"], "Resolución de problemas": ["solucion de problemas", "resolver"] };
 function blandasDeVacante() {
   const v = vac(); if (!v) return [];
   const txt = R.norm([...(v.obligatorios || []), ...(v.deseables || []), ...(v.funciones || [])].join(" "));
-  return BLANDAS.filter(b => (PALABRAS_BLANDAS[b] || [R.norm(b)]).some(w => txt.includes(w)));
+  const pal = b => [...new Set([...(PALABRAS_BLANDAS[b] || []), ...(R.BLANDAS_SINONIMOS[b] || []), ...(PALABRAS_EXTRA[b] || []), R.norm(b)])];
+  return BLANDAS.filter(b => pal(b).some(w => txt.includes(w))).slice(0, CFG.maxBlandas || 4);
 }
 STEPS.bl_elige = { bloque: "Habilidades blandas", run() {
   const sel = (S.cv.blandas || []).map(b => b.h);

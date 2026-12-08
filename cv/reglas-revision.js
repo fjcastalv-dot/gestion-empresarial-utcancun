@@ -319,6 +319,18 @@ function conjugar(inf) {
   }
   return cap(raiz + "í");
 }
+// Pasado → presente (1.ª persona), para el trabajo actual: «Coordiné» → «Coordino»
+const PRES_IRREG = { atendi: "Atiendo", reduje: "Reduzco", expuse: "Expongo", resolvi: "Resuelvo", dirigi: "Dirijo", hice: "Hago", di: "Doy", propuse: "Propongo", obtuve: "Obtengo", conduje: "Conduzco", produje: "Produzco", traduje: "Traduzco", mantuve: "Mantengo", supe: "Sé", tuve: "Tengo", pude: "Puedo", fui: "Voy", consegui: "Consigo", segui: "Sigo", servi: "Sirvo", ofreci: "Ofrezco", obedeci: "Obedezco", establecí: "Establezco", estableci: "Establezco", agradeci: "Agradezco" };
+function aPresente(v) {
+  const w = String(v || ""), k = norm(w);
+  if (PRES_IRREG[k]) return PRES_IRREG[k];
+  const inv = Object.keys(PRESENTE).find(p => norm(PRESENTE[p]) === k);
+  if (inv) return cap(inv === "diseno" ? "diseño" : inv);
+  let r = w.toLowerCase();
+  if (/qué$/.test(r)) r = r.replace(/qué$/, "co"); else if (/gué$/.test(r)) r = r.replace(/gué$/, "go"); else if (/cé$/.test(r)) r = r.replace(/cé$/, "zo");
+  else if (/é$/.test(r)) r = r.replace(/é$/, "o"); else if (/í$/.test(r)) r = r.replace(/í$/, "o"); else return w;
+  return cap(r);
+}
 // Presente (1.ª persona) → pasado, para experiencias que ya terminaron
 const PRESENTE = { atiendo: "Atendí", coordino: "Coordiné", elaboro: "Elaboré", gestiono: "Gestioné", organizo: "Organicé", realizo: "Realicé", superviso: "Supervisé",
   capacito: "Capacité", vendo: "Vendí", diseno: "Diseñé", analizo: "Analicé", administro: "Administré", manejo: "Manejé", controlo: "Controlé", registro: "Registré",
@@ -364,7 +376,7 @@ function incompleta(texto) {
 function analizarSTAR(texto) {
   const t = String(texto || "").trim(), n = norm(t), toks = t.toLowerCase().split(/[^a-záéíóúüñ]+/).filter(Boolean);
   // Situación también con nombre propio de empresa o lugar («En Grupo Hotelero Caribe…», «Para Coca-Cola…») o con año
-  const lugarPropio = /\b(en|para|con|durante)\s+(el\s+|la\s+)?[A-ZÁÉÍÓÚÑ][\wáéíóúñ-]+/.test(t) || /\ben (19|20)\d{2}\b/.test(t);
+  const lugarPropio = /(^|[^\wáéíóúñ])([Ee]n|[Pp]ara|[Cc]on|[Dd]urante|[Aa]nte)\s+(el\s+|la\s+|los\s+|las\s+)?[A-ZÁÉÍÓÚÑ][\wáéíóúñÁÉÍÓÚÑ&.-]+/.test(t) || /\ben (19|20)\d{2}\b/.test(t);
   const pasado = toks.filter(w => { const k = norm(w); if (NO_VERBO.includes(k)) return false; return (/[éí]$/.test(w) && w.length >= 3) || IRREG_PASADO.includes(k) || ORTO_VERBOS[k]; });
   const accion = pasado.some(w => !SOLO_RESULTADO.includes(norm(w))) || toks.some(w => PRESENTE[norm(w)]);
   const plural = !accion && toks.some(w => /(amos|imos)$/.test(norm(w)) && w.length > 5);
@@ -442,8 +454,8 @@ function coachLinea(linea, ctx = {}) {
   };
   if (/^yo$/i.test(p)) out.push({ clave: "debiles", msg: "No hace falta «Yo»: empieza directo con el verbo.", fix: { label: "Quitar «Yo»", nuevo: (k => ORTO_VERBOS[k] ? ORTO_VERBOS[k] + resto.slice(primera(resto).length) : cap(resto))(norm(primera(resto))) } });
   else if (DEBILES.some(d => n.startsWith(norm(d)))) out.push({ clave: "debiles", msg: "«Responsable de» o «Apoyo en» describen el puesto, no lo que lograste. Empieza con una acción:", verbos: true });
-  else if (NOMINAL[np]) { const [v, prep] = NOMINAL[np]; const nuevo = conResto(v, prep); out.push({ clave: "nominal", msg: "Empieza con un verbo en primera persona: dice lo que hiciste tú.", fix: { label: `Cambiar a «${nuevo.split(" ").slice(0, 4).join(" ")}…»`, nuevo } }); }
-  else if (conjugar(p) && words(t).length > 1) { const v = conjugar(p); const nuevo = (v + " " + resto).trim(); out.push({ clave: "infinitivo", msg: `«${p}» suena a lista de funciones. Mejor en primera persona: «${v}».`, fix: { label: `Cambiar a «${v}…»`, nuevo } }); }
+  else if (NOMINAL[np]) { const [v0, prep] = NOMINAL[np], v = ctx.actual ? aPresente(v0) : v0; const nuevo = conResto(v, prep); out.push({ clave: "nominal", msg: "Empieza con un verbo en primera persona: dice lo que hiciste tú.", fix: { label: `Cambiar a «${nuevo.split(" ").slice(0, 4).join(" ")}…»`, nuevo } }); }
+  else if (conjugar(p) && words(t).length > 1) { const v = ctx.actual ? aPresente(conjugar(p)) : conjugar(p); const nuevo = (v + " " + resto).trim(); out.push({ clave: "infinitivo", msg: `«${p}» suena a lista de funciones. Mejor en primera persona: «${v}».`, fix: { label: `Cambiar a «${v}…»`, nuevo } }); }
   else if (PRESENTE[np] && ctx.actual === false) { const v = PRESENTE[np]; out.push({ clave: "tiempo", msg: `Esta experiencia ya terminó: usa pasado, «${v}» en lugar de «${p}».`, fix: { label: `Cambiar a «${v}…»`, nuevo: (v + " " + resto).trim() } }); }
   else if (ORTO_VERBOS[np] && p !== ORTO_VERBOS[np]) out.push({ clave: "ortografia", msg: `Falta el acento: «${ORTO_VERBOS[np]}».`, fix: { label: `Corregir a «${ORTO_VERBOS[np]}»`, nuevo: ORTO_VERBOS[np] + t.slice(p.length) } });
   if (incompleta(t)) out.push({ clave: "incompleta", msg: `La línea parece cortada (termina en «${t.split(/\s+/).pop()}»). Termina la idea.` });
@@ -498,12 +510,19 @@ const idiomaPropio = s => IDIOMAS_ACENTO[norm(s).trim()] || titulo(s);
 const OBJ_VAGO = /\b(lo que sea|lo que haya|cualquier( cosa| puesto| trabajo| area)?|de todo|no se|no lo se|algo de|ninguno|nada|lo que salga|donde sea|el que sea|x)\b/;
 const objetivoVago = s => OBJ_VAGO.test(norm(s)) || words(s).length < 1;
 const LUGARES = { "q.roo": "Q. Roo", "q.r.": "Q. Roo", "q. r.": "Q. Roo", cancun: "Cancún", merida: "Mérida", mexico: "México", "playa del carmen": "Playa del Carmen", "q. roo": "Q. Roo", "q roo": "Q. Roo", qroo: "Q. Roo", "quintana roo": "Quintana Roo", yucatan: "Yucatán", "ciudad de mexico": "Ciudad de México", cdmx: "CDMX", tulum: "Tulum", "isla mujeres": "Isla Mujeres", cozumel: "Cozumel", chetumal: "Chetumal", "puerto morelos": "Puerto Morelos" };
+const SIGLAS = ["oxxo", "imss", "issste", "sat", "cfe", "pemex", "inegi", "ado", "dhl", "ups", "kfc", "bbva", "hsbc", "ihg", "rh", "ti", "ut", "uqroo", "unam", "ipn", "sep", "seq", "conalep", "cecyte", "cbtis", "cetis", "dif", "fonatur", "profeco", "infonavit", "fovissste", "coparmex", "canaco", "canirac", "asur", "cdmx", "tsu", "pyme", "pymes", "ong", "iva", "isr", "erp", "crm", "seo", "sem", "kpi", "kpis", "nom"];
 function titulo(s, { lugares = false } = {}) {
   let t = String(s || "").replace(/\s+/g, " ").trim();
   if (!t) return t;
   const todoMin = t === t.toLowerCase(), todoMay = t === t.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{4,}/.test(t);
   if (todoMin || todoMay) t = t.toLowerCase().split(" ").map((w, i) => i && MINUS.includes(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-  if (lugares) Object.entries(LUGARES).sort((a, b) => b[0].length - a[0].length).forEach(([k, v]) => { t = t.replace(new RegExp("(^|[\\s,])" + escRe(k) + "(?=$|[\\s,.])", "gi"), (m, pre) => pre + v); });
+  if (lugares) {
+    Object.entries(LUGARES).sort((a, b) => b[0].length - a[0].length).forEach(([k, v]) => { t = t.replace(new RegExp("(^|[\\s,])" + escRe(k) + "(?=$|[\\s,.])", "gi"), (m, pre) => pre + v); });
+    // «Cancún Q. Roo» → «Cancún, Q. Roo»: ciudad y estado siempre separados por coma
+    t = t.replace(/([^\s,])\s+(Q\. Roo|Quintana Roo|Yucatán|Campeche|Chiapas|Tabasco|CDMX)$/, "$1, $2");
+  }
+  // Siglas conocidas siempre en mayúsculas (OXXO, IMSS, SAT…); lo que la persona escribió en mayúsculas se respeta
+  t = t.replace(/[A-Za-zÁÉÍÓÚÑáéíóúñ]+/g, w => SIGLAS.includes(norm(w)) && !(w.length <= 2 && MINUS.includes(w.toLowerCase())) ? w.toUpperCase() : w);
   return t;
 }
 const oracion = s => { const t = String(s || "").replace(/\s+/g, " ").trim().replace(/[.;]+$/, ""); return t ? cap(t) : t; };
@@ -690,7 +709,7 @@ function evaluarCV(m) {
   add("Contenido", "experiencia", 22, sustancia,
     !exps.length && !nPro ? (joven ? "Aún no tienes experiencia ni proyectos. Tu estadía, un proyecto integrador, un trabajo de temporada o el negocio familiar le darían muchísima fuerza a tu CV." : "Tu CV no muestra experiencia ni proyectos, y es lo primero que revisa un reclutador. Agrega tu estadía, trabajos (aunque sean de temporada) o proyectos.")
       : nExpSola && !nExp ? "Tu experiencia aparece sin actividades. Escribe qué hiciste en cada lugar: es lo que el reclutador quiere leer." : "Agrega otra experiencia o un proyecto: así muestras más de lo que sabes hacer.",
-    "Tu experiencia y tus proyectos le dan sustancia a tu CV.", { parcial: exps.length || nPro ? `Ya incluyes ${[exps.length ? `${exps.length} ${exps.length === 1 ? "experiencia" : "experiencias"}` : "", nPro ? `${nPro} ${nPro === 1 ? "proyecto" : "proyectos"}` : ""].filter(Boolean).join(" y ")}.` : "" });
+    exps.length && nPro ? "Tu experiencia y tus proyectos le dan sustancia a tu CV." : nPro ? "Tus proyectos le dan sustancia a tu CV." : "Tu experiencia le da sustancia a tu CV.", { parcial: exps.length || nPro ? `Ya incluyes ${[exps.length ? `${exps.length} ${exps.length === 1 ? "experiencia" : "experiencias"}` : "", nPro ? `${nPro} ${nPro === 1 ? "proyecto" : "proyectos"}` : ""].filter(Boolean).join(" y ")}.` : "" });
   if (lineas.length) {
     const malas = lineas.filter(x => coachLinea(x.l, { actual: x.actual }).some(t => ["debiles", "nominal", "infinitivo", "tiempo", "incompleta", "corta"].includes(t.clave)));
     const conDato = lineas.filter(x => tieneDato(x.l)).length;
@@ -746,14 +765,17 @@ function evaluarCV(m) {
     const rs = [...(v.obligatorios || []).map(r => ({ r, peso: 2 })), ...(v.deseables || []).map(r => ({ r, peso: 1 }))], tot = rs.reduce((a, x) => a + x.peso, 0);
     // Con respuestas del asistente se usan; con un PDF se busca en el texto
     // El reclutador solo ve lo que está escrito: se mide en el texto del CV (igual en el asistente y en el PDF)
-    const val = x => cobertura(m.texto || "", x.r);
-    const cub = rs.reduce((a, x) => a + x.peso * val(x), 0);
+    // Cada requisito se mide según su tipo: carrera, años de experiencia o habilidad. Las condiciones (horario, residencia, licencia…) no se leen en un CV: se confirman en la entrevista
+    const val = x => cubreReq(m.texto || "", x.r, m);
+    const medibles = rs.filter(x => val(x) !== null);
+    const totM = medibles.reduce((a, x) => a + x.peso, 0) || 1;
+    const cub = medibles.reduce((a, x) => a + x.peso * val(x), 0) * tot / totM;
     add("Vacante", "", 7, 7 * cub / tot, `Cubres alrededor de ${Math.round(cub / tot * 100)}% de los requisitos. Lo que aún no tienes no se inventa: prepáralo para la entrevista.`, "Cubres los requisitos de la vacante.");
     const mv = matchVacante(v, { texto: m.texto || "" });
     if (mv.pct !== null) add("Vacante", "experiencia", 4, 4 * mv.pct / 100, `Tu CV usa ${mv.pct}% de las palabras clave de la vacante. Úsalas donde sea verdad.`, "Tu CV usa las palabras clave de la vacante.", { clave: "palabrasClave" });
     if (m.req) {
       const deBlanda = r => bl.some(b => (BLANDAS_SINONIMOS[b.h] || [norm(b.h)]).some(w => norm(r).includes(w)));
-      const faltan = rs.filter(x => (m.req[x.r] === "si" || m.req[x.r] === "poco") && !["condicion", "formacion"].includes(tipoReq(x.r)) && !deBlanda(x.r) && !cobertura(m.texto || "", x.r));
+      const faltan = rs.filter(x => (m.req[x.r] === "si" || m.req[x.r] === "poco") && !["condicion", "formacion"].includes(tipoReq(x.r)) && !deBlanda(x.r) && !cubreReq(m.texto || "", x.r, m));
       add("Vacante", "", 3, faltan.length ? 0 : 3, faltan.length ? `Dijiste que tienes «${recorta(limpiaReq(faltan[0].r))}», pero no aparece en tu CV.` : "", "Lo que dijiste que cumples aparece en tu CV.", { agregar: faltan.length && words(limpiaReq(faltan[0].r)).length <= 5 ? limpiaReq(faltan[0].r) : "", porque: "coherencia" });
     }
   }
@@ -860,6 +882,45 @@ function tipoReq(r) {
 }
 /* ¿Esta experiencia es una estadía? Usa la casilla del asistente; con datos viejos, solo si el puesto empieza con «Estadía» o «Prácticas» */
 const esEstadia = x => !!x && (x.tipo ? x.tipo === "estadia" : /^(estad[ií]as?|pr[aá]cticas?)\b/i.test(String(x.puesto || "").trim()));
+/* Meses trabajados según los rangos de fechas del CV («09/2023 – Actualidad»), sin contar estadías ni prácticas y sin duplicar traslapes */
+function mesesExperiencia(texto) {
+  const ls = String(texto || "").split("\n"), hoy = new Date(), meses = new Set();
+  const RX = /(\d{1,2})\/((?:19|20)\d{2})\s*[–—-]\s*(?:(\d{1,2})\/((?:19|20)\d{2})|actual(?:idad)?|presente|a la fecha)/gi;
+  ls.forEach((l, i) => {
+    const ctx = [ls[i - 1], l, ls[i + 1]].join(" ");
+    for (const m of l.matchAll(RX)) {
+      if (/estad[ií]a|pr[aá]cticas? profesional/i.test(ctx)) continue;
+      const a = +m[2] * 12 + (+m[1] - 1), b = m[4] ? +m[4] * 12 + (+m[3] - 1) : hoy.getFullYear() * 12 + hoy.getMonth();
+      for (let k = a; k <= b && k - a < 600; k++) meses.add(k);
+    }
+  });
+  return meses.size;
+}
+/* ¿Qué tanto cubre el CV un requisito? 1, .5, 0, o null si no se puede saber leyendo un CV */
+function cubreReq(texto, r, m = {}) {
+  const tipo = tipoReq(r), n = norm(texto);
+  if (tipo === "condicion") return null;
+  if (tipo === "formacion") {
+    const q = norm(limpiaReq(r)).replace(/\b(concluid[ao]|trunc[ao]|titulad[ao]|indispensable|deseable)\b/g, " ");
+    const grado = (q.match(/^(licenciatura|ingenieria|tsu|tecnico superior universitario|tecnico|carrera tecnica|bachillerato|preparatoria|maestria)/) || [])[1] || "";
+    const alts = q.replace(/^(licenciatura|ingenieria|tsu|tecnico superior universitario|carrera tecnica|tecnico|bachillerato|preparatoria|maestria)\s*(en\s+)?/, "")
+      .split(/,|\s+y\/o\s+|\s+o\s+|\/|\s+u\s+/).map(a => a.replace(/^(licenciatura|ingenieria|lic\.?|ing\.?)\s+(en\s+)?/, "").replace(/\b(a ?fin|afines)\b/g, "").trim()).filter(a => a.length > 2);
+    if (alts.some(a => n.includes(a))) return 1;
+    const raices = alts.flatMap(a => a.split(/\s+/).filter(w => w.length >= 6).map(w => w.slice(0, 6)));
+    if (raices.some(w => n.includes(w))) return 1;
+    if (/a ?fin|afines/.test(q) && (!grado || n.includes(grado.split(" ")[0]))) return .5;
+    return grado === "bachillerato" || grado === "preparatoria" ? (/(licenciatura|ingenieria|tsu|tecnico superior)/.test(n) ? 1 : 0) : 0;
+  }
+  if (tipo === "experiencia") {
+    const pide = +((norm(r).match(/(\d+)\s*anos?/) || [])[1] || 1) * 12;
+    const dice = +((n.match(/(\d+)\s*anos? de experiencia/) || [])[1] || 0) * 12;
+    const tiene = Math.max(mesesExperiencia(texto), dice);
+    return tiene >= pide ? 1 : tiene >= pide / 2 ? .5 : 0;
+  }
+  // Si el requisito trae una sigla o herramienta entre paréntesis («… (INEGI)») y el CV la menciona, cuenta al menos a medias
+  const par = (limpiaReq(r).match(/\(([^)]+)\)/) || [])[1], c = cobertura(texto, r);
+  return par && n.includes(norm(par)) ? Math.max(.5, c) : c;
+}
 const limpiaReq = r => String(r || "").replace(/\s*\((indispensable|deseable|obligatorio|obligatoria)\)\s*/gi, " ").replace(/\s+/g, " ").trim();
 /* Qué tanto aparece un requisito en el texto: 1 completo, 0.5 en parte, 0 no aparece */
 const VACIAS = ["manejo", "conocimiento", "conocimientos", "experiencia", "nivel", "minimo", "deseable", "indispensable", "concluida", "concluido", "para", "como", "entre", "sobre", "desde"];
@@ -888,5 +949,5 @@ function matchVacante(v, { texto = "", respuestas = null } = {}) {
 
 window.CV_REGLAS = { recorta, nombrePropio, idiomaPropio, objetivoVago, evaluarCV, modeloDesdePDF, bandaCV, BLANDAS_SINONIMOS, acentos, corregirAcentos, incompleta, BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
   norm, words, datosSensibles, pareceDireccion, correoPocoProfesional, alertasLinea, cambiarInicio,
-  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia };
+  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS };
 })();
