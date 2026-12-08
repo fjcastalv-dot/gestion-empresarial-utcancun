@@ -35,7 +35,6 @@ function estructura(cv, vacante) {
     const fa = a.e.actual ? 1e7 : mes(a.e.fin), fb = b.e.actual ? 1e7 : mes(b.e.fin);
     return (fb - fa) || (mes(b.e.ini) - mes(a.e.ini)) || (a.i - b.i);
   }).map(x => x.e);
-  const hayEstadia = exps.some(e => /estad[ií]a|pr[aá]ctica/i.test(e.puesto + " " + e.empresa));
 
   const S = {};
   if (cv.perfil) S.perfil = { titulo: "Perfil profesional", items: [{ texto: cv.perfil }] };
@@ -56,8 +55,8 @@ function estructura(cv, vacante) {
   // Habilidades blandas, siempre con su evidencia
   const bl = (cv.blandas || []).filter(b => b.h && b.ej);
   if (bl.length) S.blandas = { titulo: "Habilidades blandas", items: [{ vinetas: bl.map(b => `${b.h}: ${b.ej}`) }] };
-  if (exps.length) S.experiencia = { titulo: hayEstadia ? "Estadías y experiencia" : "Experiencia", items: exps.map(e => ({
-    titulo: [e.puesto, e.empresa].filter(Boolean).join(" · "), sub: e.ciudad || "", fechas: rango(e), vinetas: e.acts })) };
+  if (exps.length) S.experiencia = { titulo: "Experiencia", items: exps.map(e => ({
+    titulo: [e.puesto, e.empresa].filter(Boolean).join(" · "), sub: [e.tipo === "estadia" ? "Estadía profesional" : "", e.ciudad].filter(Boolean).join(" · "), fechas: rango(e), vinetas: e.acts })) };
   const edu = [];
   if (cv.carrera) edu.push({ titulo: cv.programa || (window.CV_PROGRAMA ? window.CV_PROGRAMA(cv) : `${cv.nivel ? cv.nivel + " en " : ""}${cv.carrera}`), sub: "Universidad Tecnológica de Cancún", fechas: cv.egreso ? (futuro(cv.egreso) ? `Egreso esperado: ${fecha(cv.egreso)}` : fecha(cv.egreso)) : "" });
   (cv.estudios || []).filter(x => x.titulo).forEach(x => edu.push({ titulo: x.titulo, sub: x.institucion || "", fechas: x.fin || "" }));

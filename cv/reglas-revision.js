@@ -220,7 +220,7 @@ const ORTOGRAFIA = {
   basico: "básico", basica: "básica", ingles: "inglés", tambien: "también", analisis: "análisis", logistica: "logística",
   turistico: "turístico", telefono: "teléfono", electronico: "electrónico", area: "área", areas: "áreas",
   numero: "número", academico: "académico", economico: "económico", pagina: "página", tia: "tía", tio: "tío", tias: "tías", tios: "tíos", linea: "línea", dia: "día", dias: "días", mas: "más",
-  estadia: "estadía", estadias: "estadías", practicas: "prácticas", tambien: "también", ademas: "además", despues: "después", rapido: "rápido", rapida: "rápida",
+  estadia: "estadía", cai: "caí", estadias: "estadías", practicas: "prácticas", tambien: "también", ademas: "además", despues: "después", rapido: "rápido", rapida: "rápida",
    huespedes: "huéspedes", huesped: "huésped", maquina: "máquina", maquinas: "máquinas",
   electrico: "eléctrico", electrica: "eléctrica", mecanico: "mecánico", mecanica: "mecánica", hidraulica: "hidráulica", neumatica: "neumática", metodo: "método", tecnologia: "tecnología",
   ingenieria: "ingeniería", logistico: "logístico", util: "útil", facil: "fácil", dificil: "difícil", unico: "único"
@@ -373,10 +373,27 @@ function analizarSTAR(texto) {
 
 /* Consejos para el ejemplo de una habilidad blanda.
    Devuelve { star:{situacion,accion,resultado,dato}, nivel:0-3, tips:[{clave,msg,verbos?}] } */
+/* Detecta ejemplos que no tienen sentido como logro: un resultado negativo («aumenté las quejas»)
+   o un incidente personal («me caí») contado como si fuera un mérito. */
+const NEG_RX = "da[nñ]os?|perdidas?|errores|quejas|reclamos|reclamaciones|accidentes?|lesion(es)?|retrasos?|faltas|ausencias|multas?|deudas?|mermas?|rotacion|conflictos?|problemas|fallas|desperdicios?|devoluciones|cancelaciones|costos|gastos|riesgos";
+const POS_RX = "ventas|clientes|satisfaccion|ingresos|calidad|productividad|asistencia|seguidores|alcance|calificaci[oa]n(es)?|ganancias|utilidades|reservaciones|eficiencia|resultados|confianza";
+function incoherencia(t) {
+  const o = String(t || "").normalize("NFC"), n = norm(o), cita = m => `«${o.substr(m.index, m[0].length).trim()}»`;
+  let m = n.match(new RegExp("\\b(aument|increment|elev|subi\\b|duplique|tripl|multiplic|multipliq|provoq|caus|ocasion)\\S*\\s+(?:\\S+\\s+){0,3}?(" + NEG_RX + ")\\b"));
+  if (m) return `${cita(m)} es un resultado negativo: un reclutador lo leería como un problema, no como un logro.`;
+  m = n.match(new RegExp("\\b(reduj|disminu|baje\\b|perdi\\b|bajo\\b)\\S*\\s+(?:\\S+\\s+){0,3}?(" + POS_RX + ")\\b(?!\\s+(perdid|cancelad|negativ|devuelt))"));
+  if (m) return `${cita(m)} suena a que algo empeoró: un logro debe mostrar una mejora.`;
+  m = n.match(/\bme (cai|tropece|lastime|lesione|golpee|dormi|enferme|desmaye|despidieron|corrieron|regan\w*|suspendieron|accidente|quede dormid[oa])\b/);
+  if (m) return `${cita(m)} es un incidente personal, no una acción que demuestre una habilidad.`;
+  if (/\b(borrach|cruda|peda\b|videojueg|mi personaje|subi de nivel)/.test(n)) return "Este ejemplo no parece de un contexto profesional o escolar.";
+  return "";
+}
 function coachBlanda(texto, habilidad) {
   const t = String(texto || "").replace(/\s+/g, " ").trim(), n = norm(t), g = BLANDAS_GUIA[habilidad] || {};
   const star = analizarSTAR(t), tips = [];
-  const nivel = (star.situacion ? 1 : 0) + (star.accion ? 1 : 0) + (star.resultado ? 1 : 0);
+  const inc = t ? incoherencia(t) : "";
+  if (inc) { star.resultado = false; star.dato = false; tips.push({ clave: "incoherente", msg: "🤔 " + inc }); }
+  const nivel = Math.min(inc ? 1 : 3, (star.situacion ? 1 : 0) + (star.accion ? 1 : 0) + (star.resultado ? 1 : 0));
   if (!t) return { star, nivel: 0, tips };
   const nw = words(t).length;
   if (incompleta(t)) tips.push({ clave: "incompleta", msg: `Tu frase parece incompleta: termina en «${t.split(/\s+/).pop()}». ¿${conjugar(norm(t.split(/\s+/).pop())) ? "Qué" : "Qué sigue"}? Termina la idea y di cómo acabó.` });
@@ -736,7 +753,7 @@ function evaluarCV(m) {
     if (mv.pct !== null) add("Vacante", "experiencia", 4, 4 * mv.pct / 100, `Tu CV usa ${mv.pct}% de las palabras clave de la vacante. Úsalas donde sea verdad.`, "Tu CV usa las palabras clave de la vacante.", { clave: "palabrasClave" });
     if (m.req) {
       const deBlanda = r => bl.some(b => (BLANDAS_SINONIMOS[b.h] || [norm(b.h)]).some(w => norm(r).includes(w)));
-      const faltan = rs.filter(x => (m.req[x.r] === "si" || m.req[x.r] === "poco") && !/disponib|rolar|turno|horario|radicar|residir|vivir en|viajar|licencia|vehiculo|manejo de auto/.test(norm(x.r)) && !deBlanda(x.r) && !cobertura(m.texto || "", x.r));
+      const faltan = rs.filter(x => (m.req[x.r] === "si" || m.req[x.r] === "poco") && !["condicion", "formacion"].includes(tipoReq(x.r)) && !deBlanda(x.r) && !cobertura(m.texto || "", x.r));
       add("Vacante", "", 3, faltan.length ? 0 : 3, faltan.length ? `Dijiste que tienes «${recorta(limpiaReq(faltan[0].r))}», pero no aparece en tu CV.` : "", "Lo que dijiste que cumples aparece en tu CV.", { agregar: faltan.length && words(limpiaReq(faltan[0].r)).length <= 5 ? limpiaReq(faltan[0].r) : "", porque: "coherencia" });
     }
   }
@@ -833,6 +850,16 @@ function modeloDesdePDF(e) {
 
 /* ---------- Match con la vacante ----------
    modo crear: respuestas { req: "si"|"poco"|"no" }; modo PDF: busca en el texto */
+/* Tipo de requisito: formación (carrera), experiencia (años o puesto previo), condición (disponibilidad, residencia, licencia…) o habilidad */
+function tipoReq(r) {
+  const n = norm(limpiaReq(r));
+  if (/^(licenciatura|ingenieria|carrera|tsu\b|tecnico (en|superior)|bachillerato|preparatoria|secundaria|maestria|titulo|estudiante|egresad|recien egresad)/.test(n) || /^(\w+ )?(concluid[ao]|trunc[ao]) en /.test(n)) return "formacion";
+  if (/experiencia (minima|comprobable|previa|de \d|en el puesto)|\d+ anos? de experiencia|experiencia de \d/.test(n) || /^\d+ anos?\b/.test(n)) return "experiencia";
+  if (/disponib|rolar|turnos?\b|horario|radicar|residir|vivir en|viajar|licencia|vehiculo|camioneta|motocicleta|automovil|manejo de auto|mayor de edad|transmision estandar|pasaporte|visa\b/.test(n)) return "condicion";
+  return "habilidad";
+}
+/* ¿Esta experiencia es una estadía? Usa la casilla del asistente; con datos viejos, solo si el puesto empieza con «Estadía» o «Prácticas» */
+const esEstadia = x => !!x && (x.tipo ? x.tipo === "estadia" : /^(estad[ií]as?|pr[aá]cticas?)\b/i.test(String(x.puesto || "").trim()));
 const limpiaReq = r => String(r || "").replace(/\s*\((indispensable|deseable|obligatorio|obligatoria)\)\s*/gi, " ").replace(/\s+/g, " ").trim();
 /* Qué tanto aparece un requisito en el texto: 1 completo, 0.5 en parte, 0 no aparece */
 const VACIAS = ["manejo", "conocimiento", "conocimientos", "experiencia", "nivel", "minimo", "deseable", "indispensable", "concluida", "concluido", "para", "como", "entre", "sobre", "desde"];
@@ -861,5 +888,5 @@ function matchVacante(v, { texto = "", respuestas = null } = {}) {
 
 window.CV_REGLAS = { recorta, nombrePropio, idiomaPropio, objetivoVago, evaluarCV, modeloDesdePDF, bandaCV, BLANDAS_SINONIMOS, acentos, corregirAcentos, incompleta, BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
   norm, words, datosSensibles, pareceDireccion, correoPocoProfesional, alertasLinea, cambiarInicio,
-  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX };
+  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia };
 })();

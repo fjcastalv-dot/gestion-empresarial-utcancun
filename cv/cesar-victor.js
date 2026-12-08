@@ -514,7 +514,8 @@ function perfilAuto() {
   const idi = (c.idiomas || []).find(i => !/^esp/i.test(i.idioma) && !/^A[12]$/.test(i.nivel));
   const idiTxt = idi ? `${idi.idioma.toLowerCase()} ${/^[ABC][12]$/.test(idi.nivel) ? "nivel " : ""}${idi.nivel}` : "";
   // Con experiencia laboral: abre con el puesto más reciente y los años de experiencia
-  const conFecha = exps.filter(x => x.ini);
+  // Los años de experiencia cuentan solo empleos; la estadía no suma (si solo hay estadías, se usan esas)
+  const conFecha = (l => l.length ? l : exps.filter(x => x.ini))(exps.filter(x => x.ini && !R.esEstadia(x)));
   if (c.situacion === "Con experiencia laboral" && conFecha.length) {
     const reciente = conFecha.slice().sort((a, b) => (b.actual ? 1e6 : num(b.fin)) - (a.actual ? 1e6 : num(a.fin)))[0];
     const meses = num(HOY) - Math.min(...conFecha.map(x => num(x.ini)));
@@ -547,7 +548,7 @@ function modeloAsistente() {
   const c = S.cv, v = vac(), joven = /estudiante|estad/i.test(c.situacion);
   const exps = c.experiencias.filter(x => x.puesto), pros = c.proyectos.filter(p => p.nombre);
   const prob = [];
-  const hayEst = exps.some(x => /estad[ií]a|pr[aá]ctica/i.test(x.puesto + " " + x.empresa));
+  const hayEst = exps.some(R.esEstadia);
   if (c.situacion === "En estadía" && !hayEst) prob.push(["Dijiste que estás en estadía, pero no aparece en tu experiencia.", "b3_intro|Experiencia"]);
   if (c.situacion === "Con experiencia laboral" && !exps.length) prob.push(["Dijiste que tienes experiencia laboral, pero no agregaste ninguna.", "b3_intro|Experiencia"]);
   if (joven && c.egreso && !DX.futuro(c.egreso)) prob.push([`Tu egreso (${DX.fecha(c.egreso)}) ya pasó, pero tu situación dice «${c.situacion}».`, "b1_sit|Sobre ti"]);
@@ -600,7 +601,7 @@ function consejosEntrevista() {
   (c.blandas || []).filter(b => b.ej).forEach(b => { const g = GUIA[b.h] || {};
     out.push({ ic: g.icono || "🤝", t: `«${g.entrevista || "Dame un ejemplo de " + b.h.toLowerCase()}»`, d: `Usa tu ejemplo: «${b.ej}». Cuéntalo en orden: qué pasó, qué hiciste tú y cómo terminó.` }); });
   if (c.sinExp || !c.experiencias.some(x => x.puesto)) out.push({ ic: "🌱", t: "«¿Por qué contratarte si no tienes experiencia?»", d: `Habla de ${c.proyectos.some(p => p.nombre) ? "tu proyecto «" + c.proyectos.find(p => p.nombre).nombre + "»" : "tus proyectos escolares"}, de lo que aprendiste y de tus ganas de aportar. Todos empezamos igual.` });
-  const est = c.experiencias.find(x => /estad[ií]a|pr[aá]ctica/i.test(x.puesto + " " + x.empresa));
+  const est = c.experiencias.find(R.esEstadia);
   if (est) out.push({ ic: "💼", t: "«¿Qué aprendiste en tu estadía?»", d: `Ten listas 2 cosas concretas que hiciste en ${est.empresa || "tu estadía"} y algo que mejorarías.` });
   if (v) {
     out.push({ ic: "🏢", t: `Investiga a ${v.empresa}`, d: `Antes de la entrevista revisa qué hace ${v.empresa}, sus valores y por qué te interesa la vacante de ${v.puesto}.` });
@@ -955,8 +956,14 @@ STEPS.req = { bloque: "Requisitos", run(i) {
   const rs = reqsDe(vac()); if (!rs[i]) return go(trasReqs());
   const { r, tipo } = rs[i];
   bot(`<span class="cv-reqn">Requisito ${i + 1} de ${rs.length}</span>La vacante pide <b>${e(R.recorta(R.limpiaReq(r), 90))}</b>${tipo === "deseable" ? " (deseable)" : ""}. ¿Lo tienes?`, "", "piensa");
-  botones([["✅ Sí", "si"], ["🟡 Un poco", "poco"], ["⏳ Todavía no", "no"]], (a, t) => {
-    S.req[r] = a; S.eco = t.replace(/^\S+\s/, "");
+  const k = R.tipoReq(r), sig = () => go(i + 1 < rs.length ? "req:" + (i + 1) : trasReqs());
+  const ops = k === "formacion" ? [["✅ Sí, la tengo", "si"], ["📚 La estoy cursando", "cursando"], ["🔁 Tengo una afín", "poco"], ["⏳ No", "no"]]
+    : k === "condicion" ? [["✅ Sí", "si"], ["⏳ No", "no"]]
+    : [["✅ Sí", "si"], ["🟡 Un poco", "poco"], ["⏳ Todavía no", "no"]];
+  botones(ops, (a, t) => {
+    S.eco = t.replace(/^\S+\s/, ""); if (a === "cursando") a = "poco"; S.req[r] = a;
+    if (a !== "no" && k === "formacion") { S.flash = a === "si" ? "¡Perfecto! 🎓 Tu formación ya aparece en la sección de Educación de tu CV." : "Va 🙂 Tu formación aparece en Educación; en tu perfil conviene explicar cómo se relaciona con este puesto."; S.flashMood = "feliz"; return sig(); }
+    if (a !== "no" && k === "condicion") { S.flash = "Anotado ✅ Si te lo preguntan en la entrevista, confírmalo con seguridad."; S.flashMood = "feliz"; return sig(); }
     if (a === "no") { leccion("todaviaNo"); S.flash = `¡Gracias por tu honestidad! No lo pondremos en tu CV, pero al final te doy ideas para prepararte.${porQue("todaviaNo")}`; S.flashMood = "feliz"; go(i + 1 < rs.length ? "req:" + (i + 1) : trasReqs()); }
     else go("req_donde:" + i);
   });
@@ -964,8 +971,10 @@ STEPS.req = { bloque: "Requisitos", run(i) {
 } };
 STEPS.req_donde = { bloque: "Requisitos", run(i) {
   const rs = reqsDe(vac()), r = rs[i] && rs[i].r;
-  bot(S.req[r] === "poco" ? "Va. ¿Dónde lo has usado o aprendido, aunque sea poco?" : "¡Genial! ¿Dónde lo usaste o aprendiste?");
-  formulario(campo("Dónde o cómo", inTxt("v", S.donde[r] || "", { ph: "Ejemplo: en mi estadía, en un curso, en un proyecto escolar…" })), { onSig(f) {
+  const xp = R.tipoReq(r) === "experiencia";
+  bot(xp ? (S.req[r] === "poco" ? "Va. ¿Cuánta experiencia tienes y dónde la obtuviste?" : "¡Genial! ¿Dónde obtuviste esa experiencia y por cuánto tiempo?")
+    : S.req[r] === "poco" ? "Va. ¿Dónde lo has usado o aprendido, aunque sea poco?" : "¡Genial! ¿Dónde lo usaste o aprendiste?");
+  formulario(campo(xp ? "Dónde y cuánto tiempo" : "Dónde o cómo", inTxt("v", S.donde[r] || "", { ph: xp ? "Ejemplo: 2 años como auxiliar en Grupo Hotelero X" : "Ejemplo: en mi estadía, en un curso, en un proyecto escolar…" })), { onSig(f) {
     const v = f.elements.v.value.trim(); if (!v) return err(f, "Cuéntame brevemente dónde.");
     S.donde[r] = v; S.eco = v; go(i + 1 < rs.length ? "req:" + (i + 1) : trasReqs());
   } });
@@ -978,19 +987,28 @@ STEPS.b3_intro = { bloque: "Experiencia", run() {
   if (pistas.length) bot(`🧠 Pistas de la vacante: ${pistas.map(([r, d]) => `<b>${e(R.limpiaReq(r))}</b> (${e(d)})`).join("; ")}. Si lo usaste en un trabajo o estadía, menciónalo en sus actividades.`, "", "piensa");
   const xs = S.cv.experiencias.filter(x => x.puesto);
   S.cv.experiencias = xs;
-  listaEditable(xs, x => `${x.puesto} · ${x.empresa}`, i => go("b3_puesto:" + i), i => { xs.splice(i, 1); pintar(); });
+  listaEditable(xs, x => `${R.esEstadia(x) ? "🎓 Estadía · " : ""}${x.puesto} · ${x.empresa}`, i => go("b3_tipo:" + i), i => { xs.splice(i, 1); pintar(); });
   botones(xs.length ? [["Agregar otra experiencia", "add"], ["Continuar", "sig"]] : [["Agregar experiencia", "add"], ["No tengo experiencia", "no"]], (o, t) => {
-    if (o === "add") { S.cv.sinExp = false; go("b3_puesto:" + xs.length); }
+    if (o === "add") { S.cv.sinExp = false; go("b3_tipo:" + xs.length); }
     if (o === "sig") go("b4_si");
     if (o === "no") { S.cv.sinExp = true; S.eco = t; S.flash = "¡No pasa nada! Vamos a destacar tus proyectos, tus habilidades y tu formación, que también dicen mucho de ti. 🙌"; S.flashMood = "feliz"; go("b4_si"); }
   });
   ctl.appendChild(navegacion());
 } };
-STEPS.b3_puesto = pasoTexto("Experiencia", { revisaAcentos: true, msg: "¿Cuál era tu puesto? Si fue tu estadía, escribe el área.", label: "Puesto", get: i => exp(i).puesto, ph: "Ejemplo: Estadía en Recursos Humanos",
+STEPS.b3_tipo = { bloque: "Experiencia", run(i) {
+  bot("¿Qué tipo de experiencia vas a agregar?");
+  botones([["Experiencia laboral", "laboral", "Un empleo, trabajo de temporada, negocio familiar, emprendimiento o voluntariado.", "💼"], ["Estadía profesional", "estadia", "Tus estadías o prácticas profesionales de la universidad.", "🎓"]], (o, t) => {
+    exp(i).tipo = o; S.eco = t;
+    if (o === "estadia" && vez("estadia")) S.flash = "¡Tu estadía cuenta como experiencia real! 💼 Vamos a contarla como se merece.";
+    go("b3_puesto:" + i);
+  }, { col: true });
+  ctl.appendChild(navegacion());
+} };
+STEPS.b3_puesto = pasoTexto("Experiencia", { revisaAcentos: true, msg: i => R.esEstadia(exp(i)) ? "¿En qué puesto o área hiciste tu estadía?" : "¿Cuál es o era tu puesto?", label: "Puesto o área", get: i => exp(i).puesto, ph: "Ejemplo: Auxiliar de Recursos Humanos",
   limpiar: v => v.charAt(0).toUpperCase() + v.slice(1),
   validar: v => R.EMAIL_RX.test(v) || /\d{7,}/.test(v.replace(/\s/g, "")) ? "Escribe solo el nombre del puesto." : "",
   aviso: v => R.words(v).length > 9 ? "Parece una descripción de actividades. Aquí va solo el nombre del puesto (las actividades te las pido después). Toca «Continuar» otra vez si así lo quieres." : "",
-  set: (v, i) => { exp(i).puesto = v; if (/estad[ií]a|pr[aá]ctica/i.test(v) && vez("estadia")) S.flash = "¡Tu estadía cuenta como experiencia real! 💼 Vamos a contarla como se merece."; }, sig: i => "b3_empresa:" + i });
+  set: (v, i) => { exp(i).puesto = v; }, sig: i => "b3_empresa:" + i });
 STEPS.b3_empresa = pasoTexto("Experiencia", { revisaAcentos: true, msg: "¿En qué empresa o lugar?", label: "Empresa o lugar", get: i => exp(i).empresa, limpiar: v => R.titulo(v),
   validar: v => R.EMAIL_RX.test(v) || /https?:|www\./i.test(v) || /\d{7,}/.test(v.replace(/\s/g, "")) ? "Escribe solo el nombre de la empresa o lugar, sin correos, teléfonos ni enlaces." : "",
   aviso: (v, i) => R.norm(v) === R.norm(exp(i).puesto) ? "El nombre de la empresa es igual al del puesto. ¿Es correcto? Toca «Continuar» otra vez si sí." : "", set: (v, i) => { exp(i).empresa = v; }, sig: i => "b3_ciudad:" + i });
@@ -1007,7 +1025,7 @@ STEPS.b3_fechas = { bloque: "Experiencia", run(i) {
     if (!act && (!fin || !fin.m)) return err(f, "Elige el mes y año de término, o marca «Actualmente estoy aquí».");
     if (!act && num(fin) < num(ini)) return err(f, "La fecha de término es anterior a la de inicio. Revísalas.");
     if (!act && num(fin) > num(HOY)) return err(f, "Esa fecha de término aún no llega. Si sigues ahí, marca «Actualmente estoy aquí».");
-    const meses = (act ? num(HOY) : num(fin)) - num(ini) + 1, esEst = /estad[ií]a|pr[aá]ctica/i.test(x.puesto);
+    const meses = (act ? num(HOY) : num(fin)) - num(ini) + 1, esEst = R.esEstadia(x);
     if (meses > 12 * 45) return err(f, "Revisa los años: la duración es de más de 45 años.");
     const clave = `${num(ini)}-${act ? "a" : num(fin)}`;
     if (!act && meses === 1 && avisoUnaVez(f, "f", clave, `Pusiste el mismo mes de inicio y de término (${DX.fecha(ini)}). ¿Duró menos de un mes? Si es correcto, toca «Continuar» otra vez; si no, corrige la fecha.`)) return;
@@ -1053,7 +1071,7 @@ STEPS.b3_tools = { bloque: "Experiencia", run(i) {
 STEPS.b3_otra = { bloque: "Experiencia", run(i) {
   const n = S.cv.experiencias.filter(x => x.puesto).length;
   bot(n >= 3 ? "¿Tienes otra experiencia? Con 3 o 4 basta para que tu CV quepa en una página." : "¿Tienes otra experiencia?");
-  botones([["Sí", "si"], ["No", "no"]], (o, t) => { S.eco = t; go(o === "si" ? "b3_puesto:" + n : "b4_si"); });
+  botones([["Sí", "si"], ["No", "no"]], (o, t) => { S.eco = t; go(o === "si" ? "b3_tipo:" + n : "b4_si"); });
   ctl.appendChild(navegacion());
 } };
 
@@ -1137,6 +1155,8 @@ STEPS.bl_ej = { bloque: "Habilidades blandas", run(i) {
       const c = medir();
       const rep = S.cv.blandas.find((o, k) => k !== i && o.ej && R.norm(o.ej) === R.norm(v));
       if (rep && avisoUnaVez(f, "r", v, `Es el mismo ejemplo que usaste en «${rep.h}». Un ejemplo distinto para cada habilidad convence más. Toca «Continuar» otra vez si quieres dejarlo.`)) return;
+      const inc = c.tips.find(x => x.clave === "incoherente");
+      if (inc) return err(f, `${inc.msg} Escribe una situación real donde tu ${b.h.toLowerCase()} haya ayudado a alguien o a tu equipo.`);
       if (c.nivel <= 1) return err(f, `Tu ejemplo todavía no demuestra tu ${b.h.toLowerCase()} 🙂 Cuéntame dónde pasó, qué hiciste tú y cómo terminó (las pistas de arriba te ayudan). Si no tienes un ejemplo, toca «Quitar esta habilidad».`);
       if (pedirAcentos(f, f.elements.v)) return;
       c.tips.filter(x => !x.opcional).forEach(x => leccion(x.clave)); if (c.nivel < 3) leccion("star");
