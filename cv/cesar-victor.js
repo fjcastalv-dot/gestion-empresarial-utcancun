@@ -71,6 +71,7 @@ const avatar = (mood = "feliz", cls = "") => `<span class="cv-av ${cls}" data-mo
 
 /* ---------------- Estructura del asistente ---------------- */
 const ICON = {
+  son: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3-3 3 3"/></svg>',
@@ -80,6 +81,7 @@ document.body.insertAdjacentHTML("beforeend", `
 <button class="cv-fab" id="cvFab" type="button" aria-haspopup="dialog" aria-controls="cvPanel">${avatar("saluda")}<span class="long">Arma tu CV con Carlos Veraza</span><span class="short">Arma tu CV</span><span class="cv-tease" aria-hidden="true">¿Te ayudo con tu CV? 👋</span></button>
 <section class="cv-panel" id="cvPanel" role="dialog" aria-modal="false" aria-labelledby="cvTitle" hidden>
   <header class="cv-head">${avatar("feliz", "big")}<div><b id="cvTitle">Carlos Veraza</b><small id="cvStatus"><i class="cv-online"></i><span>Asistente de CV · UT Cancún</span></small></div>
+    <button class="cv-x cv-sound" type="button" id="cvSound" aria-pressed="true" aria-label="Sonidos activados" title="Silenciar sonidos">${ICON.son}</button>
     <button class="cv-x cv-home" type="button" id="cvHome" aria-label="Ir al menú principal" title="Menú principal">${ICON.home}</button>
     <button class="cv-x" type="button" id="cvClose" aria-label="Cerrar el asistente" title="Cerrar">${ICON.x}</button>
     <p class="cv-aviso"><span aria-hidden="true">ⓘ</span> Soy una herramienta de apoyo: no sustituyo tu criterio ni el de una persona experta. Toma mis sugerencias como guía.</p></header>
@@ -149,7 +151,7 @@ function bot(html, cls = "", mood = "") {
   msgs.insertAdjacentHTML("beforeend", `<div class="cv-msg bot ${cls}">${avatar(mood || "feliz")}<div class="cv-bub"><span class="cv-dots" aria-hidden="true"><i></i><i></i><i></i></span></div></div>`);
   const el = msgs.lastElementChild, bub = el.lastElementChild;
   const t = turno(msgs.querySelectorAll(".cv-msg.bot").length > 1 ? 330 : 480);
-  const mostrar = () => { if (g !== gen) return; bub.innerHTML = html; el.classList.add("in"); if (mood) animo(mood); sideAv.classList.remove("habla"); void sideAv.offsetWidth; sideAv.classList.add("habla"); abajo(); };
+  const mostrar = () => { if (g !== gen) return; bub.innerHTML = html; el.classList.add("in"); if (mood) animo(mood); sonar(mood === "fiesta" && cls.includes("cheer") ? "fiesta" : "msg"); sideAv.classList.remove("habla"); void sideAv.offsetWidth; sideAv.classList.add("habla"); abajo(); };
   if (t) { setTimeout(mostrar, t); escribiendo(); } else mostrar();
   return el;
 }
@@ -171,8 +173,46 @@ document.addEventListener("click", ev => {
   w.setAttribute("aria-expanded", String(!open)); if (t) t.hidden = open;
 });
 
+/* ---------------- Sonidos suaves (Web Audio, sin archivos) ----------------
+   Notas cortas con onda senoidal y volumen bajo, en la escala de do mayor,
+   para que se sientan amables y no distraigan. Se pueden silenciar en el encabezado. */
+let audio = null, ultimoSon = 0;
+let sonidoOn = (() => { try { return localStorage.getItem("cvSonido") !== "0"; } catch (_) { return true; } })();
+const NOTA = { C4: 261.6, E4: 329.6, G4: 392, A4: 440, C5: 523.3, D5: 587.3, E5: 659.3, G5: 784, A5: 880, C6: 1046.5, E6: 1318.5 };
+function tono(f, t0, dur, vol = .05, tipo = "sine") {
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = tipo; o.frequency.setValueAtTime(f, t0);
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .012); g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(g).connect(audio.destination); o.start(t0); o.stop(t0 + dur + .02);
+}
+const SONIDOS = {
+  abrir: t => { tono(NOTA.C5, t, .18); tono(NOTA.G5, t + .09, .26); },
+  cerrar: t => { tono(NOTA.G5, t, .14, .035); tono(NOTA.C5, t + .08, .2, .035); },
+  msg: t => { tono(NOTA.A5, t, .09, .025); tono(NOTA.E6, t + .035, .07, .012); },
+  tap: t => tono(NOTA.E5, t, .06, .03, "triangle"),
+  tick: t => tono(NOTA.C6, t, .04, .02, "triangle"),
+  error: t => { tono(NOTA.E4, t, .16, .04, "triangle"); tono(NOTA.C4, t + .12, .22, .04, "triangle"); },
+  fiesta: t => [NOTA.C5, NOTA.E5, NOTA.G5, NOTA.C6].forEach((f, i) => tono(f, t + i * .075, .28, .035)),
+  logro: t => [NOTA.G5, NOTA.C6, NOTA.E6, NOTA.C6, NOTA.E6].forEach((f, i) => tono(f, t + i * .06, .22, .028))
+};
+function sonar(tipo) {
+  if (!sonidoOn || reduce() || panel.hidden && tipo !== "cerrar") return;
+  const now = performance.now(); if (tipo === "msg" && now - ultimoSon < 140) return; ultimoSon = now;
+  try {
+    audio ||= new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === "suspended") audio.resume();
+    SONIDOS[tipo] && SONIDOS[tipo](audio.currentTime + .01);
+  } catch (_) {}
+}
+function pintarSonido() {
+  const b = $("cvSound"); if (!b) return;
+  b.setAttribute("aria-pressed", String(sonidoOn)); b.classList.toggle("mute", !sonidoOn);
+  b.setAttribute("aria-label", sonidoOn ? "Sonidos activados" : "Sonidos desactivados"); b.title = sonidoOn ? "Silenciar sonidos" : "Activar sonidos";
+}
+
 /* ---------------- Confeti y anillo ---------------- */
 function confeti() {
+  sonar("logro");
   if (reduce()) return;
   const cols = ["#39BEA3", "#00806C", "#A2E3C5", "#1A2640", "#FFC857", "#FF8A7A"];
   const c = document.createElement("div"); c.className = "cv-confeti"; c.setAttribute("aria-hidden", "true");
@@ -199,7 +239,7 @@ function go(id, { atras = false } = {}) {
   // Edición desde la vista previa: al salir del bloque, regresa a la vista previa
   if (!atras && S.editando && a && a.bloque !== S.editando && base(id) !== "b8_preview") { id = "b8_preview"; S.editando = ""; }
   if (!atras && de && a && BLOQUES_CREAR.includes(a.bloque) && de.bloque !== a.bloque && BLOQUES_CREAR.includes(de.bloque) && a.bloque !== "Tu CV" && !S.flash) S.animo = true;
-  if (!atras && S.step && S.step !== id && base(S.step) !== "reanudar") S.hist.push(S.step);
+  if (!atras && S.step && S.step !== id && base(S.step) !== "reanudar") { S.hist.push(S.step); sonar("tap"); }
   if (S.hist.length > 80) S.hist = S.hist.slice(-80);
   S.step = id; guardar(); pintar();
 }
@@ -273,7 +313,7 @@ function pedirAcentos(f, el) {
   p.querySelector("[data-acc-fix]").addEventListener("click", () => { el.value = R.corregirAcentos(el.value); el.dispatchEvent(new Event("input")); err(f, ""); el.focus(); });
   return true;
 }
-const err = (f, m) => { const p = f.querySelector("[data-err]"); p.textContent = m; if (m) { p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake"); p.scrollIntoView({ block: "nearest", behavior: reduce() ? "auto" : "smooth" }); animo("piensa"); } };
+const err = (f, m) => { const p = f.querySelector("[data-err]"); p.textContent = m; if (m) { p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake"); sonar("error"); p.scrollIntoView({ block: "nearest", behavior: reduce() ? "auto" : "smooth" }); animo("piensa"); } };
 /* Aviso que se muestra una sola vez: si el estudiante vuelve a presionar Continuar con el mismo valor, avanza. */
 function avisoUnaVez(f, clave, valor, msg) {
   if (f.dataset["ok" + clave] === String(valor)) return false;
@@ -404,7 +444,7 @@ function etiquetas(arr, { label = "Agrega una herramienta", extra = null, alCamb
       ${todas ? "" : `<button type="button" class="cv-link" data-todas>Ver más categorías (${cats.length - 3})</button>`}`;
     nuevo = "";
   };
-  const agregar = (v, enfocar) => { v = String(v || "").trim().replace(/,$/, ""); if (v && !tiene(v)) { arr.push(v); nuevo = v; } pintarTags(); alCambiar && alCambiar(); if (enfocar) d.querySelector("[data-new]").focus({ preventScroll: true }); };
+  const agregar = (v, enfocar) => { v = String(v || "").trim().replace(/,$/, ""); if (v && !tiene(v)) { arr.push(v); nuevo = v; sonar("tick"); } pintarTags(); alCambiar && alCambiar(); if (enfocar) d.querySelector("[data-new]").focus({ preventScroll: true }); };
   d.addEventListener("click", ev => {
     const x = ev.target.closest("[data-del]"), s = ev.target.closest("[data-s]"), a = ev.target.closest("[data-add]");
     if (ev.target.closest("[data-todas]")) { todas = true; pintarTags(); return; }
@@ -1074,7 +1114,7 @@ STEPS.bl_elige = { bloque: "Habilidades blandas", run() {
     const b = ev.target.closest("[data-b]"); if (!b) return;
     const on = b.getAttribute("aria-pressed") === "true", n = d.querySelectorAll('[aria-pressed="true"]').length;
     if (!on && n >= CFG.maxBlandas) return err(f, `Elige máximo ${CFG.maxBlandas}: las que mejor te describen.`);
-    err(f, ""); b.setAttribute("aria-pressed", String(!on)); contar();
+    err(f, ""); b.setAttribute("aria-pressed", String(!on)); contar(); sonar("tick");
     const h = b.dataset.b; if (on) orden1.splice(orden1.indexOf(h), 1); else orden1.push(h);
   });
   contar();
@@ -1393,9 +1433,10 @@ function abrir() {
     abiertoAntes = true;
     if (S.nombre && !["inicio", "menu", "reanudar"].includes(base(S.step))) { S.resume = S.step; S.step = "reanudar"; }
   }
-  ultimo = ""; pintar();
+  ultimo = ""; pintar(); sonar("abrir");
 }
 function cerrar() {
+  sonar("cerrar");
   panel.hidden = true; fab.classList.remove("is-hidden"); fab.setAttribute("aria-expanded", "false");
   document.documentElement.style.overflow = "";
   if (base(S.step) === "reanudar") { S.step = S.resume || "menu"; S.resume = ""; }
@@ -1430,6 +1471,8 @@ function revisarSeccion() {
 if (vistaBolsa) new MutationObserver(revisarSeccion).observe(vistaBolsa, { attributes: true, attributeFilter: ["hidden"] });
 revisarSeccion();
 $("cvClose").addEventListener("click", cerrar);
+$("cvSound").addEventListener("click", () => { sonidoOn = !sonidoOn; try { localStorage.setItem("cvSonido", sonidoOn ? "1" : "0"); } catch (_) {} pintarSonido(); if (sonidoOn) sonar("tick"); });
+pintarSonido();
 /* Botón de inicio: vuelve al menú principal sin borrar nada (el avance y el CV siguen guardados) */
 $("cvHome").addEventListener("click", () => {
   const st = STEPS[base(S.step)];

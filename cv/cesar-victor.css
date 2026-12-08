@@ -451,3 +451,11 @@
 .cv-aviso{flex-basis:100%;margin:2px 0 -2px;padding-top:7px;border-top:1px solid rgba(255,255,255,.12);font-size:.7rem;line-height:1.35;color:rgba(255,255,255,.66);letter-spacing:.01em}
 .cv-aviso span{color:var(--mint);font-style:normal;margin-right:2px}
 @media (max-height:620px){.cv-aviso{display:none}}
+
+/* Botón de sonido */
+.cv-head .cv-sound{margin-left:auto}
+.cv-head .cv-sound + .cv-home{margin-left:6px}
+.cv-sound svg .off{display:none}
+.cv-sound.mute svg .on{display:none}.cv-sound.mute svg .off{display:inline}
+.cv-sound.mute{opacity:.7}
+.cv-head .cv-sound:hover{transform:scale(1.06)}

@@ -473,7 +473,8 @@ const NOMBRES_ACENTO = { maria: "María", jose: "José", jesus: "Jesús", andres
   angeles: "Ángeles", efrain: "Efraín", joaquin: "Joaquín", agustin: "Agustín", fermin: "Fermín", nicolas: "Nicolás", tomas: "Tomás", matias: "Matías", simon: "Simón", ramirez: "Ramírez",
   gonzalez: "González", rodriguez: "Rodríguez", hernandez: "Hernández", martinez: "Martínez", lopez: "López", perez: "Pérez", sanchez: "Sánchez", gomez: "Gómez", diaz: "Díaz", fernandez: "Fernández",
   garcia: "García", jimenez: "Jiménez", vazquez: "Vázquez", alvarez: "Álvarez", gutierrez: "Gutiérrez", chavez: "Chávez", dominguez: "Domínguez", suarez: "Suárez", ruiz: "Ruiz", munoz: "Muñoz", nunez: "Núñez", ibanez: "Ibáñez", peña: "Peña", pena: "Peña" };
-function nombrePropio(s) { return titulo(s).split(" ").map(w => NOMBRES_ACENTO[w.toLowerCase()] && w === w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() ? NOMBRES_ACENTO[w.toLowerCase()] : w).join(" "); }
+/* Nombres y apellidos: solo se ajustan mayúsculas, nunca acentos (deben quedar como en el acta de nacimiento) */
+function nombrePropio(s) { return titulo(s); }
 const IDIOMAS_ACENTO = { ingles: "Inglés", frances: "Francés", aleman: "Alemán", portugues: "Portugués", japones: "Japonés", italiano: "Italiano", chino: "Chino", mandarin: "Mandarín", coreano: "Coreano", maya: "Maya", ruso: "Ruso", arabe: "Árabe", espanol: "Español", "lengua de senas mexicana": "Lengua de Señas Mexicana", lsm: "Lengua de Señas Mexicana" };
 const idiomaPropio = s => IDIOMAS_ACENTO[norm(s).trim()] || titulo(s);
 /* Objetivo vago («lo que sea», «de todo»…) */
