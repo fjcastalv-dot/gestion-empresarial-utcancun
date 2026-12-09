@@ -98,6 +98,30 @@ document.querySelectorAll(".cv-invite .cv-av").forEach(a => { a.innerHTML = CARA
 const $ = id => document.getElementById(id);
 const panel = $("cvPanel"), fab = $("cvFab"), body = $("cvBody"), msgs = $("cvMsgs"), ctl = $("cvCtl"), dock = $("cvDock");
 const headAv = panel.querySelector(".cv-head .cv-av");
+
+/* Ventana movible: en computadora se arrastra tomándola por el encabezado (doble clic la regresa a su lugar).
+   En celular ocupa toda la pantalla, así que no se mueve. */
+(() => {
+  const head = panel.querySelector(".cv-head"), MOVIL = 560;
+  let ini = null;
+  const limitar = (x, y) => {
+    const r = panel.getBoundingClientRect(), vw = innerWidth, vh = innerHeight;
+    return [Math.min(Math.max(x, 0), Math.max(0, vw - r.width)), Math.min(Math.max(y, 0), Math.max(0, vh - r.height))];
+  };
+  const poner = (x, y) => { [x, y] = limitar(x, y); panel.style.inset = `${y}px auto auto ${x}px`; };
+  const soltar = () => { panel.style.inset = ""; panel.classList.remove("movida"); };
+  head.addEventListener("pointerdown", ev => {
+    if (innerWidth <= MOVIL || ev.button !== 0 || ev.target.closest("button,a,input")) return;
+    const r = panel.getBoundingClientRect();
+    ini = { dx: ev.clientX - r.left, dy: ev.clientY - r.top };
+    head.setPointerCapture(ev.pointerId); panel.classList.add("arrastrando", "movida"); ev.preventDefault();
+  });
+  head.addEventListener("pointermove", ev => { if (ini) poner(ev.clientX - ini.dx, ev.clientY - ini.dy); });
+  const fin = ev => { if (!ini) return; ini = null; panel.classList.remove("arrastrando"); try { head.releasePointerCapture(ev.pointerId); } catch (_) {} };
+  head.addEventListener("pointerup", fin); head.addEventListener("pointercancel", fin);
+  head.addEventListener("dblclick", ev => { if (!ev.target.closest("button,a,input")) soltar(); });
+  addEventListener("resize", () => { if (innerWidth <= MOVIL) soltar(); else if (panel.classList.contains("movida")) { const r = panel.getBoundingClientRect(); poner(r.left, r.top); } });
+})();
 const sideAv = panel.querySelector(".cv-side .cv-av");
 const DICE = { feliz: "Te escucho 🙂", saluda: "¡Hola! Estoy para ayudarte.", guino: "Tengo un tip para ti 😉", piensa: "Hmm… revisemos esto juntos.", wow: "¡Ojo con ese dato!", fiesta: "¡Eso es! ¡Excelente! 🎉" };
 const animo = m => { headAv.dataset.mood = m; if (sideAv.dataset.mood !== m) { sideAv.dataset.mood = m; $("cvSideDice").textContent = DICE[m] || ""; } };
