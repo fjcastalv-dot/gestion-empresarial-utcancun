@@ -224,7 +224,10 @@ const LECCION = {
 
 /* ---------- Listas de detección ---------- */
 const DEBILES = ["responsable de", "encargado de", "encargada de", "encargado(a) de", "apoyo en", "apoyé en", "apoye en", "funciones"];
-const GENERICAS = ["proactivo", "proactiva", "trabajo en equipo", "apasionado", "apasionada", "orientado a resultados", "orientada a resultados", "responsable y puntual", "ganas de aprender"];
+const GENERICAS = ["proactivo", "proactiva", "trabajo en equipo", "apasionado", "apasionada", "orientado a resultados", "orientada a resultados", "responsable y puntual", "ganas de aprender",
+  // Objetivos de plantilla: suenan igual en cualquier CV y no dicen qué puesto se busca ni qué se aporta
+  "crecer profesionalmente", "crecimiento profesional", "desarrollarme profesionalmente", "desarrollo profesional", "poner en practica mis conocimientos", "aplicar mis conocimientos", "adquirir experiencia",
+  "formar parte de una empresa", "formar parte de una gran empresa", "empresa lider", "empresa solida", "oportunidad de crecimiento", "aportar mis conocimientos", "superarme", "superacion personal", "seguir aprendiendo", "en constante crecimiento", "dar lo mejor de mi"];
 const PALABRAS_SENSIBLES = ["años de edad", "fecha de nacimiento", "estado civil", "edad", "soltero", "soltera", "casado", "casada", "NSS"];
 // Palabras frecuentes en correos poco profesionales (apodos). Edita la lista libremente.
 const APODOS = ["baby", "bebe", "bby", "nena", "princes", "sexy", "loquit", "crazy", "kitty", "diablit", "chido", "lover", "gamer", "killer", "bichota", "papi", "mami", "bonita", "guapa", "guapo", "swag", "chikit", "chiquit", "muñequit", "pandita", "gatit", "ositobimbo", "rockstar"];
@@ -418,9 +421,12 @@ function acentos(texto, opciones = {}) {
     O.revisar(t, { siglas: new Set(SIGLAS) }).forEach(x => { const k = x.mal.toLowerCase(); if (!vistos.has(k) && !(opciones.soloAcentos && x.tipo !== "acento")) { vistos.add(k); out.push(x); } });
     // Primer verbo de cada renglón sin acento: «Encargue», «Me encargue», «Organize» → pasado con acento si existe
     t.split(/\n/).forEach(l => {
-      const m = l.trim().match(/^(?:(?:yo|me|nos|se|le|les)\s+)?([A-Za-zñÑ]{4,})\b/i); if (!m) return;
-      const w = m[1], k = w.toLowerCase(); if (vistos.has(k) || !/[eo]$/.test(k) || /[áéíóú]/.test(k)) return;
-      let con = k.slice(0, -1) + (k.endsWith("e") ? "é" : "ó");
+      const m = l.trim().match(/^((?:yo|me|nos|se|le|les)\s+)?([A-Za-zñÑ]{4,})(?:\s+(\S+))?/i); if (!m || opciones.soloAcentos) return;
+      const w = m[2], k = w.toLowerCase(); if (vistos.has(k) || !/e$/.test(k) || /[áéíóú]/.test(k)) return;
+      // «Corte de caja», «Reporte de ventas», «Base de datos» son sustantivos: sin pronombre, si sigue «de» no se toca
+      if (!m[1] && (/^(del?|y|e|o|u|,)$/i.test(m[3] || "") || !m[3])) return;
+      if (/^(este|ese|aquel|mientras|siempre|entre|desde|sobre|ante|antes|donde|cuando|porque|base|parte|clase|cliente|gente|nombre|noche|tarde|suerte|fuente|calle|detalle|paquete|equipe|ambiente|corte|reporte|soporte|ajuste|cierre|envase)$/.test(k)) return;   // solo -e → -é («Encargue» → «Encargué»); «Busco» es presente y no se toca
+      let con = k.slice(0, -1) + "é";
       if (!O.existe(con) && /[zg]e$/.test(k)) con = k.slice(0, -2) + (k.endsWith("ze") ? "cé" : "gué");   // «Organize» → «Organicé», «Entrege» → «Entregué»
       if (O.existe(con) && !PRESENTE[k]) { vistos.add(k); out.push({ mal: w, bien: capi(w, con), tipo: "acento" }); }
     });
@@ -445,12 +451,19 @@ function incompleta(texto) {
 }
 
 /* Partes del método STAR en una frase */
+/* Frases hechas que parecen situación, acción o resultado pero no cuentan un hecho:
+   «trabajo bien bajo presión», «trabajo en equipo», «bajo las órdenes de…» */
+const FRASE_HECHA_RX = /\b(bajo (presion|estres|tension|supervision|las? ordenes?|mi cargo)|(yo )?(trabajo|me desempeno|rindo|funciono|me adapto|me organizo|cumplo|me comunico|me llevo) (muy |bastante |siempre )?(bien|mejor|excelente|duro|rapido|facilmente|perfectamente|con todos|en equipo|sin problema)|trabajo en equipo|trabajar en equipo)\b/g;
 function analizarSTAR(texto) {
-  const t = String(texto || "").trim(), n = norm(t), toks = t.toLowerCase().split(/[^a-záéíóúüñ]+/).filter(Boolean);
+  const t0 = String(texto || "").trim(), autodesc = AUTODESC_RX.test(norm(t0));
+  // Se analizan sin las frases hechas: no dicen qué pasó, solo cómo se describe la persona
+  const t = norm(t0).match(FRASE_HECHA_RX) ? t0.replace(/\b(bajo|trabajo|trabajar|me desempeño|me desempeno|rindo|funciono|me adapto|me organizo|cumplo|me comunico|me llevo)(?:\s+(?:muy|bastante|siempre|las?|mi|en|con|sin))*\s+(presi[oó]n|estr[eé]s|tensi[oó]n|supervisi[oó]n|[oó]rdenes|cargo|bien|mejor|excelente|duro|r[aá]pido|f[aá]cilmente|perfectamente|todos|equipo|problema)\b/gi, " ") : t0;
+  const n = norm(t), toks = t.toLowerCase().split(/[^a-záéíóúüñ]+/).filter(Boolean);
   // Situación también con nombre propio de empresa o lugar («En Grupo Hotelero Caribe…», «Para Coca-Cola…») o con año
   const lugarPropio = /(^|[^\wáéíóúñ])([Ee]n|[Pp]ara|[Cc]on|[Dd]urante|[Aa]nte)\s+(el\s+|la\s+|los\s+|las\s+)?[A-ZÁÉÍÓÚÑ][\wáéíóúñÁÉÍÓÚÑ&.-]+/.test(t) || /\ben (19|20)\d{2}\b/.test(t);
   const pasado = toks.filter(w => { const k = norm(w); if (NO_VERBO.includes(k)) return false; return (/[éí]$/.test(w) && w.length >= 3) || IRREG_PASADO.includes(k) || ORTO_VERBOS[k]; });
-  const accion = pasado.some(w => !SOLO_RESULTADO.includes(norm(w))) || toks.some(w => PRESENTE[norm(w)]);
+  // El presente cuenta como acción (trabajo actual), salvo en una autodescripción («Soy…, siempre cumplo…»)
+  const accion = pasado.some(w => !SOLO_RESULTADO.includes(norm(w))) || (!autodesc && toks.some(w => PRESENTE[norm(w)]));
   const plural = !accion && toks.some(w => /(amos|imos)$/.test(norm(w)) && w.length > 5);
   return { situacion: CONTEXTO_RX.test(n) || lugarPropio, accion, resultado: RESULTADO_RX.test(n), dato: tieneDato(t), plural };
 }
@@ -493,7 +506,8 @@ function informal(t) {
 function formalizar(t) {
   let o = String(t || "").replace(new RegExp(INF_RISA.source, "gi"), "").replace(new RegExp(EMOJI_RX.source, "gu"), "").replace(/([!?¡¿])\1+/g, "$1");
   o = o.replace(/[\wáéíóúüñ]+/g, w => INF_ABREV[w] !== undefined && w === w.toLowerCase() && !["info", "ok"].includes(w) ? INF_ABREV[w] : w);
-  return o.replace(/\s+([,.;:])/g, "$1").replace(/\s{2,}/g, " ").replace(/^[\s,]+|[\s,]+$/g, "");
+  // Renglón por renglón: cada actividad se queda en su línea
+  return o.split("\n").map(l => l.replace(/\s+([,.;:])/g, "$1").replace(/[ \t]{2,}/g, " ").replace(/^[ \t,]+|[ \t,]+$/g, "")).join("\n").replace(/^\n+|\n+$/g, "");
 }
 const INF_MSG = { risa: "risas (jaja, xD)", emoji: "emojis", abrev: "abreviaturas de chat", coloquial: "palabras coloquiales", groseria: "groserías", desinteres: "frases que suenan a desinterés", grito: "signos o letras repetidas" };
 function informalMsg(lst) {
@@ -588,8 +602,9 @@ const PIDE_DATO = [
 /* Consejos para una línea de actividad (experiencia o proyecto).
    ctx: { actual:bool } → [{clave, msg, verbos?, fix?:{label,nuevo}, opcional?}] por prioridad */
 function coachLinea(linea, ctx = {}) {
-  const t = String(linea || "").trim(), out = [];
+  const t = sinVineta(String(linea || "").trim()).trim(), out = [];
   if (!t) return out;
+  if (/…|\.\.\./.test(t)) { out.push({ clave: "incompleta", msg: "Cambia «…» por lo que hiciste exactamente: qué preparabas, a quién atendías o cuántos eran." }); return out; }
   const p = primera(t), np = norm(p), n = norm(t), nw = words(t).length;
   const resto = t.slice(p.length).replace(/^\s+/, "");
   const conResto = (verbo, prep) => {
@@ -634,13 +649,15 @@ function verbosRepetidos(lineas) {
 
 /* Reemplaza el inicio débil de una línea por un verbo */
 function cambiarInicio(linea, verbo) {
-  const t = String(linea || "").trim(), n = norm(t);
+  const t = sinVineta(String(linea || "").trim()).trim(), n = norm(t);
   const d = DEBILES.slice().sort((a, b) => b.length - a.length).find(x => n.startsWith(norm(x)));
   let resto = t;
   if (d) resto = t.slice(d.length).replace(/^[\s:,\-]+/, "");
   else { const p = primera(t), np = norm(p); if (NOMINAL[np] || conjugar(p) || PRESENTE[np] || ORTO_VERBOS[np] || /^yo$/i.test(p) || (/[éí]$/.test(p) && words(t).length > 1)) resto = t.slice(p.length).replace(/^\s+/, ""); }
   if (resto) resto = resto.charAt(0).toLowerCase() + resto.slice(1);
-  return (verbo + " " + resto).trim();
+  // «Apoyo en cocina fría» + «Elaboré» → «Elaboré … en cocina fría»: se conserva el área y el «…» pide decir qué hizo exactamente
+  if (d && resto && !/^(el|la|los|las|lo|un|una|unos|unas|a|al|del|de|que|con|\d)\b/i.test(resto)) return corregirAcentos(`${verbo} … en ${resto}`);
+  return corregirAcentos((verbo + " " + resto).trim());
 }
 
 /* ---------- Normalización de escritura ---------- */
@@ -674,7 +691,12 @@ function titulo(s, { lugares = false } = {}) {
   t = t.replace(/[A-Za-zÁÉÍÓÚÑáéíóúñ]+/g, w => SIGLAS.includes(norm(w)) && !(w.length <= 2 && MINUS.includes(w.toLowerCase())) ? w.toUpperCase() : w);
   return t;
 }
-const oracion = s => { const t = String(s || "").replace(/\s+/g, " ").trim().replace(/[.;]+$/, ""); return t ? cap(t) : t; };
+/* Viñetas pegadas desde Word o Canva («• », «- », «1. », «a) ») se quitan: el CV pone las suyas */
+const VINETA_RX = /^(?:[\s•·●▪■□◦‣○◆◇*\-–—>»✓✔✅➢➤►▶→]+|\(?(?:\d{1,2}|[a-hA-H])[.)]\s+)+/;
+const sinVineta = s => String(s || "").replace(VINETA_RX, "");
+const oracion = s => { const t = sinVineta(String(s || "").replace(/\s+/g, " ").trim()).trim().replace(/[.;]+$/, ""); return t ? cap(t) : t; };
+/* Separa un texto en renglones: saltos de línea y viñetas pegadas en una misma línea («Atendí… • Cobré…») */
+const lineas = s => String(s || "").split(/\n|\s[•●▪■◦‣➢➤►]\s/).map(oracion).filter(Boolean);
 const DOMINIOS = { gmial: "gmail", gmal: "gmail", gmai: "gmail", gamil: "gmail", gnail: "gmail", gmaill: "gmail", hotmial: "hotmail", hotmal: "hotmail", hotmai: "hotmail", hormail: "hotmail", outlok: "outlook", outloo: "outlook", yaho: "yahoo", yahho: "yahoo", utcancun: "utcancun" };
 function correoSugerido(c) {
   const m = String(c || "").trim().toLowerCase().match(/^([^@\s]+)@([^@\s]+)$/); if (!m) return "";
@@ -902,7 +924,7 @@ function evaluarCV(m) {
   const generica = GENERICAS.find(g => norm(m.perfil).includes(norm(g)) && !demostradas.some(h => h.includes(norm(g)) || norm(g).includes(h)));
   const perfilInf = informal(m.perfil || "");
   add("Forma", "perfil", 4, !nwP ? 0 : perfilInf.length ? 1 : nwP > 70 ? 2 : nwP < 18 ? 2.5 : generica ? 3 : 4,
-    perfilInf.length ? `Tu perfil tiene frases informales o vagas (${perfilInf.slice(0, 2).map(x => "«" + x.texto + "»").join(", ")}). Cuenta en 2 o 3 líneas quién eres, qué sabes hacer y qué puesto buscas.` : !nwP ? "No encontré un perfil profesional. Dos o tres líneas que digan quién eres y qué ofreces ayudan mucho." : nwP > 70 ? `Tu perfil tiene ${nwP} palabras; déjalo en 2 o 3 líneas.` : nwP < 18 ? "Tu perfil es muy breve; cuenta en 2 o 3 líneas quién eres, qué sabes hacer y qué buscas." : "Tu perfil usa frases muy comunes; cámbialas por lo que sabes hacer.", "Tu perfil es claro y de buen tamaño.", { clave: "perfil" });
+    perfilInf.length ? `Tu perfil tiene frases informales o vagas (${perfilInf.slice(0, 2).map(x => "«" + x.texto + "»").join(", ")}). Cuenta en 2 o 3 líneas quién eres, qué sabes hacer y qué puesto buscas.` : !nwP ? "No encontré un perfil profesional. Dos o tres líneas que digan quién eres y qué ofreces ayudan mucho." : nwP > 70 ? `Tu perfil tiene ${nwP} palabras; déjalo en 2 o 3 líneas.` : nwP < 18 ? "Tu perfil es muy breve; cuenta en 2 o 3 líneas quién eres, qué sabes hacer y qué buscas." : `Tu perfil u objetivo usa una frase de plantilla («${generica}»), que aparece en casi todos los CV. Cámbiala por el puesto que buscas y lo que sabes hacer, por ejemplo: «Busco el puesto de Recepcionista, donde aporte mi experiencia en atención a huéspedes».`, "Tu perfil es claro y de buen tamaño.", { clave: "perfil" });
   const ac = acentos((m.alumno || []).join("\n"));
   const dedo = ac.some(a => a.tipo === "dedo");
   add("Forma", "ortografia", 6, 6 - ac.length * 1.5, `Hay ${ac.length} ${ac.length === 1 ? "palabra" : "palabras"} ${dedo ? "con errores de ortografía" : "sin acento"}: ${ortoLista(ac)}.`, "No encontré faltas de ortografía.", { acentos: ac.length > 0, clave: "ortografia" });
@@ -949,6 +971,11 @@ function evaluarCV(m) {
     }
   }
 
+  // Avisos que no restan puntos: referencias con teléfonos de terceros y foto
+  const txtR = String(m.texto || ""), iRef = txtR.search(/(^|\n)\s*referencias?\b[^\n]{0,30}(\n|$)/i);
+  if (iRef >= 0 && /(\d[\s.-]?){10}/.test(txtR.slice(iRef, iRef + 600)))
+    its.push({ grupo: "Forma", zona: "", max: 0, pts: 0, ok: false, opcional: true, clave: "referencias", msg: "Quita los nombres y teléfonos de tus referencias: son datos de otras personas y el reclutador no los usa en el primer filtro. Si te las piden, las das en la entrevista; basta con escribir «Referencias disponibles a solicitud» o quitar la sección." });
+  if ((m.diseno || {}).imagenes) its.push({ grupo: "Forma", zona: "", max: 0, pts: 0, ok: false, opcional: true, clave: "foto", msg: "Si la imagen de tu CV es tu foto: en México es opcional. Si la pones, que sea profesional (de frente, fondo liso y ropa formal); si no tienes una así, mejor quítala." });
   const max = its.reduce((a, x) => a + x.max, 0), pts = its.reduce((a, x) => a + x.pts, 0);
   // Un dato sensible o la falta de contacto hacen que el CV no esté listo para enviarse, sin importar lo demás
   const grave = its.some(x => x.danger && !x.ok);
@@ -957,8 +984,15 @@ function evaluarCV(m) {
   const tope = Math.min(sens.length >= 3 ? 49 : 100, gros || inf.length >= 3 ? 45 : inf.length ? 59 : 100, grave ? 69 : 100);
   const base = Math.round(pts / max * 100), score = Math.min(tope, base);
   // Si un detalle grave recorta la calificación, se dice cuánto vale el CV sin ese detalle
-  const motivo = sens.length ? "quitar los datos personales sensibles" : inf.length ? "cambiar el lenguaje informal" : (its.find(x => x.danger && x.pts < x.max) || {}).clave === "correo" ? "cambiar tu correo" : "corregir lo marcado con ⚠️";
-  const recorte = base > score ? `Tu CV vale ${base} puntos, pero queda en ${score} hasta ${motivo}. Es un solo detalle: al corregirlo, tu calificación sube.` : "";
+  const motivos = [...(sens.length ? [sens.length === 1 ? "quitar el dato personal sensible" : "quitar los datos personales sensibles"] : []), ...(inf.length ? ["cambiar el lenguaje informal"] : []),
+    ...(!sens.length && !inf.length ? [(its.find(x => x.danger && x.pts < x.max) || {}).clave === "correo" ? "cambiar tu correo" : "corregir lo marcado con ⚠️"] : [])];
+  const motivo = motivos.join(" y ");
+  // Mensaje cálido pero honesto según cuántas cosas hay que arreglar
+  const nAj = sens.length + inf.length + its.filter(x => x.danger && !x.ok).length;
+  const animo = nAj <= 1 ? "Es un solo ajuste: al corregirlo, tu calificación sube."
+    : nAj <= 3 ? `Son ${nAj} ajustes que se corrigen rápido; al hacerlos, tu calificación sube.`
+    : "Hay que ajustar varios detalles, pero con los botones de «Corregir» lo resuelves en unos minutos. ¡Vale la pena!";
+  const recorte = base > score ? `Tu CV vale ${base} puntos, pero queda en ${score} hasta ${motivo}. ${animo}` : "";
   const mejoras = its.filter(x => !x.ok && !x.oculto).sort((a, b) => (b.danger - a.danger) || ((b.max - b.pts) - (a.max - a.pts)));
   mejoras.forEach(x => { x.gana = Math.max(1, Math.round((x.max - x.pts) / max * 100)); });
   const top = mejoras.filter(x => !x.opcional).slice(0, 3);
@@ -1135,5 +1169,5 @@ function matchVacante(v, { texto = "", respuestas = null } = {}) {
 
 window.CV_REGLAS = { recorta, nombrePropio, idiomaPropio, objetivoVago, evaluarCV, modeloDesdePDF, bandaCV, BLANDAS_SINONIMOS, acentos, corregirAcentos, incompleta, BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
   norm, words, datosSensibles, pareceDireccion, correoPocoProfesional, alertasLinea, cambiarInicio,
-  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca, herramientasEn, primeraPersona, ciudadEstado, ortoTitulo, ortoLista };
+  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca, herramientasEn, primeraPersona, ciudadEstado, ortoTitulo, ortoLista, sinVineta, lineas };
 })();

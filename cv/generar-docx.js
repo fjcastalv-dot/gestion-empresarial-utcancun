@@ -58,10 +58,13 @@ function estructura(cv, vacante) {
   if (exps.length) S.experiencia = { titulo: "Experiencia", items: exps.map(e => ({
     titulo: [e.puesto, e.empresa].filter(Boolean).join(" · "), sub: [e.tipo === "estadia" ? "Estadía profesional" : "", e.ciudad].filter(Boolean).join(" · "), fechas: rango(e), vinetas: e.acts })) };
   const edu = [];
+  // Un posgrado (maestría, doctorado, especialidad) es el título más alto: va primero en Educación
+  const POSG = /\b(maestr[ií]a|doctorado|especialidad|posgrado|mba|m[aá]ster)\b/i, estu = (cv.estudios || []).filter(x => x.titulo);
+  estu.filter(x => POSG.test(x.titulo)).forEach(x => edu.push({ titulo: x.titulo, sub: x.institucion || "", fechas: x.fin || "" }));
   if (cv.carrera) edu.push({ titulo: cv.programa || (window.CV_PROGRAMA ? window.CV_PROGRAMA(cv) : `${cv.nivel ? cv.nivel + " en " : ""}${cv.carrera}`), sub: "Universidad Tecnológica de Cancún", fechas: cv.egreso ? (futuro(cv.egreso) ? `Egreso esperado: ${fecha(cv.egreso)}` : fecha(cv.egreso)) : "" });
   // En la UT la licenciatura o ingeniería viene después del TSU: ambos títulos van en Educación
   if (cv.tsuPrevio && cv.tsuPrevio.nombre) edu.push({ titulo: cv.tsuPrevio.nombre, sub: "Universidad Tecnológica de Cancún", fechas: cv.tsuPrevio.anio || "" });
-  (cv.estudios || []).filter(x => x.titulo).forEach(x => edu.push({ titulo: x.titulo, sub: x.institucion || "", fechas: x.fin || "" }));
+  estu.filter(x => !POSG.test(x.titulo)).forEach(x => edu.push({ titulo: x.titulo, sub: x.institucion || "", fechas: x.fin || "" }));
   if (edu.length) S.educacion = { titulo: "Educación", items: edu };
   const pro = (cv.proyectos || []).filter(p => p.nombre);
   if (pro.length) S.proyectos = { titulo: "Proyectos", items: pro.map(p => ({ titulo: p.nombre, texto: p.desc || "", vinetas: (p.logro || "").split("\n").map(s => s.trim()).filter(Boolean) })) };
