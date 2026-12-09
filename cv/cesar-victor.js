@@ -324,6 +324,15 @@ function pedirFormal(f) {
   }
   return true;
 }
+/* Actividades en tercera persona («Impartió») → primera persona con un toque, antes de seguir */
+function pedirPrimeraPersona(f, el, ctx = {}) {
+  const ls = el.value.split("\n"), hall = ls.map((l, k) => ({ k, t: R.coachLinea(l.trim(), ctx).find(t => t.clave === "tercera") })).filter(x => x.t);
+  if (!hall.length) return false;
+  err(f, `${hall.slice(0, 2).map(x => x.t.msg).join(" ")} ✍️`);
+  f.querySelector("[data-err]").insertAdjacentHTML("beforeend", ` <button type="button" class="cv-fix" data-p1>Corregir ${hall.length === 1 ? "la actividad" : "las actividades"}</button>`);
+  f.querySelector("[data-p1]").addEventListener("click", () => { hall.forEach(x => { ls[x.k] = x.t.fix.nuevo; }); el.value = ls.join("\n"); el.dispatchEvent(new Event("input")); err(f, ""); el.focus(); });
+  return true;
+}
 /* Bloquea si hay palabras sin acento y ofrece corregirlas con un toque */
 function pedirAcentos(f, el) {
   const ac = R.acentos(el.value); if (!ac.length) return false;
@@ -571,7 +580,7 @@ function perfilAuto() {
 /* Revisión del CV armado: arma el mismo modelo que se obtiene de un PDF y usa el motor único de reglas-revision.js */
 const IR = { experiencia: "b3_intro|Experiencia", proyectos: "b4_si|Proyectos", blandas: "bl_elige|Habilidades blandas", skills: "b5_tools|Habilidades", idiomas: "b5_idioma|Habilidades",
   certs: "b5_cert|Habilidades", perfil: "b7_perfil|Perfil", sensibles: "b1_nombre|Sobre ti", contacto: "b6_tel|Contacto", link: "b6_link|Contacto" };
-const irDe = z => !z ? "" : z.includes("|") ? z : z.startsWith("blanda:") ? `bl_ej:${z.split(":")[1]}|Habilidades blandas` : IR[z] || "";
+const irDe = z => !z ? "" : z.includes("|") ? z : z.startsWith("acts:") ? `b3_acts:${z.split(":")[1]}|Experiencia` : z.startsWith("blanda:") ? `bl_ej:${z.split(":")[1]}|Habilidades blandas` : IR[z] || "";
 function modeloAsistente() {
   const c = S.cv, v = vac(), joven = /estudiante|estad/i.test(c.situacion);
   const exps = c.experiencias.filter(x => x.puesto), pros = c.proyectos.filter(p => p.nombre);
@@ -587,7 +596,7 @@ function modeloAsistente() {
   const faltanSecciones = [...(!exps.length && !pros.length ? ["Experiencia"] : []), ...(!c.skills.length && !(c.blandas || []).length && !(c.idiomas || []).length ? ["Habilidades"] : [])];
   const lineasCV = texto.split("\n").length + exps.flatMap(x => x.acts || []).length * .3;
   return { fuente: "asistente", situacion: c.situacion, vacante: v, req: v ? S.req : null, texto, alumno: textosAlumno(), perfil: c.perfil,
-    contacto: { correo: c.correo, tel: c.tel, link: c.link }, exps: exps.map(x => ({ titulo: x.puesto, acts: x.acts || [], actual: x.actual })),
+    contacto: { correo: c.correo, tel: c.tel, link: c.link }, exps: exps.map(x => ({ titulo: x.puesto, acts: x.acts || [], actual: x.actual, idx: c.experiencias.indexOf(x) })),
     pros: pros.map(p => ({ nombre: p.nombre, desc: p.desc, lineas: (p.logro || "").split("\n").filter(Boolean) })), blandas: (c.blandas || []).filter(b => b.ej),
     skills: c.skills, idiomas: c.idiomas, certs: (c.certs || []).length, faltanSecciones, paginas: lineasCV > 58 ? 2 : 1, diseno: {}, coherencia: prob };
 }
@@ -602,6 +611,7 @@ function qaHTML(q, { titulo, editable = false } = {}) {
       ${x.gana && !x.opcional ? ` <b class="cv-gana">+${x.gana}</b>` : ""}${x.cita && !editable ? `<span class="cv-quote">«${e(x.cita)}»</span>` : ""}
       ${editable ? `<br>${x.ir ? `<button type="button" class="cv-fix" data-ir="${k}">Corregir</button>` : ""}${x.acentos ? `<button type="button" class="cv-fix" data-acentos>✨ Corregir acentos en todo mi CV</button>` : ""}${x.agregar ? `<button type="button" class="cv-fix" data-add-skill="${e(x.agregar)}">Agregar «${e(x.agregar)}» a Habilidades</button>` : ""}` : ""}</span></li>`;
   return `<div class="cv-qa">${ringHTML(q.score, `<b>${titulo}</b>`, q.banda)}
+    ${q.recorte ? `<p class="cv-pot">🔒 ${e(q.recorte)}</p>` : ""}
     ${q.bien.length ? `<p class="cv-qa-h">✅ Lo que ya suma</p><ul>${q.bien.slice(0, 4).map(b => `<li class="ok"><span>✅</span><span>${e(b)}</span></li>`).join("")}</ul>` : ""}
     ${q.mejoras.length ? `<p class="cv-qa-h">🚀 Lo que más lo subiría</p><ul>${q.mejoras.map(li).join("")}</ul>` : ""}
     ${q.top && q.potencial > q.score ? `<p class="cv-pot">Con ${q.top === 1 ? "el primer cambio" : `los primeros ${q.top} cambios`} podrías llegar a <b>${q.potencial} puntos</b>. ¡Tú puedes! 💪</p>` : ""}
@@ -1097,6 +1107,7 @@ STEPS.b3_acts = { bloque: "Experiencia", run(i) {
     const otra = S.cv.experiencias.find((o, k) => k !== i && (o.acts || []).some(a => ls.some(l => R.norm(l) === R.norm(a))));
     if (otra && avisoUnaVez(f, "d", ls.join("|"), `Una de estas actividades ya está en tu experiencia en ${otra.empresa}. Si de verdad la hiciste en ambos lugares, toca «Continuar» otra vez.`)) return;
     if (pedirAcentos(f, f.elements.v)) return;
+    if (pedirPrimeraPersona(f, f.elements.v, { actual: x.actual })) return;
     const cortada = ls.find(R.incompleta); if (cortada) return err(f, `La línea «${R.recorta(cortada, 50)}» parece cortada. Termina la idea antes de seguir.`);
     contarAlertas(ls, { actual: x.actual }); x.acts = ls;
     const d = ls.filter(R.tieneDato).length;
@@ -1149,6 +1160,7 @@ STEPS.b4_logro = { bloque: "Proyectos", run(i) {
     if (!ls.length) return err(f, "Escribe al menos una línea.");
     if (ls.length > 2) return err(f, "Déjalo en 1 o 2 líneas.");
     if (pedirAcentos(f, f.elements.v)) return;
+    if (pedirPrimeraPersona(f, f.elements.v, { actual: false })) return;
     contarAlertas(ls, { actual: false }); p.logro = ls.join("\n"); S.eco = ls[0]; go("b4_otro:" + i);
   } });
   coachActividades(f.elements.v, { maxLineas: 2, actual: false });
@@ -1304,8 +1316,7 @@ STEPS.b6_ciudad = { bloque: "Contacto", run() {
 } };
 STEPS.b6_tel = pasoTexto("Contacto", { msg: "¿Cuál es tu teléfono o WhatsApp? 📱", label: "Teléfono (10 dígitos)", type: "tel", get: () => S.cv.tel, ph: "998 123 4567", sig: "b6_correo",
   limpiar: v => { const d = v.replace(/\D/g, "").replace(/^52(?=\d{10}$)/, "").replace(/^521(?=\d{10}$)/, ""); return d.length === 10 ? d.replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3") : v; },
-  aviso: v => R.telRelleno(v) ? `«${v}» parece un número de ejemplo. Si de verdad es el tuyo, toca «Continuar» otra vez.` : "",
-  set: v => { S.cv.tel = v; }, validar: v => { const d = v.replace(/\D/g, ""); return d.length !== 10 ? "Escribe un número de 10 dígitos, sin lada internacional." : (/^(\d)\1{9}$/.test(d) || /^(0123456789|1234567890|9876543210)$/.test(d) ? "Ese número no parece real. Escribe tu teléfono o WhatsApp." : ""); } });
+  set: v => { S.cv.tel = v; }, validar: v => v.replace(/\D/g, "").length !== 10 ? "Escribe un número de 10 dígitos, sin lada internacional." : "" });
 STEPS.b6_correo = { bloque: "Contacto", run() {
   bot("¿Cuál es tu correo? ✉️");
   const f = formulario(campo("Correo", inTxt("v", S.cv.correo, { type: "email", ph: "nombre.apellido@gmail.com", ac: "email" })), { onSig(f) {
@@ -1348,6 +1359,7 @@ STEPS.b8_preview = { bloque: "Tu CV", run() {
   const v = vac(), q = calidad();
   bot(q.score >= 75 ? `¡Tu CV está casi listo, ${nom()}! 📄 Así quedará:` : `Aquí está tu CV, ${nom()} 📄 Ya tiene forma; abajo te digo con honestidad cómo va y qué lo haría crecer.`, "", q.score >= 75 ? "fiesta" : "feliz");
   ancla = bloque(`<div class="cv-preview" aria-label="Vista previa de tu CV">${DX.vistaPrevia(S.cv, v)}</div>`);
+  if (v && DX.reordena && DX.reordena(S.cv, v)) bot("📌 Ordené las actividades de cada trabajo para que el reclutador vea primero lo que pide la vacante. Tu texto no cambió, solo el orden.");
   const qb = bloque(qaHTML(q, { titulo: "Revisión de Carlos Veraza", editable: true }));
   qb.addEventListener("click", ev => {
     const a = ev.target.closest("[data-ir]"), s = ev.target.closest("[data-add-skill]");

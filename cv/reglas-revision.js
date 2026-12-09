@@ -828,7 +828,7 @@ function evaluarCV(m) {
   const add = (grupo, zona, max, pts, mal, bien, extra = {}) => { pts = Math.max(0, Math.min(max, pts)); its.push({ grupo, zona, max, pts, ok: pts >= max - .01, msg: pts >= max - .01 ? bien : mal, ...extra }); };
   const joven = /estudiante|estad/i.test(m.situacion || "");
   const exps = m.exps || [], pros = m.pros || [], bl = (m.blandas || []);
-  const lineas = [...exps.flatMap(x => (x.acts || []).map(l => ({ l, actual: x.actual, zona: "experiencia" }))), ...pros.flatMap(p => (p.lineas || []).map(l => ({ l, actual: false, zona: "proyectos" })))];
+  const lineas = [...exps.flatMap((x, i) => (x.acts || []).map(l => ({ l, actual: x.actual, zona: `acts:${x.idx ?? i}` }))), ...pros.flatMap(p => (p.lineas || []).map(l => ({ l, actual: false, zona: "proyectos" })))];
 
   /* ---- CONTENIDO (55): lo que un reclutador lee primero ---- */
   const nExp = exps.filter(x => (x.acts || []).length).length, nExpSola = exps.length - nExp, nPro = pros.length;
@@ -839,15 +839,20 @@ function evaluarCV(m) {
     if ([...ls, extra].some(l => informal(l).length)) q *= .5; return Math.min(1, q); };
   const qExp = exps.filter(x => (x.acts || []).length).reduce((a, x) => a + calidadDe(x.acts, x.titulo), 0);
   const qPro = pros.reduce((a, p) => a + calidadDe(p.lineas, [p.nombre, p.desc].join(" ")) * (words(p.desc || "") >= 5 || (p.lineas || []).length >= 2 ? 1 : .8), 0);
-  const sustancia = (joven ? qExp * 13 + qPro * 9 : qExp * 11 + qPro * 5) + nExpSola * 4;
+  const sustancia = (joven ? qExp * 13 + qPro * 9 : Math.min(22, qExp * 11 / .9) + qPro * 5) + nExpSola * 4;
+  const faltaRedaccion = nExp >= (joven ? 1 : 2) && qExp < nExp * .9;
   add("Contenido", "experiencia", 22, sustancia,
     !exps.length && !nPro ? (joven ? "Aún no tienes experiencia ni proyectos. Tu estadía, un proyecto integrador, un trabajo de temporada o el negocio familiar le darían muchísima fuerza a tu CV." : "Tu CV no muestra experiencia ni proyectos, y es lo primero que revisa un reclutador. Agrega tu estadía, trabajos (aunque sean de temporada) o proyectos.")
-      : nExpSola && !nExp ? "Tu experiencia aparece sin actividades. Escribe qué hiciste en cada lugar: es lo que el reclutador quiere leer." : "Agrega otra experiencia o un proyecto: así muestras más de lo que sabes hacer.",
+      : nExpSola && !nExp ? "Tu experiencia aparece sin actividades. Escribe qué hiciste en cada lugar: es lo que el reclutador quiere leer."
+      : faltaRedaccion ? "Tu experiencia ya es suficiente; lo que la haría brillar es mejorar la redacción de algunas actividades y agregar datos donde los sepas."
+      : "Agrega otra experiencia o un proyecto: así muestras más de lo que sabes hacer.",
     exps.length && nPro ? "Tu experiencia y tus proyectos le dan sustancia a tu CV." : nPro ? "Tus proyectos le dan sustancia a tu CV." : "Tu experiencia le da sustancia a tu CV.", { parcial: exps.length || nPro ? `Ya incluyes ${[exps.length ? `${exps.length} ${exps.length === 1 ? "experiencia" : "experiencias"}` : "", nPro ? `${nPro} ${nPro === 1 ? "proyecto" : "proyectos"}` : ""].filter(Boolean).join(" y ")}.` : "" });
   if (lineas.length) {
     const malas = lineas.filter(x => coachLinea(x.l, { actual: x.actual }).some(t => ["debiles", "nominal", "infinitivo", "tiempo", "incompleta", "corta", "tercera"].includes(t.clave)));
     const conDato = lineas.filter(x => tieneDato(x.l)).length;
-    add("Contenido", (malas[0] || lineas[0]).zona, 6, 6 * (1 - malas.length / lineas.length), `${malas.length} de ${lineas.length} actividades se pueden redactar mejor (empezar con un verbo de acción, terminar la idea).`, "Tus actividades empiezan con un verbo de acción y están completas.", { cita: malas[0] && malas[0].l, clave: "debiles" });
+    const ej = malas[0] && coachLinea(malas[0].l, { actual: malas[0].actual }).find(t => t.fix && !t.opcional);
+    const ejTxt = malas[0] ? ` Por ejemplo: «${recorta(malas[0].l, 60)}»${ej ? ` → «${recorta(ej.fix.nuevo, 60)}»` : ""}.` : "";
+    add("Contenido", (malas[0] || lineas[0]).zona, 6, 6 * (1 - malas.length / lineas.length), `${malas.length === 1 ? "1 actividad se puede" : `${malas.length} de ${lineas.length} actividades se pueden`} redactar mejor (verbo de acción en primera persona, idea completa).${ejTxt}`, "Tus actividades empiezan con un verbo de acción y están completas.", { cita: malas[0] && malas[0].l, clave: "debiles" });
     add("Contenido", lineas[0].zona, 5, 5 * Math.min(1, conDato / lineas.length / .6), `Solo ${conDato} de ${lineas.length} actividades tienen datos (cuántos, cada cuánto, %). Agrégalos donde los sepas; no inventes.`, `${conDato} de ${lineas.length} actividades tienen datos concretos.`, { clave: "logros" });
   } else add("Contenido", "", 11, 0, "", "", { oculto: true });
   const fuerzas = bl.map((b, i) => { const k = b.ej ? coachBlanda(b.ej, b.h) : { nivel: -1 }; return { b, i, nivel: k.nivel, pts: k.nivel >= 3 ? 4 : k.nivel === 2 ? 2.5 : k.nivel >= 0 ? 1 : .5 }; });
@@ -895,7 +900,6 @@ function evaluarCV(m) {
   const inf = []; String(m.texto || "").split("\n").forEach(l => informal(l).forEach(x => { if (!inf.some(y => y.tipo === x.tipo && norm(y.texto) === norm(x.texto))) inf.push(x); }));
   const gros = inf.some(x => x.tipo === "groseria");
   add("Forma", "lenguaje", 8, gros ? 0 : 8 - inf.length * 3, inf.length ? `Encontré lenguaje informal: ${informalMsg(inf)}` : "", "Tu CV usa un tono profesional.", { danger: inf.length > 0, clave: "informal", informal: inf });
-  if (c.tel && telRelleno(c.tel)) add("Forma", "contacto", 2, 0, `Tu teléfono (${c.tel}) parece un número de ejemplo. Revisa que sea tu número real: es por donde te van a llamar.`, "", { danger: true, clave: "contacto" });
 
   /* ---- COHERENCIA (8) ---- */
   const prob = m.coherencia || [];
@@ -928,13 +932,16 @@ function evaluarCV(m) {
   // Varios datos sensibles a la vez son un descuido serio para un reclutador
   // Topes: lo que haría que un reclutador descarte el CV aunque lo demás esté bien
   const tope = Math.min(sens.length >= 3 ? 49 : 100, gros || inf.length >= 3 ? 45 : inf.length ? 59 : 100, grave ? 69 : 100);
-  const score = Math.min(tope, Math.round(pts / max * 100));
+  const base = Math.round(pts / max * 100), score = Math.min(tope, base);
+  // Si un detalle grave recorta la calificación, se dice cuánto vale el CV sin ese detalle
+  const motivo = sens.length ? "quitar los datos personales sensibles" : inf.length ? "cambiar el lenguaje informal" : (its.find(x => x.danger && x.pts < x.max) || {}).clave === "correo" ? "cambiar tu correo" : "corregir lo marcado con ⚠️";
+  const recorte = base > score ? `Tu CV vale ${base} puntos, pero queda en ${score} hasta ${motivo}. Es un solo detalle: al corregirlo, tu calificación sube.` : "";
   const mejoras = its.filter(x => !x.ok && !x.oculto).sort((a, b) => (b.danger - a.danger) || ((b.max - b.pts) - (a.max - a.pts)));
   mejoras.forEach(x => { x.gana = Math.max(1, Math.round((x.max - x.pts) / max * 100)); });
   const top = mejoras.filter(x => !x.opcional).slice(0, 3);
   const potencial = Math.min(100, score + top.reduce((a, x) => a + x.gana, 0));
   const bien = [...its.filter(x => x.ok && !x.oculto && x.msg).map(x => x.msg), ...its.filter(x => !x.ok && x.parcial && x.pts >= x.max * .3).map(x => x.parcial)];
-  return { items: its, score, potencial: Math.max(potencial, score), top: top.length, bien, mejoras, faltas: ac, sensibles: sens, grave, informal: inf, banda: inf.length ? "Tu CV tiene lenguaje informal: corrígelo antes de enviarlo, es lo primero que nota un reclutador. ¡Con unos cambios queda mucho mejor! 💪" : grave ? "Antes de enviarlo, corrige lo marcado con ⚠️: es lo primero que nota un reclutador." : bandaCV(score) };
+  return { items: its, score, base, recorte, potencial: Math.max(potencial, score, base > score ? base : 0), top: top.length, bien, mejoras, faltas: ac, sensibles: sens, grave, informal: inf, banda: inf.length ? "Tu CV tiene lenguaje informal: corrígelo antes de enviarlo, es lo primero que nota un reclutador. ¡Con unos cambios queda mucho mejor! 💪" : grave ? "Antes de enviarlo, corrige lo marcado con ⚠️: es lo primero que nota un reclutador." : bandaCV(score) };
 }
 
 const recorta = (t, n = 60) => { t = String(t || ""); return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, "") + "…" : t; };
@@ -968,8 +975,14 @@ function modeloDesdePDF(e) {
   // Experiencia: cada renglón con fecha abre un puesto; los renglones largos sin fecha son actividades
   const empiezaVerbo = l => { const w = primera(l), k = norm(w); return /[éí]$/.test(w) || !!ORTO_VERBOS[k] || !!PRESENTE[k] || IRREG_PASADO.includes(k); };
   const exps = []; let x = null;
-  for (const l of sec.experiencia || []) {
+  const lsExp = sec.experiencia || [];
+  for (const [ix, l] of lsExp.entries()) {
     const actual = /actualidad|presente/i.test(l);
+    // Encabezado de puesto sin fecha en el mismo renglón: «Puesto · Empresa» o renglón seguido de uno que solo trae fechas
+    const sig = lsExp[ix + 1] || "", soloFecha = t => conFecha(t) && words(sinFechas(t)).length <= 3;
+    if (!vinetas.has(l) && !conFecha(l) && !empiezaVerbo(l) && (soloFecha(sig) || /\s[·|–—]\s/.test(l) && words(l).length <= 12)) {
+      x = { titulo: l, acts: [], actual: false, sinFecha: true }; exps.push(x); continue;
+    }
     if (conFecha(l) && words(sinFechas(l)).length <= 22) {
       if (x && !x.acts.length && x.sinFecha) { x.sinFecha = false; x.actual = x.actual || actual; }
       else { x = { titulo: l, acts: [], actual }; exps.push(x); }

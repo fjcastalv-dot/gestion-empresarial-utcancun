@@ -154,5 +154,8 @@ function textoPlano(cv, vacante) {
   return [d.encabezado.nombre, d.encabezado.objetivo, d.encabezado.contacto, ...d.secciones.flatMap(s => [s.titulo, ...s.items.flatMap(i => [i.titulo, i.sub, i.fechas, i.etiqueta ? i.etiqueta + ": " + i.texto : i.texto, ...(i.vinetas || [])])])].filter(Boolean).join("\n");
 }
 
-window.CV_DOCX = { estructura, vistaPrevia, generarDocx, nombreArchivo, textoPlano, futuro, fecha };
+/* ¿La vacante cambió el orden de alguna actividad? (para avisarle a la persona) */
+const reordena = (cv, vacante) => { const claves = vacante && vacante.palabrasClave ? vacante.palabrasClave : [];
+  return !!claves.length && (cv.experiencias || []).some(e => { const a = (e.acts || []).filter(Boolean); return a.slice().sort((x, y) => contieneClave(y, claves) - contieneClave(x, claves)).some((x, i) => x !== a[i]); }); };
+window.CV_DOCX = { reordena, estructura, vistaPrevia, generarDocx, nombreArchivo, textoPlano, futuro, fecha };
 })();
