@@ -1,0 +1,178 @@
+/* ============================================================================
+   Ortografía de Carlos Veraza: diccionario de español (México) de RLA-ES
+   (vendor/dic-es, formato Hunspell) leído por un verificador ligero.
+   - existe(palabra): ¿la palabra está bien escrita? (con plurales, conjugaciones,
+     prefijos y sufijos del diccionario)
+   - sugerir(palabra): correcciones cercanas («capasitación» → «capacitación»,
+     «segun» → «según»)
+   - revisar(texto): [{ mal, bien, tipo: "acento" | "dedo" }]
+   Se carga una sola vez, cuando se abre Carlos. Mientras no termina de cargar,
+   la revisión usa la lista corta de reglas-revision.js.
+   ============================================================================ */
+(function () {
+  "use strict";
+  const BASE = (document.currentScript && document.currentScript.src || "").replace(/cv\/ortografia\.js.*$/, "") + "vendor/dic-es/";
+  let D = null, promesa = null;
+  const quita = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").normalize("NFC");
+
+  /* ---------- Lectura del .aff y del .dic ---------- */
+  function leerAff(txt) {
+    const sfx = new Map(), pfx = new Map(), rep = [], cont = new Map();   // add → [regla]
+    let tryChars = "";
+    const cond = (c, suf) => { if (c === "." || !c) return null; try { return new RegExp(suf ? c + "$" : "^" + c, "u"); } catch (_) { return null; } };
+    const cruza = {};
+    for (const linea of txt.split(/\r?\n/)) {
+      const p = linea.trim().split(/\s+/);
+      if (p[0] === "TRY") tryChars = p[1] || "";
+      else if (p[0] === "REP" && p.length === 3) rep.push([p[1], p[2]]);
+      else if ((p[0] === "SFX" || p[0] === "PFX") && p.length === 4 && /^[YN]$/.test(p[2])) cruza[p[0] + p[1]] = p[2] === "Y";
+      else if ((p[0] === "SFX" || p[0] === "PFX") && p.length >= 5) {
+        const suf = p[0] === "SFX", [add, flags = ""] = p[3].split("/");
+        const r = { flag: p[1], strip: p[2] === "0" ? "" : p[2], add: add === "0" ? "" : add, cont: flags, cond: cond(p[4], suf), cross: cruza[p[0] + p[1]] !== false };
+        const m = suf ? sfx : pfx; if (!m.has(r.add)) m.set(r.add, []); m.get(r.add).push(r);
+        if (suf && flags) for (const f of flags) { if (!cont.has(f)) cont.set(f, []); cont.get(f).push(r); }
+      }
+    }
+    return { sfx, pfx, rep, cont, tryChars, maxS: Math.max(0, ...[...sfx.keys()].map(k => k.length)), maxP: Math.max(0, ...[...pfx.keys()].map(k => k.length)) };
+  }
+  function leerDic(txt) {
+    const m = new Map();
+    txt.split(/\r?\n/).slice(1).forEach(l => {
+      if (!l || l[0] === "\t") return;
+      const i = l.indexOf("/"), w = (i < 0 ? l : l.slice(0, i)).trim(), f = i < 0 ? "" : l.slice(i + 1).split(/\s/)[0];
+      if (w) m.set(w, (m.get(w) || "") + f);
+    });
+    return m;
+  }
+
+  /* ---------- Verificación ---------- */
+  const tiene = (w, flag) => { const f = D.dic.get(w); return f !== undefined && f.includes(flag); };
+  function porSufijo(w, conFlag) {   // ¿w = raíz + sufijo? (conFlag: además la raíz debe aceptar ese prefijo)
+    for (let n = 0; n <= Math.min(D.aff.maxS, w.length - 1); n++) {
+      const add = n ? w.slice(-n) : "", rs = D.aff.sfx.get(add); if (!rs) continue;
+      const base = w.slice(0, w.length - n);
+      for (const r of rs) {
+        const raiz = base + r.strip;
+        if (r.cond && !r.cond.test(raiz)) continue;
+        if (tiene(raiz, r.flag) && (!conFlag || tiene(raiz, conFlag))) return true;
+        // Doble sufijo: capacitar → capacitación (A) → capacitaciones (S)
+        const previas = D.aff.cont.get(r.flag);
+        if (previas && !conFlag) for (const r1 of previas) {
+          if (!raiz.endsWith(r1.add)) continue;
+          const raiz1 = raiz.slice(0, raiz.length - r1.add.length) + r1.strip;
+          if ((!r1.cond || r1.cond.test(raiz1)) && tiene(raiz1, r1.flag)) return true;
+        }
+      }
+    }
+    return false;
+  }
+  function existeExacta(w) {
+    if (D.dic.has(w)) return true;
+    if (porSufijo(w)) return true;
+    for (let n = 1; n <= Math.min(D.aff.maxP, w.length - 1); n++) {
+      const rs = D.aff.pfx.get(w.slice(0, n)); if (!rs) continue;
+      for (const r of rs) {
+        const raiz = r.strip + w.slice(n);
+        if (r.cond && !r.cond.test(raiz)) continue;
+        if (tiene(raiz, r.flag)) return true;
+        if (r.cross && porSufijoConPrefijo(raiz, r.flag)) return true;
+      }
+    }
+    return false;
+  }
+  const porSufijoConPrefijo = (w, flag) => porSufijo(w, flag);
+  const cache = new Map();
+  function existe(palabra) {
+    const w = String(palabra || "");
+    if (cache.has(w)) return cache.get(w);
+    const low = w.toLocaleLowerCase("es"), cap = low.charAt(0).toUpperCase() + low.slice(1);
+    const ok = existeExacta(w) || existeExacta(low) || existeExacta(cap);
+    if (cache.size > 20000) cache.clear();
+    cache.set(w, ok); return ok;
+  }
+
+  /* ---------- Sugerencias ---------- */
+  function sugerir(palabra) {
+    const w = palabra.toLocaleLowerCase("es"), out = new Set(), add = c => { if (c && c !== w && existe(c)) out.add(c); };
+    // 1) Solo acentos: «segun» → «según», «capacitacion» → «capacitación»
+    const ac = { a: "á", e: "é", i: "í", o: "ó", u: "ú" };
+    for (let i = 0; i < w.length; i++) if (ac[w[i]]) add(w.slice(0, i) + ac[w[i]] + w.slice(i + 1));
+    if (w.includes("u")) add(w.replace(/u/g, "ü"));
+    if (w.includes("n")) for (let i = 0; i < w.length; i++) if (w[i] === "n") add(w.slice(0, i) + "ñ" + w.slice(i + 1));
+    const acento = [...out];
+    if (acento.length) return { lista: acento, tipo: "acento" };
+    // 2) Confusiones frecuentes del diccionario (s/c/z, b/v, ll/y, h…)
+    for (const [a, b] of D.aff.rep) { let i = w.indexOf(a); while (i >= 0) { add(w.slice(0, i) + b + w.slice(i + a.length)); i = w.indexOf(a, i + 1); } }
+    for (const [a, b] of [["s", "c"], ["c", "s"], ["z", "s"], ["s", "z"], ["c", "z"], ["z", "c"], ["b", "v"], ["v", "b"], ["y", "ll"], ["ll", "y"], ["g", "j"], ["j", "g"]]) {
+      let i = w.indexOf(a); while (i >= 0) { add(w.slice(0, i) + b + w.slice(i + a.length)); i = w.indexOf(a, i + 1); }
+    }
+    // 3) Errores de dedo: una letra de más, de menos, cambiada o dos letras volteadas
+    const abc = "abcdefghijklmnopqrstuvwxyzáéíóúñü";
+    for (let i = 0; i <= w.length; i++) {
+      if (i < w.length) add(w.slice(0, i) + w.slice(i + 1));
+      if (i < w.length - 1) add(w.slice(0, i) + w[i + 1] + w[i] + w.slice(i + 2));
+      for (const c of abc) { add(w.slice(0, i) + c + w.slice(i)); if (i < w.length) add(w.slice(0, i) + c + w.slice(i + 1)); }
+      if (out.size > 12) break;
+    }
+    // Primero las que solo cambian acentos, luego las más parecidas
+    const lista = [...out].sort((a, b) => (quita(a) === quita(w) ? 0 : 1) - (quita(b) === quita(w) ? 0 : 1) || Math.abs(a.length - w.length) - Math.abs(b.length - w.length));
+    return { lista, tipo: lista.length && quita(lista[0]) === quita(w) ? "acento" : "dedo" };
+  }
+
+  /* ---------- Palabras que no se revisan ---------- */
+  // Términos en inglés y de oficio que se usan en los CV de Cancún y no están en el diccionario
+  const PERMITIDAS = new Set(("software hardware marketing online offline email e-mail web website blog buffet staff front desk housekeeping check checkin checkout room service " +
+    "chef sous barista bartender community manager influencer branding feedback coaching coach networking freelance startup mailing ads app apps smartphone tablet laptop " +
+    "router switch firewall cloud backup help call center contact telemarketing retail merchandising trade stock outlet delivery catering gourmet sommelier concierge bell boy " +
+    "valet lobby spa resort all inclusive tour tours travel tips show shows performance scrum agile design frontend backend fullstack python java javascript php html css sql " +
+    "mysql excel word powerpoint outlook canva photoshop illustrator figma tiktok instagram facebook whatsapp linkedin youtube google drive meet zoom teams notion trello " +
+    "booking airbnb expedia opera fidelio micros sabre amadeus contpaqi aspel sap odoo hubspot salesforce wordpress shopify mailchimp capcut chatgpt copilot gemini claude " +
+    "midjourney looker tableau power bi kpi kpis crm erp pos seo sem ux ui it ti rrhh nom stps imss sat infonavit fonacot dnc gptw kaizen lean six sigma iso haccp " +
+    "brunch room-service a-la-carte la carte chef de partie steward stewarding banquetes mixology vlog podcast streamer gamer e-commerce ecommerce marketplace dropshipping " +
+    "webinar webinars bootcamp workshop coworking home office remote part time full time freelancer branding storytelling copywriting copy community-manager").split(/\s+/));
+  function saltar(w, siglas) {
+    if (w.length < 3 || /\d/.test(w)) return true;
+    if (w === w.toUpperCase() && w.length <= 6) return true;              // siglas: SAT, IMSS, SECTUR
+    if (/[A-ZÁÉÍÓÚÑ]/.test(w.slice(1))) return true;                     // CamelCase: HubSpot, TikTok
+    const k = w.toLowerCase();
+    return PERMITIDAS.has(k) || (siglas && siglas.has(k));
+  }
+
+  /* ---------- Revisión de un texto ---------- */
+  function revisar(texto, { siglas } = {}) {
+    if (!D) return [];
+    const out = [], vistos = new Set(), t = String(texto || "");
+    if (/@|https?:|www\./.test(t) && t.split(/\s+/).length <= 2) return out;
+    const re = /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?:-[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*/g;
+    let m;
+    while ((m = re.exec(t))) {
+      const w = m[0], k = w.toLowerCase();
+      if (vistos.has(k) || saltar(w, siglas)) continue;
+      vistos.add(k);
+      if (/^[a-záéíóúüñ]/i.test(w) && w.includes("-")) continue;
+      if (existe(w)) continue;
+      const mayus = /^[A-ZÁÉÍÓÚÑ]/.test(w);
+      const s = sugerir(w);
+      if (!s.lista.length) continue;                          // palabra desconocida sin parecido: puede ser un nombre o un término técnico
+      if (mayus && s.tipo !== "acento") continue;              // con mayúscula puede ser nombre propio: solo se corrigen acentos
+      if (s.tipo === "dedo" && w.length < 4) continue;
+      let bien = s.lista[0];
+      if (mayus) bien = bien.charAt(0).toUpperCase() + bien.slice(1);
+      out.push({ mal: w, bien, tipo: s.tipo });
+    }
+    return out;
+  }
+
+  /* ---------- Carga ---------- */
+  function cargar() {
+    if (promesa) return promesa;
+    promesa = Promise.all([fetch(BASE + "es_MX.aff").then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }), fetch(BASE + "es_MX.dic").then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })])
+      .then(([aff, dic]) => { D = { aff: leerAff(aff), dic: leerDic(dic) }; return true; })
+      .catch(() => { promesa = null; return false; });
+    return promesa;
+  }
+
+  const api = { cargar, listo: () => !!D, existe: w => !!D && existe(w), sugerir: w => D ? sugerir(w) : { lista: [] }, revisar, _desde: (aff, dic) => { D = { aff: leerAff(aff), dic: leerDic(dic) }; } };
+  if (typeof window !== "undefined") window.CV_ORTO = api;
+  if (typeof module !== "undefined") module.exports = api;
+})();

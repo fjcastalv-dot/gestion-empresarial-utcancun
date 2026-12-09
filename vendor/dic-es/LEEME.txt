@@ -1,0 +1,4 @@
+Diccionario ortográfico de español (México) para Carlos Veraza.
+Fuente: proyecto RLA-ES (https://github.com/sbosio/rla-es), versión normalizada en UTF-8 por
+wooorm/dictionaries (https://github.com/wooorm/dictionaries/tree/main/dictionaries/es-MX).
+Licencia del diccionario: GPL-3.0 o LGPL-3.0 o MPL-1.1 (ver LICENCIA.txt). Se usa sin modificaciones.

@@ -399,18 +399,40 @@ const tieneDato = t => /\d/.test(sinFechas(t)) || NUM_PALABRA.test(norm(t));
 
 /* Palabras sin acento en un texto libre (CV del estudiante). Los verbos en pasado se marcan en cualquier posición
    porque en un CV casi siempre son primera persona («logre» → «logré»). */
-function acentos(texto) {
-  const out = [], vistos = new Set();
-  for (const w of String(texto || "").split(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/)) {
+/* Ortografía: acentos y errores de dedo.
+   1) Lista propia (rápida, siempre disponible).
+   2) Diccionario completo de español (cv/ortografia.js) en cuanto termina de cargar.
+   3) Contexto: al inicio de una actividad, «Me encargue de…» → «Me encargué de…» (la forma sin acento también existe).
+   opciones.soloAcentos: no propone cambios de letras (para nombres de carreras o TSU, que no se corrigen). */
+const ORTO = () => typeof window !== "undefined" && window.CV_ORTO && window.CV_ORTO.listo() ? window.CV_ORTO : null;
+function acentos(texto, opciones = {}) {
+  const out = [], vistos = new Set(), t = String(texto || "");
+  const capi = (w, ok) => w[0] === w[0].toUpperCase() ? ok.charAt(0).toUpperCase() + ok.slice(1) : ok.toLowerCase();
+  for (const w of t.split(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/)) {
     const k = w.toLowerCase(); if (!k || vistos.has(k)) continue;
     const ok = ORTOGRAFIA[k] || (ORTO_VERBOS[k] && ORTO_VERBOS[k].toLowerCase());
-    if (ok) { vistos.add(k); out.push({ mal: w, bien: w[0] === w[0].toUpperCase() ? ok.charAt(0).toUpperCase() + ok.slice(1) : ok.toLowerCase() }); }
+    if (ok) { vistos.add(k); out.push({ mal: w, bien: capi(w, ok), tipo: "acento" }); }
+  }
+  const O = ORTO();
+  if (O) {
+    O.revisar(t, { siglas: new Set(SIGLAS) }).forEach(x => { const k = x.mal.toLowerCase(); if (!vistos.has(k) && !(opciones.soloAcentos && x.tipo !== "acento")) { vistos.add(k); out.push(x); } });
+    // Primer verbo de cada renglón sin acento: «Encargue», «Me encargue», «Organize» → pasado con acento si existe
+    t.split(/\n/).forEach(l => {
+      const m = l.trim().match(/^(?:(?:yo|me|nos|se|le|les)\s+)?([A-Za-zñÑ]{4,})\b/i); if (!m) return;
+      const w = m[1], k = w.toLowerCase(); if (vistos.has(k) || !/[eo]$/.test(k) || /[áéíóú]/.test(k)) return;
+      let con = k.slice(0, -1) + (k.endsWith("e") ? "é" : "ó");
+      if (!O.existe(con) && /[zg]e$/.test(k)) con = k.slice(0, -2) + (k.endsWith("ze") ? "cé" : "gué");   // «Organize» → «Organicé», «Entrege» → «Entregué»
+      if (O.existe(con) && !PRESENTE[k]) { vistos.add(k); out.push({ mal: w, bien: capi(w, con), tipo: "acento" }); }
+    });
   }
   return out;
 }
-function corregirAcentos(texto) {
+/* Texto para avisos: «Revisa los acentos…» o «Revisa la ortografía…» según lo encontrado */
+const ortoTitulo = ac => ac.some(a => a.tipo === "dedo") ? "Revisa la ortografía" : "Revisa los acentos";
+const ortoLista = ac => ac.slice(0, 3).map(a => `«${a.mal}» → «${a.bien}»`).join(", ");
+function corregirAcentos(texto, opciones = {}) {
   let t = String(texto || "");
-  acentos(t).forEach(({ mal, bien }) => { t = t.replace(new RegExp("(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ])" + escRe(mal) + "(?![A-Za-zÁÉÍÓÚÜÑáéíóúüñ])", "g"), (m, p) => p + bien); });
+  acentos(t, opciones).forEach(({ mal, bien }) => { t = t.replace(new RegExp("(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ])" + escRe(mal) + "(?![A-Za-zÁÉÍÓÚÜÑáéíóúüñ])", "g"), (m, p) => p + bien); });
   return t;
 }
 /* ¿La frase quedó cortada? (termina en preposición, artículo, conjunción o verbo en infinitivo) */
@@ -535,7 +557,7 @@ function coachBlanda(texto, habilidad, ctx = {}) {
   const nw = words(t).length;
   if (incompleta(t)) tips.push({ clave: "incompleta", msg: `Tu frase parece incompleta: termina en «${t.split(/\s+/).pop()}». ¿${conjugar(norm(t.split(/\s+/).pop())) ? "Qué" : "Qué sigue"}? Termina la idea y di cómo acabó.` });
   const ac = acentos(t);
-  if (ac.length) tips.push({ clave: "ortografia", msg: `Revisa los acentos: ${ac.slice(0, 3).map(a => `«${a.mal}» → «${a.bien}»`).join(", ")}.`, fixAcentos: corregirAcentos(t) });
+  if (ac.length) tips.push({ clave: "ortografia", msg: `${ortoTitulo(ac)}: ${ortoLista(ac)}.`, fixAcentos: corregirAcentos(t) });
   const repite = habilidad && n.includes(norm(habilidad)) && nw < 9;
   if (AUTODESC_RX.test(n) || repite) tips.push({ clave: "autodescripcion", msg: `Eso describe cómo eres, pero el reclutador necesita una prueba. ${g.pregunta || "Cuéntame una situación real."}` });
   else if (nw < 5) tips.push({ clave: "star", msg: `Cuéntamelo con un poco más de detalle. ${g.pregunta || ""}` });
@@ -587,7 +609,7 @@ function coachLinea(linea, ctx = {}) {
   else if (ORTO_VERBOS[np] && p !== ORTO_VERBOS[np]) out.push({ clave: "ortografia", msg: `Falta el acento: «${ORTO_VERBOS[np]}».`, fix: { label: `Corregir a «${ORTO_VERBOS[np]}»`, nuevo: ORTO_VERBOS[np] + t.slice(p.length) } });
   if (incompleta(t)) out.push({ clave: "incompleta", msg: `La línea parece cortada (termina en «${t.split(/\s+/).pop()}»). Termina la idea.` });
   const ac = acentos(t).filter(a => !out.some(o => o.clave === "ortografia"));
-  if (ac.length) out.push({ clave: "ortografia", msg: `Revisa los acentos: ${ac.slice(0, 3).map(a => `«${a.mal}» → «${a.bien}»`).join(", ")}.`, fix: { label: "Corregir acentos", nuevo: corregirAcentos(t) } });
+  if (ac.length) out.push({ clave: "ortografia", msg: `${ortoTitulo(ac)}: ${ortoLista(ac)}.`, fix: { label: ac.some(a => a.tipo === "dedo") ? "Corregir ortografía" : "Corregir acentos", nuevo: corregirAcentos(t) } });
   const abs = n.match(ABSOLUTOS_RX);
   if (abs) out.push({ clave: "absolutos", msg: `«${abs[1]}» suena a exageración. Describe lo que hacías normalmente, con un dato si lo tienes.` });
   const g = GENERICAS.find(x => n.includes(norm(x)));
@@ -882,7 +904,8 @@ function evaluarCV(m) {
   add("Forma", "perfil", 4, !nwP ? 0 : perfilInf.length ? 1 : nwP > 70 ? 2 : nwP < 18 ? 2.5 : generica ? 3 : 4,
     perfilInf.length ? `Tu perfil tiene frases informales o vagas (${perfilInf.slice(0, 2).map(x => "«" + x.texto + "»").join(", ")}). Cuenta en 2 o 3 líneas quién eres, qué sabes hacer y qué puesto buscas.` : !nwP ? "No encontré un perfil profesional. Dos o tres líneas que digan quién eres y qué ofreces ayudan mucho." : nwP > 70 ? `Tu perfil tiene ${nwP} palabras; déjalo en 2 o 3 líneas.` : nwP < 18 ? "Tu perfil es muy breve; cuenta en 2 o 3 líneas quién eres, qué sabes hacer y qué buscas." : "Tu perfil usa frases muy comunes; cámbialas por lo que sabes hacer.", "Tu perfil es claro y de buen tamaño.", { clave: "perfil" });
   const ac = acentos((m.alumno || []).join("\n"));
-  add("Forma", "ortografia", 6, 6 - ac.length * 1.5, `Hay ${ac.length} ${ac.length === 1 ? "palabra" : "palabras"} sin acento: ${ac.slice(0, 3).map(a => `«${a.mal}» → «${a.bien}»`).join(", ")}.`, "No encontré palabras sin acento.", { acentos: ac.length > 0, clave: "ortografia" });
+  const dedo = ac.some(a => a.tipo === "dedo");
+  add("Forma", "ortografia", 6, 6 - ac.length * 1.5, `Hay ${ac.length} ${ac.length === 1 ? "palabra" : "palabras"} ${dedo ? "con errores de ortografía" : "sin acento"}: ${ortoLista(ac)}.`, "No encontré faltas de ortografía.", { acentos: ac.length > 0, clave: "ortografia" });
   const inc = [...lineas.map(x => ({ t: x.l, zona: x.zona })), ...bl.map((b, i) => ({ t: b.ej, zona: `blanda:${i}` })), ...pros.map(p => ({ t: p.desc, zona: "proyectos" }))].find(x => x.t && incompleta(x.t));
   add("Forma", inc ? inc.zona : "", 3, inc ? 0 : 3, `Hay una frase que parece cortada: «${inc ? inc.t : ""}».`, "Todas tus frases están completas.", { clave: "incompleta" });
   const sens = datosSensibles(m.texto || "");
@@ -1112,5 +1135,5 @@ function matchVacante(v, { texto = "", respuestas = null } = {}) {
 
 window.CV_REGLAS = { recorta, nombrePropio, idiomaPropio, objetivoVago, evaluarCV, modeloDesdePDF, bandaCV, BLANDAS_SINONIMOS, acentos, corregirAcentos, incompleta, BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
   norm, words, datosSensibles, pareceDireccion, correoPocoProfesional, alertasLinea, cambiarInicio,
-  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca, herramientasEn, primeraPersona, ciudadEstado };
+  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca, herramientasEn, primeraPersona, ciudadEstado, ortoTitulo, ortoLista };
 })();

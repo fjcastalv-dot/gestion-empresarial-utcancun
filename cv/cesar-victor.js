@@ -358,12 +358,17 @@ function pedirPrimeraPersona(f, el, ctx = {}) {
   return true;
 }
 /* Bloquea si hay palabras sin acento y ofrece corregirlas con un toque */
-function pedirAcentos(f, el) {
-  const ac = R.acentos(el.value); if (!ac.length) return false;
-  err(f, `Revisa los acentos antes de seguir: ${ac.slice(0, 3).map(a => `«${a.mal}» → «${a.bien}»`).join(", ")}. Un CV sin faltas da muy buena impresión. ✨`);
+/* Bloquea si hay faltas de ortografía (acentos o errores de dedo) y ofrece corregirlas con un toque.
+   el: un campo o varios. opciones.soloAcentos: para nombres de carrera o TSU (no se cambian letras). */
+function pedirAcentos(f, el, opciones = {}) {
+  const els = (Array.isArray(el) ? el : [el]).filter(Boolean);
+  const hall = els.map(x => ({ x, ac: R.acentos(x.value, opciones) })).filter(h => h.ac.length);
+  if (!hall.length) return false;
+  const ac = hall.flatMap(h => h.ac), dedo = ac.some(a => a.tipo === "dedo");
+  err(f, `${R.ortoTitulo(ac)} antes de seguir: ${R.ortoLista(ac)}. Un CV sin faltas da muy buena impresión. ✨`);
   const p = f.querySelector("[data-err]");
-  p.insertAdjacentHTML("beforeend", ` <button type="button" class="cv-fix" data-acc-fix>Corregir acentos</button>`);
-  p.querySelector("[data-acc-fix]").addEventListener("click", () => { el.value = R.corregirAcentos(el.value); el.dispatchEvent(new Event("input")); err(f, ""); el.focus(); });
+  p.insertAdjacentHTML("beforeend", ` <button type="button" class="cv-fix" data-acc-fix>${dedo ? "Corregir ortografía" : "Corregir acentos"}</button>`);
+  p.querySelector("[data-acc-fix]").addEventListener("click", () => { hall.forEach(h => { h.x.value = R.corregirAcentos(h.x.value, opciones); h.x.dispatchEvent(new Event("input")); }); err(f, ""); hall[0].x.focus(); });
   return true;
 }
 const err = (f, m) => { const p = f.querySelector("[data-err]"); p.textContent = m; if (m) { p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake"); sonar("error"); p.scrollIntoView({ block: "nearest", behavior: reduce() ? "auto" : "smooth" }); animo("piensa"); } };
@@ -935,6 +940,7 @@ STEPS.b1_obj = { bloque: "Sobre ti", run() {
   }
   formulario(campo(vs.length ? "O escribe el puesto o área que buscas" : "Puesto o área", inTxt("v", v ? "" : S.cv.objetivo, { ph: "Ejemplo: Auxiliar de Recursos Humanos" })), { onSig(f) {
     const t = f.elements.v.value.trim();
+    if (t && pedirAcentos(f, f.elements.v)) return;
     if (!t && v) { S.eco = v.puesto; return go("b2_carrera"); }
     if (!t) return err(f, vs.length ? "Toca una vacante o escribe el puesto que buscas." : "Escribe el puesto o área que te gustaría.");
     if (R.objetivoVago(t)) return err(f, "Te entiendo, a veces aún no lo tenemos claro 🙂 Pero «" + t + "» no le dice nada a una empresa. Escribe un puesto o un área concreta, por ejemplo: «Auxiliar de mercadotecnia», «Ventas» o «Recepción de hotel».");
@@ -979,6 +985,7 @@ STEPS.b2_tsu = { bloque: "Educación", run() {
     (previo ? campo("Año en que lo terminaste", inTxt("anio", (S.cv.tsuPrevio || {}).anio || "", { ph: "aaaa" })) : "") +
     `<div class="cv-sug">${sug.map(t => `<button type="button" data-t="${e(t)}">${e(t.replace("Técnico Superior Universitario", "TSU"))}</button>`).join("")}</div>`, { onSig(f) {
     let v = f.elements.v.value.trim(); if (!v) return err(f, "Elige o escribe el nombre de tu TSU.");
+    if (pedirAcentos(f, f.elements.v, { soloAcentos: true })) return;
     if (!/^t[eé]cnico superior universitario/i.test(v)) v = "Técnico Superior Universitario en " + R.titulo(v).replace(QUITA_NIVEL, "");
     if (previo) {
       const a = f.elements.anio.value.trim();
@@ -1022,6 +1029,7 @@ STEPS.b2_est = { bloque: "Educación", run(i) {
   bot("Cuéntame de esos estudios:");
   formulario(campo("Estudio, curso largo o carrera", inTxt("t", x.titulo, { ph: "Ejemplo: Bachillerato técnico en Contabilidad" })) + campo("Institución", inTxt("ins", x.institucion)) + campo("Año de término", inTxt("fin", x.fin, { ph: "aaaa" })), { textoSig: "Guardar", onSig(f) {
     const t = f.elements.t.value.trim(); if (!t) return err(f, "Escribe el nombre del estudio.");
+    if (pedirAcentos(f, [f.elements.t, f.elements.ins])) return;
     const fin = f.elements.fin.value.trim(); if (fin && !/^(19|20)\d{2}$/.test(fin)) return err(f, "Escribe el año con 4 dígitos, por ejemplo 2022.");
     if (fin && +fin > ANIO + 6) return err(f, "Revisa el año de término: está muy lejos.");
     if (R.norm(t).includes(R.norm(S.cv.carrera || "~")) && /ut|tecnol/i.test(f.elements.ins.value) && avisoUnaVez(f, "x", t, "Tu carrera en la UT Cancún ya aparece en Educación. Aquí van solo otros estudios. Toca «Guardar» otra vez si es diferente.")) return;
@@ -1320,6 +1328,7 @@ STEPS.b5_cert = { bloque: "Habilidades", run() {
   } });
   f.querySelector("[data-addc]").addEventListener("click", () => {
     const n = f.elements.n.value.trim(); if (!n) return err(f, "Escribe el nombre del curso.");
+    if (pedirAcentos(f, [f.elements.n, f.elements.i])) return;
     const a = f.elements.a.value.trim(); if (a && (!/^(19|20)\d{2}$/.test(a) || +a > ANIO)) return err(f, "Escribe un año válido de 4 dígitos.");
     S.cv.certs.push({ nombre: R.oracion(n), inst: R.titulo(f.elements.i.value.trim()), anio: a }); S.eco = n; pintar();
   });
@@ -1367,6 +1376,7 @@ STEPS.b7_perfil = { bloque: "Perfil", run() {
   const f = formulario(campo("Perfil profesional", `<textarea name="v" rows="6">${e(S.cv.perfil)}</textarea>`), { ejemplo: "✅ Estudiante de TSU en Negocios y Mercadotecnia en la UT Cancún, con manejo de Canva, Excel y ChatGPT. Destaco en comunicación y trabajo en equipo. Gestioné 2 cuentas de Instagram con un calendario mensual.",
     extra: S.cv.perfilEditado ? '<button class="cv-link" type="button" data-regen>Volver a redactarlo</button>' : "", onSig(f) {
     const v = R.oracion(f.elements.v.value) + "."; if (v.length < 3) return err(f, "Tu perfil no puede quedar vacío.");
+    if (pedirAcentos(f, f.elements.v)) return;
     if (R.words(v).length > 60) leccion("perfil");
     const g = R.GENERICAS.find(x => R.norm(v).includes(R.norm(x)) && !R.norm(S.cv.perfil).includes(R.norm(x)));
     if (g && avisoUnaVez(f, "p", v, `«${g}» aparece en casi todos los CV. Mejor deja que tus ejemplos lo demuestren. Toca «Continuar» otra vez si quieres dejarlo.`)) return;
@@ -1441,6 +1451,7 @@ STEPS.rev_pdf = { bloque: "Tu archivo", run() {
     if (file.size > CFG.maxPdfMB * 1024 * 1024) return bot(`Tu archivo pesa más de ${CFG.maxPdfMB} MB. Guárdalo de nuevo más ligero (sin imágenes pesadas) e inténtalo otra vez.`, "", "piensa");
     d.innerHTML = `<span class="cv-scan">${avatar("piensa")}<i></i></span><b>Leyendo tu CV…</b><small>Se procesa aquí en tu dispositivo; no se guarda.</small>`; animo("piensa");
     try {
+      if (window.CV_ORTO) await window.CV_ORTO.cargar();
       const pdf = esDocx ? await leerDocx(file) : await leerPdf(file);
       if (pdf.texto.replace(/\s/g, "").length < 40) { zona(); abajo(); return bot(esDocx ? "Tu Word casi no tiene texto que pueda leer; quizá está hecho con imágenes o cuadros de diseño. Súbelo en PDF exportado desde Word o Google Docs." : "No logro leer el texto de tu PDF; parece una imagen escaneada. Súbelo en una versión exportada desde Word, Google Docs o Canva.", "", "wow"); }
       const res = R.evaluarCV(R.modeloDesdePDF({ ...pdf, situacion: S.final ? (S.cv.situacion || S.sitRev) : S.sitRev, vacante: vac() }));
@@ -1550,6 +1561,7 @@ function mostrarPanel() {
 }
 function abrir() {
   if (!panel.hidden) return;
+  if (window.CV_ORTO) window.CV_ORTO.cargar();   // diccionario de español: se descarga una vez, en segundo plano
   mostrarPanel();
   if (!abiertoAntes) {
     abiertoAntes = true;
