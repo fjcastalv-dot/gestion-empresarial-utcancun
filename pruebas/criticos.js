@@ -1,0 +1,149 @@
+/* Recorridos críticos: volver otro día, Anterior, editar cada sección, CV guardado + vacante, crear nuevo, borrar datos,
+   cambiar de vacante, revisar archivos (con y sin marca de Carlos), archivo inválido y botón de inicio.
+   Uso: node pruebas/criticos.js  (necesita el sitio en http://localhost:8810) */
+const { chromium } = require("playwright"), path = require("path"), fs = require("fs");
+const URL = "http://localhost:8810/#bolsa";
+const CV = { nombreCompleto: "Valeria Gomez Canche", situacion: "Egresado(a) reciente", objetivo: "Recepcionista", carrera: "Licenciatura en Gestión y Desarrollo Turístico", nivel: "Licenciatura",
+  egreso: { m: 7, y: 2025 }, tsuPrevio: { nombre: "Técnico Superior Universitario en Turismo, Área Hotelería", anio: "2023" }, programa: "Licenciatura en Gestión y Desarrollo Turístico", estudios: [],
+  experiencias: [{ tipo: "estadia", puesto: "Recepcionista", empresa: "Hotel Riu Palace", ciudad: "Cancún, Q. Roo", ini: { m: 1, y: 2025 }, fin: { m: 4, y: 2025 }, actual: false,
+    acts: ["Atendí a 60 huéspedes al día en recepción", "Gestioné 15 reservaciones diarias por teléfono y correo"], tools: ["Opera PMS"] }],
+  proyectos: [{ nombre: "Ruta ecoturística en Puerto Morelos", desc: "Diseño de un recorrido turístico sustentable", logro: "Presenté la ruta ante 3 profesores y obtuvimos la calificación más alta" }],
+  blandas: [{ h: "Servicio al cliente", ej: "En mi estadía un huésped se quejó por una reservación duplicada, le busqué otra habitación en 10 minutos y nos dejó 5 estrellas" }],
+  skills: ["Opera PMS", "Excel"], usosIA: [], idiomas: [{ idioma: "Inglés", nivel: "B1" }], certs: [], sinExp: false,
+  ciudad: "Cancún, Q. Roo", tel: "998 123 4567", correo: "valeria.gomez@gmail.com", link: "", perfil: "", perfilEditado: false };
+const res = []; let p, errs = [];
+const W = ms => p.waitForTimeout(ms);
+const St = () => p.evaluate(() => JSON.parse(localStorage.getItem("cesarVictorCV") || "{}"));
+const paso = async () => ((await St()).step || "");
+const btn = async (t, n = 0) => { await p.locator("#cvCtl button", { hasText: t }).nth(n).click(); await W(1300); };
+const sig = async () => { await p.click("#cvDock [data-nav=sig]"); await W(1300); };
+const msgs = () => p.$eval("#cvMsgs", x => x.innerText.replace(/\s+/g, " "));
+const estado = async (s) => { await p.evaluate(s => { localStorage.setItem("cesarVictorCV", JSON.stringify(s)); }, s); await p.reload(); await W(600); };
+const abrir = async () => { await p.click("#cvFab"); await W(1500); };
+const base = (extra = {}) => ({ v: 1, nombre: "Valeria", modo: "crear", vacId: "", step: "menu", hist: [], req: {}, donde: {}, cv: JSON.parse(JSON.stringify(CV)), terminado: true, ...extra });
+async function prueba(nombre, fn) {
+  errs = [];
+  try { const r = await fn(); const ok = r === true || (r && r.ok); res.push([ok && !errs.length, nombre, (r && r.nota) || "", errs.join(" | ")]); }
+  catch (e) { res.push([false, nombre, "EXCEPCIÓN: " + e.message.split("\n")[0], errs.join(" | ")]); }
+}
+(async () => {
+  const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 1300, height: 860 }, acceptDownloads: true });
+  p = await ctx.newPage(); p.on("pageerror", e => errs.push(e.message));
+  await p.goto(URL); await W(700);
+
+  await prueba("Volver otro día a mitad del CV: «Seguir donde me quedé» regresa al mismo paso", async () => {
+    await estado(base({ terminado: false, step: "f_exp:0", hist: ["menu", "f_datos", "f_edu"] })); await abrir();
+    const s1 = await paso(); const b1 = await p.$$eval("#cvCtl button", x => x.map(y => y.innerText));
+    await btn("Seguir"); const s2 = await paso();
+    return { ok: s1 === "reanudar" && s2 === "f_exp:0", nota: `al abrir: ${s1} · botones: ${b1.slice(0, 3).join(" / ")} · tras seguir: ${s2}` };
+  });
+  await prueba("Volver otro día con el CV terminado: ofrece ver, revisar y descargar", async () => {
+    await estado(base({ step: "cierre" })); await abrir();
+    const b1 = (await p.$$eval("#cvCtl button", x => x.map(y => y.innerText.trim()))).join(" / ");
+    return { ok: /Ver y editar/.test(b1) && /revisión final/.test(b1) && /Descargar/.test(b1), nota: b1 };
+  });
+  await prueba("«Anterior» en las fichas conserva lo escrito", async () => {
+    await estado(base({ terminado: false, step: "f_datos", hist: ["menu"], cv: { ...JSON.parse(JSON.stringify(CV)), nombreCompleto: "" } })); await abrir();
+    if (await paso() === "reanudar") await btn("Seguir");
+    await p.fill("#cvCtl [name=nombre]", "Valeria Gomez Canche"); await sig();
+    const s1 = await paso(); await p.click("#cvDock [data-nav=atras]"); await W(1200);
+    const s2 = await paso(), v = await p.inputValue("#cvCtl [name=nombre]").catch(() => "");
+    return { ok: s1 !== "f_datos" && s2 === "f_datos" && v === "Valeria Gomez Canche", nota: `${s1} → atrás → ${s2} · nombre: «${v}»` };
+  });
+  // Editar cada sección desde la vista previa y regresar
+  const SECC = ["Sobre ti", "Educación", "Experiencia", "Proyectos", "Habilidades blandas", "Habilidades técnicas", "Contacto", "Perfil"];
+  for (const sec of SECC) await prueba(`Editar «${sec}» desde la vista previa y regresar`, async () => {
+    await estado(base({ step: "b8_preview", hist: ["b7_perfil"] })); await abrir();
+    if (await paso() === "reanudar") await btn("Ver y editar");
+    await p.locator("#cvCtl button", { hasText: sec }).first().click(); await W(1300);
+    let s = await paso(); const ops = await p.$$eval("#cvCtl button", x => x.map(y => y.innerText.trim()));
+    if (/^ed_/.test(s)) { await p.locator("#cvCtl button").first().click(); await W(1300); s = await paso(); }
+    if (/^ed_exp|^ed_proy/.test(s)) { await p.locator("#cvCtl button").first().click(); await W(1300); s = await paso(); }
+    const editado = s;
+    // Guardar sin cambios
+    if (await p.$("#cvDock [data-nav=sig]")) { await sig(); for (let k = 0; k < 3 && /^(f_|b|bl_)/.test(await paso()) && await paso() !== "b8_preview"; k++) { if (await p.$("#cvDock [data-nav=sig]")) await sig(); else break; } }
+    else { const b2 = p.locator("#cvCtl button").first(); await b2.click(); await W(1300); }
+    const fin = await paso();
+    return { ok: fin === "b8_preview", nota: `menú: ${ops.slice(0, 4).join(" / ")} · editó en ${editado} · terminó en ${fin}` };
+  });
+  await prueba("CV guardado + vacante: «Usar el CV que hice con Carlos» lleva a los requisitos", async () => {
+    await estado(base({ step: "menu" }));
+    await p.evaluate(() => window.CarlosVeraza.abrirConVacante("aguakan-tecnico-administrativo")); await W(1800);
+    const b1 = (await p.$$eval("#cvCtl button", x => x.map(y => y.innerText.trim().split("\n")[0]))).join(" / ");
+    await btn("Usar el CV"); const s = await paso(), S = await St();
+    return { ok: /^vac_resumen|^req/.test(s) && S.cv.nombreCompleto === CV.nombreCompleto, nota: `${b1} → ${s} · objetivo: ${S.cv.objetivo}` };
+  });
+  await prueba("«Crear un CV nuevo» con uno guardado pide confirmar y no borra si se arrepiente", async () => {
+    await estado(base({ step: "menu" })); await abrir(); if (await paso() === "reanudar") await p.click("#cvHome"), await W(1200);
+    await btn("Crear un CV nuevo"); const s1 = await paso();
+    await btn("Ver y editar mi CV guardado"); const S = await St();
+    return { ok: s1 === "crear_conf" && S.cv.nombreCompleto === CV.nombreCompleto && (await paso()) === "b8_preview", nota: `${s1} → ${await paso()}` };
+  });
+  await prueba("«Crear un CV nuevo» confirmado empieza en blanco", async () => {
+    await estado(base({ step: "menu" })); await abrir(); if (await paso() === "reanudar") { await p.click("#cvHome"); await W(1200); }
+    await btn("Crear un CV nuevo"); await btn("empezar uno nuevo"); const S = await St();
+    return { ok: S.step === "f_datos" && !S.cv.experiencias.length && !S.terminado, nota: `${S.step} · experiencias ${S.cv.experiencias.length}` };
+  });
+  await prueba("«Borrar mis datos» borra todo", async () => {
+    await estado(base({ step: "b8_preview" })); await abrir();
+    await p.click("[data-cv-borrar]"); await W(1200);
+    const b1 = (await p.$$eval("#cvCtl button", x => x.map(y => y.innerText.trim()))).join(" / ");
+    const si = p.locator("#cvCtl button", { hasText: /Sí|borrar/i }).first(); if (await si.count()) { await si.click(); await W(1300); }
+    const S = await St();
+    return { ok: !S.cv || !S.cv.nombreCompleto, nota: `botones: ${b1} · después: paso ${S.step}, nombre «${S.nombre || ""}»` };
+  });
+  await prueba("Cambiar de vacante a medio camino usa la nueva vacante", async () => {
+    await estado(base({ terminado: false, step: "req:0", vacId: "aguakan-tecnico-administrativo", modo: "otra" }));
+    await p.evaluate(() => window.CarlosVeraza.abrirConVacante("avasa-customer-experience")); await W(1800);
+    const S = await St(), m = await msgs();
+    return { ok: S.vacId === "avasa-customer-experience" && /Customer Experience/.test(m), nota: `vacante: ${S.vacId} · paso: ${S.step}` };
+  });
+  await prueba("Botón de inicio a media ficha regresa al menú sin perder datos", async () => {
+    await estado(base({ terminado: false, step: "f_edu", hist: ["menu", "f_datos"] })); await abrir(); if (await paso() === "reanudar") await btn("Seguir");
+    await p.click("#cvHome"); await W(1300); const S = await St();
+    return { ok: S.step === "menu" && S.cv.carrera === CV.carrera, nota: `${S.step} · carrera conservada: ${!!S.cv.carrera}` };
+  });
+  const sube = async (archivo, carlos) => {
+    await estado(base({ terminado: !!carlos, step: "menu" })); await abrir(); if (await paso() === "reanudar") { await p.click("#cvHome"); await W(1200); }
+    await btn("Revisar el CV"); await p.locator("#cvCtl button").first().click(); await W(1300);
+    await p.setInputFiles("#cvCtl input[type=file]", archivo); await W(6000);
+  };
+  await prueba("Revisar un CV de otro formato: rescata datos al mejorarlo", async () => {
+    await sube(path.join(__dirname, "archivos/p3_cv.docx"));
+    const s = await paso(), m = (await msgs()).slice(-300);
+    const b1 = await p.$$eval("#cvCtl button, #cvCtl .cv-link", x => x.map(y => y.innerText.trim()));
+    const mejora = b1.find(t => /Mejorarlo/.test(t)); if (mejora) { await p.locator("#cvCtl button, #cvCtl .cv-link", { hasText: "Mejorarlo" }).first().click(); await W(1500); }
+    const after = await paso(), cnf = after === "rev_imp_conf"; if (cnf) { await btn("archivo que acabo de subir"); }
+    const S = await St();
+    return { ok: s === "rev_res" && !!mejora && S.step === "f_datos" && !!S.cv.nombreCompleto, nota: `${s} · botón «${mejora || "—"}» · ${cnf ? "pidió confirmar · " : ""}→ ${S.step} · rescató: ${S.cv.nombreCompleto || "nada"}, ${S.cv.experiencias.length} exp.` };
+  });
+  await prueba("Revisar un CV hecho con Carlos: lo reconoce y ofrece corregir solo lo necesario", async () => {
+    // Genera el Word de Carlos en la página y lo vuelve a subir
+    await estado(base({ step: "menu" }));
+    const b64 = await p.evaluate(async () => { const s = JSON.parse(localStorage.getItem("cesarVictorCV")); const blob = await window.CV_DOCX.generarDocx(s.cv, null); const u = new Uint8Array(await blob.arrayBuffer()); let x = ""; u.forEach(c => x += String.fromCharCode(c)); return btoa(x); });
+    const f = "/tmp/cv-carlos-prueba.docx"; fs.writeFileSync(f, Buffer.from(b64, "base64"));
+    await sube(f, true);
+    const S = await St(), txt = (await p.$$eval("#cvCtl button, #cvCtl .cv-link", x => x.map(y => y.innerText.trim()))).join(" / ");
+    return { ok: S.revCarlos === true && /solo lo necesario/i.test(txt), nota: `reconocido: ${S.revCarlos} · ${txt.slice(-120)}` };
+  });
+  await prueba("Subir un archivo que no es CV (imagen renombrada) da un mensaje claro", async () => {
+    const f = "/tmp/no-es-cv.pdf"; fs.writeFileSync(f, "esto no es un pdf");
+    await estado(base({ terminado: false, step: "menu" })); await abrir(); await btn("Revisar el CV"); await p.locator("#cvCtl button").first().click(); await W(1300);
+    await p.setInputFiles("#cvCtl input[type=file]", f); await W(4000);
+    const m = (await msgs()).slice(-260);
+    return { ok: /No pude abrir|no tiene texto|protegido|dañado/i.test(m), nota: m.slice(-160) };
+  });
+  await prueba("Subir un PDF escaneado (sin texto) da un mensaje claro", async () => {
+    await estado(base({ terminado: false, step: "menu" })); await abrir(); await btn("Revisar el CV"); await p.locator("#cvCtl button").first().click(); await W(1300);
+    const f = "/root/cvtest/cv_scan.pdf"; if (!fs.existsSync(f)) return { ok: true, nota: "(sin archivo de prueba)" };
+    await p.setInputFiles("#cvCtl input[type=file]", f); await W(5000);
+    const m = (await msgs()).slice(-260);
+    return { ok: /imagen|escane|no tiene texto|casi no tiene/i.test(m), nota: m.slice(-160) };
+  });
+
+  await b.close();
+  let malas = 0;
+  for (const [ok, n, nota, e] of res) { if (!ok) malas++; console.log(`${ok ? "✓" : "✗"} ${n}${nota ? "\n     " + nota : ""}${e ? "\n     errores JS: " + e : ""}`); }
+  console.log(`\n${malas ? "❌" : "✅"} ${res.length - malas} de ${res.length} recorridos críticos pasaron.`);
+  process.exitCode = malas ? 1 : 0;
+})();

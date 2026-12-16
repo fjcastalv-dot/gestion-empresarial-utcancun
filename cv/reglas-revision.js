@@ -402,6 +402,25 @@ const tieneDato = t => /\d/.test(sinFechas(t)) || NUM_PALABRA.test(norm(t));
 
 /* Palabras sin acento en un texto libre (CV del estudiante). Los verbos en pasado se marcan en cualquier posición
    porque en un CV casi siempre son primera persona («logre» → «logré»). */
+/* Verbos frecuentes en un CV, en pasado («Clasifiqué», «Recibí»), generados desde el infinitivo.
+   Se excluyen los que sin acento también son sustantivos («corte», «reporte», «pase»…). */
+const VERBOS_CV = (() => {
+  const ar = "administrar analizar apoyar aplicar archivar asesorar asignar atender auditar automatizar buscar calcular capacitar capturar clasificar cobrar colaborar comunicar conciliar configurar contactar controlar coordinar cotizar crear cuidar diagnosticar digitalizar dirigir diseñar documentar elaborar empacar encargar enseñar entregar entrenar estandarizar evaluar facturar gestionar guiar identificar implementar impulsar incrementar informar inspeccionar instalar integrar investigar lanzar liderar limpiar llenar lograr manejar mantener mejorar modificar monitorear motivar negociar operar optimizar organizar orientar participar planear planificar preparar presentar priorizar programar promocionar publicar recabar recomendar redactar registrar reorganizar reparar representar reservar revisar redujo seleccionar solucionar supervisar trabajar tramitar traducir ubicar validar verificar visitar".split(" ");
+  const erir = "aprender atender cumplir decidir describir dirigir escribir imprimir invertir mover percibir permitir recibir resolver responder servir subir vender abrir asistir conducir construir distribuir incluir producir proveer reducir".split(" ");
+  const NO = new Set(["corte", "reporte", "soporte", "ajuste", "cierre", "base", "aporte", "pase", "porte", "enlace", "avance", "balance", "alcance", "cobre", "cante", "pague", "entrene", "llene", "maneje", "opere", "trabaje", "guie", "busque"]);
+  const out = {};
+  ar.filter(v => /ar$/.test(v)).forEach(v => {
+    const r = v.slice(0, -2), [sin, con] = /c$/.test(r) ? [r.slice(0, -1) + "que", r.slice(0, -1) + "qué"] : /g$/.test(r) ? [r + "ue", r + "ué"] : /z$/.test(r) ? [r.slice(0, -1) + "ce", r.slice(0, -1) + "cé"] : [r + "e", r + "é"];
+    if (!NO.has(norm(sin))) out[norm(sin)] = con;
+  });
+  erir.forEach(v => { const r = v.slice(0, -2); out[norm(r + "i")] = r + "í"; });
+  Object.assign(out, { trabaje: "trabajé", maneje: "manejé", opere: "operé", guie: "guié", busque: "busqué", llene: "llené", entrene: "entrené" });   // ya sin riesgo de sustantivo
+  delete out.trabaje; delete out.opere;   // «trabaje», «opere» se usan como subjuntivo en frases comunes; se dejan a la revisión del inicio de renglón
+  return out;
+})();
+const LUGARES_ACENTO = { cancun: "Cancún", merida: "Mérida", yucatan: "Yucatán", chichen: "Chichén", itza: "Itzá", mexico: "México", queretaro: "Querétaro", michoacan: "Michoacán", mazatlan: "Mazatlán" };
+/* Sustantivos de CV cuya forma sin acento también existe como verbo («auditorias», «ordenes»): en un CV casi siempre es el sustantivo */
+const SUSTANTIVOS_CV = { auditorias: "auditorías", ordenes: "órdenes", trifasico: "trifásico", trifasicos: "trifásicos", trifasica: "trifásica", monofasico: "monofásico", hidraulica: "hidráulica", hidraulico: "hidráulico", logistica: "logística", practicas: "prácticas", tecnica: "técnica", tecnicas: "técnicas", catalogo: "catálogo", depositos: "depósitos" };
 /* Ortografía: acentos y errores de dedo.
    1) Lista propia (rápida, siempre disponible).
    2) Diccionario completo de español (cv/ortografia.js) en cuanto termina de cargar.
@@ -409,15 +428,22 @@ const tieneDato = t => /\d/.test(sinFechas(t)) || NUM_PALABRA.test(norm(t));
    opciones.soloAcentos: no propone cambios de letras (para nombres de carreras o TSU, que no se corrigen). */
 const ORTO = () => typeof window !== "undefined" && window.CV_ORTO && window.CV_ORTO.listo() ? window.CV_ORTO : null;
 function acentos(texto, opciones = {}) {
-  const out = [], vistos = new Set(), t = String(texto || "");
+  // Correos y enlaces no se revisan («daniela.perez@gmail.com» no lleva acentos)
+  const out = [], vistos = new Set(), t = String(texto || "").replace(/\S+@\S+|https?:\/\/\S+|www\.\S+|\b\S+\.(com|mx|net|org)\S*/gi, " ");
   const capi = (w, ok) => w[0] === w[0].toUpperCase() ? ok.charAt(0).toUpperCase() + ok.slice(1) : ok.toLowerCase();
-  for (const w of t.split(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/)) {
-    const k = w.toLowerCase(); if (!k || vistos.has(k)) continue;
-    const ok = ORTOGRAFIA[k] || (ORTO_VERBOS[k] && ORTO_VERBOS[k].toLowerCase());
+  const pal = t.split(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/);
+  pal.forEach((w, i) => {
+    const k = w.toLowerCase(); if (!k || vistos.has(k)) return;
+    // Verbo en pasado sin acento; después de «que» puede ser subjuntivo correcto («para que revise»), así que no se toca
+    const verbo = (ORTO_VERBOS[k] || VERBOS_CV[k]) && !/^que$/i.test(pal[i - 1] || "") && !/^que$/i.test(pal[i - 2] || "") ? (ORTO_VERBOS[k] || VERBOS_CV[k]).toLowerCase() : "";
+    // Lugares con mayúscula («Cancun» → «Cancún»); los nombres de personas no se tocan
+    const lugar = /^[A-Z]/.test(w) && LUGARES_ACENTO[k];
+    const ok = ORTOGRAFIA[k] || verbo || lugar || SUSTANTIVOS_CV[k];
     if (ok) { vistos.add(k); out.push({ mal: w, bien: capi(w, ok), tipo: "acento" }); }
-  }
+  });
   // Palabra pegada a un número: «un80%» → «un 80%», «de3 personas» → «de 3 personas»
   for (const m of t.matchAll(/(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9])((?:un|una|unos|el|la|los|las|de|del|en|al|con|por|a|y|mas|más|casi|hasta|cada|solo|sólo)(\d[\d.,]*%?))(?![A-Za-z])/gi)) {
+    if (/^[a-z]\d{1,2}$/i.test(m[2])) continue;   // «A2», «B1», «y2»: niveles de idioma y códigos, no palabras pegadas
     const k = m[2].toLowerCase(); if (vistos.has(k)) continue; vistos.add(k);
     out.push({ mal: m[2], bien: m[2].replace(/^([^\d]+)(\d)/, "$1 $2"), tipo: "dedo" });
   }
@@ -445,6 +471,7 @@ function acentos(texto, opciones = {}) {
       const w = m[2], k = w.toLowerCase(); if (vistos.has(k) || !/e$/.test(k) || /[áéíóú]/.test(k)) return;
       // «Corte de caja», «Reporte de ventas», «Base de datos» son sustantivos: sin pronombre, si sigue «de» no se toca
       if (!m[1] && (/^(del?|y|e|o|u|,)$/i.test(m[3] || "") || !m[3])) return;
+      if (/^[A-ZÁÉÍÓÚÑ]/.test(m[3] || "") || NOMBRES_ACENTO[k]) return;   // «Jose Ramon…», «Ruta Maya»: nombres, no verbos
       if (/^(este|ese|aquel|mientras|siempre|entre|desde|sobre|ante|antes|donde|cuando|porque|base|parte|clase|cliente|gente|nombre|noche|tarde|suerte|fuente|calle|detalle|paquete|equipe|ambiente|corte|reporte|soporte|ajuste|cierre|envase)$/.test(k)) return;   // solo -e → -é («Encargue» → «Encargué»); «Busco» es presente y no se toca
       let con = k.slice(0, -1) + "é";
       if (!O.existe(con) && /[zg]e$/.test(k)) con = k.slice(0, -2) + (k.endsWith("ze") ? "cé" : "gué");   // «Organize» → «Organicé», «Entrege» → «Entregué»

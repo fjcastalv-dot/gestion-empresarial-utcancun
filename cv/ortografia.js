@@ -125,6 +125,7 @@
   /* ---------- Palabras que no se revisan ---------- */
   // Términos en inglés y de oficio que se usan en los CV de Cancún y no están en el diccionario
   const PERMITIDAS = new Set(("software hardware marketing online offline email e-mail web website blog buffet staff front desk housekeeping check checkin checkout room service " +
+    "hotelería hotelerías hotelero hotelera hoteleros hoteleras restaurantero restaurantera mercadólogo mercadóloga estadía estadías egresada egresado " +
     "expo expos cuatri cuatrimestre cuatrimestres integradora integradoras ecoturismo ecoturístico ecoturística ecoturísticos ecoturísticas coworking freelance home office influencer influencers podcast reel reels stories post posts " +
     "chef sous barista bartender community manager influencer branding feedback coaching coach networking freelance startup mailing ads app apps smartphone tablet laptop " +
     "router switch firewall cloud backup help call center contact telemarketing retail merchandising trade stock outlet delivery catering gourmet sommelier concierge bell boy " +
@@ -134,6 +135,10 @@
     "midjourney looker tableau power bi kpi kpis crm erp pos seo sem ux ui it ti rrhh nom stps imss sat infonavit fonacot dnc gptw kaizen lean six sigma iso haccp " +
     "brunch room-service a-la-carte la carte chef de partie steward stewarding banquetes mixology vlog podcast streamer gamer e-commerce ecommerce marketplace dropshipping " +
     "webinar webinars bootcamp workshop coworking home office remote part time full time freelancer branding storytelling copywriting copy community-manager").split(/\s+/));
+  // Nombres de pila con acento frecuente: no se corrigen (cada quien lo escribe como su acta)
+  const NOMBRES = new Set(("maria jose jesus ramon martin andres tomas julian ines sebastian adrian joaquin german ruben raul hector oscar victor monica veronica sofia lucia " +
+    "angel angeles fatima belen ivan simon nicolas efrain ismael rocio dalia noemi zoe beatriz ruth aaron moises abraham isaias elias josue lazaro matias agustin cristian " +
+    "maximo cesar fermin valentin benjamin damian fabian alan jazmin yazmin ximena paola pamela marian marisol nayeli itzel").split(/\s+/));
   function saltar(w, siglas) {
     if (w.length < 3 || /\d/.test(w)) return true;
     if (w === w.toUpperCase() && w.length <= 6) return true;              // siglas: SAT, IMSS, SECTUR
@@ -164,6 +169,7 @@
       // Con mayúscula y cuya forma con acento solo existe como nombre propio («Gomez» → «Gómez», «Alvarez» → «Álvarez»):
       // es un apellido o nombre, y esos se escriben como vienen en el acta; no se corrigen
       if (mayus && !existeExacta(bien.toLocaleLowerCase("es"))) continue;
+      if (mayus && NOMBRES.has(quita(bien).toLowerCase())) continue;   // nombres de pila («Maria», «Jose», «Ramon»): se escriben como en el acta
       if (mayus) bien = bien.charAt(0).toUpperCase() + bien.slice(1);
       out.push({ mal: w, bien, tipo: s.tipo });
     }

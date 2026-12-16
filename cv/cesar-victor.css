@@ -571,3 +571,22 @@
 .cv-tools-ficha summary::after{content:"＋";margin-left:auto;color:var(--green-ink);font-weight:800}
 .cv-tools-ficha[open] summary::after{content:"－"}
 .cv-tools-ficha[open] summary{margin-bottom:10px}
+/* Encabezado compacto en celular: nombre en un renglón y aviso beta corto (más espacio para la conversación) */
+.cv-aviso .corto{display:none}.cv-aviso i{font-style:normal}
+@media (max-width:560px){
+  .cv-head{padding:8px 12px;gap:8px;row-gap:4px}
+  .cv-head .cv-av.big{width:40px;height:40px;margin:-2px 0}
+  .cv-head > div{min-width:0;flex:1}
+  .cv-head b{font-size:1rem;white-space:nowrap}
+  #cvStatus{display:flex;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.72rem}
+  #cvStatus span{overflow:hidden;text-overflow:ellipsis}
+  .cv-head .cv-x{width:36px;height:36px}
+  .cv-aviso{padding-top:4px;font-size:.68rem}
+  .cv-aviso .largo{display:none}.cv-aviso .corto{display:inline}
+}
+.cv-legal i{font-style:normal}.cv-legal .corto{display:none}
+@media (max-width:560px){
+  .cv-head b{font-size:.95rem}
+  .cv-head .cv-beta{font-size:.58rem;padding:1px 6px;vertical-align:2px}
+  .cv-legal .largo{display:none}.cv-legal .corto{display:inline}
+}

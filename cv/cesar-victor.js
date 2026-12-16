@@ -95,7 +95,7 @@ document.body.insertAdjacentHTML("beforeend", `
     <button class="cv-x cv-fullbtn" type="button" id="cvFull" aria-pressed="false" aria-label="Pantalla completa" title="Pantalla completa (con tu CV en vivo)">${ICON.full}</button>
     <button class="cv-x cv-home" type="button" id="cvHome" aria-label="Ir al menú principal" title="Menú principal">${ICON.home}</button>
     <button class="cv-x" type="button" id="cvClose" aria-label="Cerrar el asistente" title="Cerrar">${ICON.x}</button>
-    <p class="cv-aviso"><span aria-hidden="true">ⓘ</span> Estoy en versión beta y soy una herramienta de apoyo: no sustituyo tu criterio ni el de una persona experta. Toma mis sugerencias como guía.</p></header>
+    <p class="cv-aviso"><span aria-hidden="true">ⓘ</span> <i class="largo">Estoy en versión beta y soy una herramienta de apoyo: no sustituyo tu criterio ni el de una persona experta. Toma mis sugerencias como guía.</i><i class="corto">Versión beta: toma mis sugerencias como guía.</i></p></header>
   <aside class="cv-side" id="cvSide" aria-hidden="true">${avatar("saluda", "side")}<p class="cv-side-dice" id="cvSideDice">¡Hola! Estoy para ayudarte.</p><div id="cvSideProg"></div></aside>
   <div class="cv-prog" id="cvProg"><div class="lbl"><span id="cvBlock"></span><span id="cvPct"></span></div>
     <ol class="cv-steps" id="cvSteps" aria-hidden="true"></ol>
@@ -104,7 +104,7 @@ document.body.insertAdjacentHTML("beforeend", `
   <div class="cv-body" id="cvBody"><div class="cv-msgs" id="cvMsgs" role="log" aria-live="polite" aria-relevant="additions text"></div><div id="cvCtl" class="cv-ctl"></div></div>
   <div class="cv-dock" id="cvDock"></div>
   <aside class="cv-live" id="cvLive" aria-label="Tu CV en vivo" hidden><div class="cv-live-top"><b>📄 Tu CV en vivo</b><small>Se actualiza con cada respuesta</small></div><div class="cv-live-doc" id="cvLiveDoc"></div></aside>
-  <div class="cv-foot"><p class="cv-legal">🔒 Tus datos se quedan solo en este dispositivo (si es compartido, bórralos al terminar).
+  <div class="cv-foot"><p class="cv-legal">🔒 <i class="largo">Tus datos se quedan solo en este dispositivo (si es compartido, bórralos al terminar).</i><i class="corto">Tus datos se quedan en este dispositivo.</i>
     <a href="#privacidad" data-cv-priv>Aviso de privacidad</a> · <button class="cv-link" type="button" data-cv-borrar>Borrar mis datos</button></p></div>
 </section>
 <div class="cv-float" id="cvFloat" role="dialog" aria-label="Tu CV en tiempo real" hidden>
@@ -576,7 +576,7 @@ function etiquetas(arr, { label = "Agrega una herramienta", extra = null, alCamb
       ${todas ? "" : `<button type="button" class="cv-link" data-todas>Ver más categorías (${cats.length - 3})</button>`}`;
     nuevo = "";
   };
-  const agregar = (v, enfocar) => { v = R.marca(String(v || "").trim().replace(/,$/, "")); if (v && !tiene(v)) { arr.push(v); nuevo = v; sonar("tick"); } pintarTags(); alCambiar && alCambiar(); if (enfocar) d.querySelector("[data-new]").focus({ preventScroll: true }); };
+  const agregar = (v, enfocar) => { v = R.marca(String(v || "").trim().replace(/,$/, "")); if (v && !tiene(v)) { arr.push(v); nuevo = v; sonar("tick"); } pintarTags(); alCambiar && alCambiar(); const tg = d.querySelector(".cv-tags"); if (tg && matchMedia("(max-width:560px)").matches) tg.scrollIntoView({ block: "nearest", behavior: reduce() ? "auto" : "smooth" }); if (enfocar) d.querySelector("[data-new]").focus({ preventScroll: true }); };
   d.addEventListener("click", ev => {
     const x = ev.target.closest("[data-del]"), s = ev.target.closest("[data-s]"), a = ev.target.closest("[data-add]");
     if (ev.target.closest("[data-todas]")) { todas = true; pintarTags(); return; }

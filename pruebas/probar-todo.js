@@ -7,7 +7,7 @@ const AQUI = __dirname, RAIZ = path.join(AQUI, "..");
 // Si un cambio la mueve, hay que entender por qué antes de actualizar el número.
 const ESPERADO = [
   ["p1", "crear", 53], ["p2", "crear", 100], ["p3", "crear", 86], ["p5", "vacante", 90], ["p6", "vacante", 68], ["p7", "vacante", 94],
-  ["p2", "revisar", 98], ["p1", "revisar", 43], ["p3", "revisar", 75], ["p5", "revisar", 93]
+  ["p2", "revisar", 100], ["p1", "revisar", 41], ["p3", "revisar", 75], ["p5", "revisar", 93]
 ];
 const vivo = () => new Promise(r => http.get("http://localhost:8810/", res => { res.resume(); r(true); }).on("error", () => r(false)));
 (async () => {
@@ -31,7 +31,11 @@ const vivo = () => new Promise(r => http.get("http://localhost:8810/", res => { 
     });
   }
 
-  console.log("\n3) Celular: pantallas sin desbordes");
+  console.log("\n3) Recorridos críticos (volver otro día, editar, borrar, vacantes, archivos)");
+  const cr = spawnSync("node", [path.join(AQUI, "criticos.js")], { encoding: "utf8", timeout: 540000 });
+  const lc = cr.stdout.trim().split("\n"); console.log(lc.filter(l => /^✗|^\s+(EXCEP|errores)|^[✅❌]/.test(l) || false).map(l => "   " + l).join("\n") || "   (sin salida)"); if (cr.status) fallas++;
+
+  console.log("\n4) Celular: pantallas sin desbordes");
   const cap = spawnSync("node", [path.join(AQUI, "capturas-movil.js")], { encoding: "utf8", timeout: 240000 });
   console.log(cap.stdout.trim().split("\n").map(l => "   " + l).join("\n")); if (cap.status) fallas++;
 

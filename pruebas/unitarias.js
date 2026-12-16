@@ -42,9 +42,23 @@ const T = (s, ...a) => s;
  "Puerto Morelos", "Playa del Carmen", "Hotel Xcaret", "Grupo Vidanta", "OXXO y Walmart", "Front Desk Agent", "Customer Experience", "Bell Boy y Concierge", "Chef de partie",
  "Diseñé y analicé la campaña", "Mi estadía en Vinculación", "Egresé en 2025", "Proceso de titulación", "Universidad Tecnológica de Cancún", "Licenciatura en Negocios y Mercadotecnia",
  "Community manager de la ARPCM", "Ventas por WhatsApp Business", "Manejo de SAP y CONTPAQi", "Atención a huéspedes VIP", "Me encargo de las redes", "Corte de caja y arqueo",
- "Reporte de incidencias", "Soporte técnico a usuarios", "Ajuste de inventarios", "Cierre de mes contable", "Organizo eventos sociales", "Coordino al equipo de piso"
+ "Cancún, Q. Roo | 998 765 1290 | daniela.perez.can@gmail.com", "linkedin.com/in/diegocanul", "Idiomas: Inglés (A2)", "Nivel B1 y C1 de francés", "Maria Fernanda Ruiz",
+ "Jose Ramon Martin", "marketing digital para hotelería y retail", "Hotelero de profesión", "Reporte de incidencias", "Soporte técnico a usuarios", "Ajuste de inventarios", "Cierre de mes contable", "Organizo eventos sociales", "Coordino al equipo de piso"
 ].forEach(t => caso("ortografía-no-toca", `«${t}»`, R.corregirAcentos(t), t));
 caso("ortografía-no-toca", "TSU con letras raras: solo acentos («Admnistracion» no se cambia)", R.corregirAcentos("Tecnico en Admnistracion", { soloAcentos: true }), x => !/Administraci/.test(x));
+
+/* ---------- 2b. 60 renglones reales y bien escritos de CV de varias carreras: nada que marcar ---------- */
+fs.readFileSync(path.join(__dirname, "archivos/lineas-correctas.txt"), "utf8").split("\n").filter(Boolean).forEach(l => {
+  const a = R.acentos(l).map(x => x.mal + "→" + x.bien), i = R.informal(l).map(x => x.texto), sx = R.datosSensibles(l).map(x => x.tipo);
+  caso("renglones-correctos", `«${R.recorta(l, 60)}»`, [...a, ...i, ...sx], []);
+});
+
+/* ---------- 2c. Los mismos 60 renglones SIN acentos: Carlos debe recuperar el original ---------- */
+const sinAcentos = x => x.normalize("NFD").replace(/\u0301/g, "").normalize("NFC");
+fs.readFileSync(path.join(__dirname, "archivos/lineas-correctas.txt"), "utf8").split("\n").filter(Boolean).filter(l => sinAcentos(l) !== l)
+  .forEach(l => caso("recupera-acentos", `«${R.recorta(sinAcentos(l), 60)}»`, R.corregirAcentos(sinAcentos(l)), l));
+["Publico contenido en redes sociales", "Calculo la nómina quincenal", "Termino mis estudios en 2026", "Deposito el efectivo en el banco", "Es importante que revise los reportes"]
+  .forEach(t => caso("ortografía-no-toca", `presente/subjuntivo válido: «${t}»`, R.corregirAcentos(t), t));
 
 /* ---------- 3. Tono informal ---------- */
 [["Vendimos todo jaja", true], ["xq me tocaba", true], ["Lo q sea q paguen bien", true], ["nomas cobraba", true], ["Kevin Perez Xd", true], ["Vendí mucho!!!", true],
