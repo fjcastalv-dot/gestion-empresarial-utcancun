@@ -1213,6 +1213,9 @@ function cubreReq(texto, r, m = {}) {
     const tiene = Math.max(mesesExperiencia(texto), dice);
     return tiene >= pide ? 1 : tiene >= pide / 2 ? .5 : 0;
   }
+  // Habilidad blanda («Actitud de servicio y trato amable»): cuenta completa si el CV la demuestra con un ejemplo en Habilidades blandas
+  const hb = !idiomaReq(r) && blandaDe(limpiaReq(r));
+  if (hb) { const b = (m.blandas || []).find(x => x.h === hb); if (b) return b.ej && words(b.ej).length >= 8 ? 1 : .5; }
   // Herramientas: cuenta que aparezcan en el CV (el nivel «intermedio» casi nunca se escribe)
   const hs = herramientasEn(r);
   if (hs.length) { const k = hs.filter(h => n.includes(norm(h))).length / hs.length; return k >= .99 ? 1 : k > 0 ? .5 : 0; }

@@ -432,7 +432,7 @@ function pedirAcentos(f, el, opciones = {}) {
   const els = (Array.isArray(el) ? el : [el]).filter(Boolean);
   const hall = els.map(x => ({ x, ac: R.acentos(x.value, opciones) })).filter(h => h.ac.length);
   if (!hall.length) return false;
-  const ac = hall.flatMap(h => h.ac), dedo = ac.some(a => a.tipo === "dedo");
+  const ac = hall.flatMap(h => h.ac).filter((a, i, arr) => arr.findIndex(x => x.mal.toLowerCase() === a.mal.toLowerCase()) === i), dedo = ac.some(a => a.tipo === "dedo");
   err(f, `${R.ortoTitulo(ac)} antes de seguir: ${R.ortoLista(ac)}. Un CV sin faltas da muy buena impresión. ✨`);
   const p = f.querySelector("[data-err]");
   p.insertAdjacentHTML("beforeend", ` <button type="button" class="cv-fix" data-acc-fix>${dedo ? "Corregir ortografía" : "Corregir acentos"}</button>`);
@@ -1259,6 +1259,17 @@ STEPS.f_exp = { bloque: "Experiencia", run(i) {
   f.elements.act.addEventListener("change", () => { f.querySelector("[data-fin]").hidden = f.elements.act.checked; });
 } };
 
+/* Aporte de un proyecto: «Participé en el equipo» no dice qué hiciste ni qué se logró. Se avisa una vez (con «Continuar» otra vez se acepta) */
+const VAGO_LOGRO = /^(particip[eé]|colabor[eé]|apoy[eé]|ayud[eé]|estuve|form[eé] parte|fui parte|trabaj[eé] en (el )?equipo)\b/i;
+function avisoLogro(f, ls, campoNombre = "logro") {
+  const t = ls.join(" "), st = R.analizarSTAR(t), vago = VAGO_LOGRO.test(t.trim());
+  if (!vago && st.resultado && R.words(t) >= 7) return false;
+  const msg = vago
+    ? `«${R.recorta(ls[0], 40)}» no dice qué hiciste tú. Cuéntalo con una acción y su resultado, por ejemplo: «Diseñé la ruta y la presenté ante 3 profesores; obtuvimos la calificación más alta». Si prefieres dejarlo así, toca «Continuar» otra vez.`
+    : "¿Y qué se logró? Agrega el resultado de tu aporte (una calificación, un premio, cuántas personas asistieron, cuánto se vendió…). Si no lo sabes, no lo inventes: toca «Continuar» otra vez.";
+  return avisoCampo(f, campoNombre, "lg", t, msg);
+}
+
 /* ---- Ficha 4 · Un proyecto (nombre, de qué trataba y tu aporte) ---- */
 STEPS.f_proy = { bloque: "Proyectos", run(i) {
   const p = proy(i), nuevo = !p.nombre;
@@ -1280,6 +1291,7 @@ STEPS.f_proy = { bloque: "Proyectos", run(i) {
     if (pedirAcentos(f, [E.nombre, E.desc, E.logro])) return;
     if (pedirPrimeraPersona(f, E.logro, { actual: false })) return;
     const hueco = ls.find(l => /…|\.\.\./.test(l)); if (hueco) return mal(f, "logro", `Completa «${R.recorta(hueco, 50)}»: cambia «…» por lo que hiciste exactamente.`);
+    if (avisoLogro(f, ls)) return;
     contarAlertas(ls, { actual: false });
     Object.assign(p, { nombre: nombre.charAt(0).toUpperCase() + nombre.slice(1), desc, logro: ls.join("\n") });
     S.eco = p.nombre; listo("Tu proyecto ya está en tu CV. 🏆");
@@ -1562,6 +1574,7 @@ STEPS.b4_logro = { bloque: "Proyectos", run(i) {
     if (pedirAcentos(f, f.elements.v)) return;
     if (pedirPrimeraPersona(f, f.elements.v, { actual: false })) return;
     const hueco = ls.find(l => /…|\.\.\./.test(l)); if (hueco) return err(f, `Completa «${R.recorta(hueco, 50)}»: cambia «…» por lo que hiciste exactamente.`);
+    if (avisoLogro(f, ls, "v")) return;
     contarAlertas(ls, { actual: false }); p.logro = ls.join("\n"); S.eco = ls[0]; go("b4_otro:" + i);
   } });
   coachActividades(f.elements.v, { maxLineas: 2, actual: false });

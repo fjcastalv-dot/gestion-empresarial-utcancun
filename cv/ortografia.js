@@ -115,13 +115,17 @@
       if (out.size > 12) break;
     }
     // Primero las que solo cambian acentos, luego las más parecidas
-    const lista = [...out].sort((a, b) => (quita(a) === quita(w) ? 0 : 1) - (quita(b) === quita(w) ? 0 : 1) || Math.abs(a.length - w.length) - Math.abs(b.length - w.length));
+    // Orden: solo acentos; letra que faltó («trabjo» → «trabajo»); letra cambiada o volteada; letra de más
+    const sub = (corta, larga) => { let j = 0; for (const ch of quita(larga)) if (ch === quita(corta)[j]) j++; return j === quita(corta).length; };
+    const rango = c => quita(c) === quita(w) ? 0 : c.length === w.length + 1 && sub(w, c) ? 1 : c.length === w.length ? 2 : c.length > w.length ? 3 : 4;
+    const lista = [...out].sort((a, b) => rango(a) - rango(b));
     return { lista, tipo: lista.length && quita(lista[0]) === quita(w) ? "acento" : "dedo" };
   }
 
   /* ---------- Palabras que no se revisan ---------- */
   // Términos en inglés y de oficio que se usan en los CV de Cancún y no están en el diccionario
   const PERMITIDAS = new Set(("software hardware marketing online offline email e-mail web website blog buffet staff front desk housekeeping check checkin checkout room service " +
+    "expo expos cuatri cuatrimestre cuatrimestres integradora integradoras ecoturismo ecoturístico ecoturística ecoturísticos ecoturísticas coworking freelance home office influencer influencers podcast reel reels stories post posts " +
     "chef sous barista bartender community manager influencer branding feedback coaching coach networking freelance startup mailing ads app apps smartphone tablet laptop " +
     "router switch firewall cloud backup help call center contact telemarketing retail merchandising trade stock outlet delivery catering gourmet sommelier concierge bell boy " +
     "valet lobby spa resort all inclusive tour tours travel tips show shows performance scrum agile design frontend backend fullstack python java javascript php html css sql " +
@@ -155,7 +159,7 @@
       const s = sugerir(w);
       if (!s.lista.length) continue;                          // palabra desconocida sin parecido: puede ser un nombre o un término técnico
       if (mayus && s.tipo !== "acento") continue;              // con mayúscula puede ser nombre propio: solo se corrigen acentos
-      if (s.tipo === "dedo" && w.length < 4) continue;
+      if (s.tipo === "dedo" && w.length < 5) continue;   // palabras cortas («expo», «cuatri»): demasiado ambiguas para cambiar letras
       let bien = s.lista[0];
       if (mayus) bien = bien.charAt(0).toUpperCase() + bien.slice(1);
       out.push({ mal: w, bien, tipo: s.tipo });
