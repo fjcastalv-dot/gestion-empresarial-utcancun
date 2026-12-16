@@ -1063,7 +1063,7 @@ function mal(f, name, msg) {
   f.querySelectorAll(".cv-bad").forEach(x => x.classList.remove("cv-bad"));
   const el = name && (f.elements[name] instanceof RadioNodeList ? f.elements[name][0] : f.elements[name]);
   const box = el && (el.closest(".cv-field") || el.closest(".cv-chips"));
-  if (box) { box.classList.add("cv-bad"); box.insertAdjacentElement("afterend", f.querySelector("[data-err]")); }   // el mensaje aparece justo debajo del campo
+  if (box) { box.classList.add("cv-bad"); (box.parentElement.closest(".cv-row2") || box).insertAdjacentElement("afterend", f.querySelector("[data-err]")); }   // el mensaje aparece justo debajo del campo
   err(f, msg);
   if (el && el.focus && el.type !== "radio") el.focus({ preventScroll: true });
   if (box) box.scrollIntoView({ block: "center", behavior: reduce() ? "auto" : "smooth" });
@@ -1201,7 +1201,7 @@ STEPS.f_edu = { bloque: "Educación", run() {
     let sug = CFG.tsu.filter(t => raices.some(r => R.norm(t).includes(r))); if (!sug.length) sug = CFG.tsu;
     const val = viejo.tsu || (previo ? (c.tsuPrevio || {}).nombre || "" : (c.programa && /^T[eé]cnico Superior/i.test(c.programa) ? c.programa : ""));
     box.innerHTML = (previo ? `<p class="cv-mini-nota">🎓 En la UT, antes de la ${e(n.toLowerCase())} terminaste un TSU, y también cuenta en tu CV.</p>` : "") +
-      `<div class="${previo ? "cv-row2 cv-row2m cv-row-tsu" : ""}">${campo(previo ? "Nombre de tu TSU" : "Nombre de tu TSU", inTxt("tsu", val, { ph: "Técnico Superior Universitario en …" }), "Tal como aparece en tu título o constancia.")}${previo ? campo("Año en que lo terminaste", inTxt("anio", viejo.anio || (c.tsuPrevio || {}).anio || "", { ph: "aaaa" })) : ""}</div>` +
+      `<div class="${previo ? "cv-row2 cv-row2m cv-row-tsu" : ""}">${campo(previo ? "Nombre de tu TSU" : "Nombre de tu TSU", inTxt("tsu", val, { ph: "Técnico Superior Universitario en …" }), "Tal como aparece en tu título o constancia.")}${previo ? campo("Año de término", inTxt("anio", viejo.anio || (c.tsuPrevio || {}).anio || "", { ph: "aaaa" })) : ""}</div>` +
       `<div class="cv-sug">${sug.map(t => `<button type="button" data-t="${e(t)}">${e(t.replace("Técnico Superior Universitario", "TSU"))}</button>`).join("")}</div>`;
   };
   f.addEventListener("click", ev => { const b = ev.target.closest("[data-t]"); if (b) { E.tsu.value = b.dataset.t; E.tsu.focus(); } });
@@ -1644,7 +1644,7 @@ STEPS.bl_ej = { bloque: "Habilidades blandas", run(i) {
 STEPS.b5_tools = { bloque: "Habilidades", run() {
   bot("Ahora tus habilidades técnicas 🧰 ¿Qué programas, herramientas o inteligencias artificiales dominas? Agrega solo las que podrías demostrar en una entrevista.");
   // De los requisitos que dijo tener, solo los que son herramientas o conocimientos (no carrera, años, horario, residencia ni licencia)
-  const deVac = [...new Set(reqsDe(vac()).filter(x => (S.req[x.r] === "si" || S.req[x.r] === "poco") && R.tipoReq(x.r) === "habilidad")
+  const deVac = [...new Set(reqsDe(vac()).filter(x => (S.req[x.r] === "si" || S.req[x.r] === "poco") && R.tipoReq(x.r) === "habilidad" && !R.idiomaReq(x.r))
     .flatMap(x => { const hs = R.herramientasEn(x.r); return hs.length ? hs : [R.limpiaReq(x.r).replace(/^(manejo|uso|dominio|conocimientos?)\s+(de|del|en)\s+/i, "")].filter(r => r.split(" ").length <= 4 && !BLANDAS.some(b => R.norm(r).includes(R.norm(b)))); }))];
   const usos = document.createElement("div");
   const pintarUsos = () => {
@@ -2021,6 +2021,7 @@ let abiertoAntes = false, foco = null;
 const movil = () => matchMedia("(max-width:560px)").matches;
 function mostrarPanel() {
   foco = document.activeElement;
+  if (window.CV_ORTO) window.CV_ORTO.cargar();   // diccionario de español: también al entrar desde una vacante
   panel.hidden = false; fab.classList.add("is-hidden"); fab.classList.remove("tease"); fab.setAttribute("aria-expanded", "true");
   if (movil()) document.documentElement.style.overflow = "hidden";
   try { sessionStorage.setItem("cvTease", "1"); } catch (_) {}

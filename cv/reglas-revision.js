@@ -424,6 +424,21 @@ function acentos(texto, opciones = {}) {
   const O = ORTO();
   if (O) {
     O.revisar(t, { siglas: new Set(SIGLAS) }).forEach(x => { const k = x.mal.toLowerCase(); if (!vistos.has(k) && !(opciones.soloAcentos && x.tipo !== "acento")) { vistos.add(k); out.push(x); } });
+    // A media frase, tras «se / le / les / nos / me»: «se quejo» → «se quejó», «le busque» → «le busqué» (no después de «que»: «para que le busque»)
+    for (const m of t.matchAll(/(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ])(que\s+)?(se|le|les|nos|me)\s+([A-Za-zñÑ]{3,}[eo])(?![A-Za-zÁÉÍÓÚÜÑáéíóúüñ])/gi)) {
+      if (m[2]) continue;
+      const w = m[4], k = w.toLowerCase(), pron = m[3].toLowerCase();
+      if (vistos.has(k) || (pron === "me" && k.endsWith("o"))) continue;   // «me encargo de» es presente correcto
+      const con = k.slice(0, -1) + (k.endsWith("e") ? "é" : "ó");
+      if (O.existe(con) && !PRESENTE[k]) { vistos.add(k); out.push({ mal: w, bien: capi(w, con), tipo: "acento" }); }
+    }
+    // Palabras con prefijo que el diccionario no trae completas: «ecoturistica» → «ecoturística»
+    for (const w of t.split(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/)) {
+      const k = w.toLowerCase(), pm = k.match(/^(eco|micro|macro|auto|multi|inter|super|bio|agro|socio|tele|mini|semi)(.{4,})$/);
+      if (!pm || vistos.has(k) || O.existe(k)) continue;
+      const sg = O.sugerir(pm[2]);
+      if (sg && sg.tipo === "acento" && sg.lista[0]) { vistos.add(k); out.push({ mal: w, bien: capi(w, pm[1] + sg.lista[0].toLowerCase()), tipo: "acento" }); }
+    }
     // Primer verbo de cada renglón sin acento: «Encargue», «Me encargue», «Organize» → pasado con acento si existe
     t.split(/\n/).forEach(l => {
       const m = l.trim().match(/^((?:yo|me|nos|se|le|les)\s+)?([A-Za-zñÑ]{4,})(?:\s+(\S+))?/i); if (!m || opciones.soloAcentos) return;
