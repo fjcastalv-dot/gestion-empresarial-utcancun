@@ -133,8 +133,10 @@ async function generarDocx(cv, vacante) {
       });
     }
   }
+  // Marca de agua invisible (texto blanco de 1 pt): Carlos reconoce sus CV al revisarlos, incluso si se exportan a PDF
+  kids.push(new Paragraph({ spacing: { before: 0, after: 0 }, children: [run(window.CV_REGLAS.MARCA_CARLOS, { size: 2, color: "FFFFFF" })] }));
   const doc = new Document({
-    creator: "Carlos Veraza · Gestión Empresarial UT Cancún",
+    creator: "Carlos Veraza · Gestión Empresarial UT Cancún", keywords: "cvutc-carlosveraza",
     styles: { default: { document: { run: { font: F, size: T } } } },
     numbering: { config: [{ reference: "vinetas", levels: [{ level: 0, format: LevelFormat.BULLET, text: "•", alignment: AlignmentType.LEFT,
       style: { paragraph: { indent: { left: 360, hanging: 240 } } } }] }] },

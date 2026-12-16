@@ -195,6 +195,10 @@
 .cv-field > span{font-size:.82rem;font-weight:600}
 .cv-in,.cv-field select,.cv-field textarea,.cv-field input{width:100%;font:inherit;font-size:16px;color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;transition:border-color .2s,box-shadow .2s}
 .cv-field textarea{min-height:96px;resize:vertical;line-height:1.5}
+.cv-field textarea.cv-crece{min-height:46px;resize:none}
+.cv-vlbl{align-self:center;color:var(--muted,#667);font-size:.78rem;margin-right:2px}
+.cv-vsug{border:1px dashed var(--green);color:var(--green-ink);border-radius:999px;padding:3px 10px;font-size:.8rem;font-weight:600;background:#fff;user-select:text}
+.cv-vsug[hidden]{display:none}
 .cv-in:focus,.cv-field select:focus,.cv-field textarea:focus,.cv-field input:focus{outline:0;border-color:var(--green);box-shadow:0 0 0 4px rgba(57,190,163,.18)}
 .cv-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cv-check{display:flex;gap:8px;align-items:center;font-size:.88rem}
@@ -496,3 +500,21 @@
 /* Ventana movible (computadora): el encabezado funciona como asa */
 @media (min-width:561px){.cv-head{cursor:grab;touch-action:none;user-select:none}.cv-head button{cursor:pointer}
   .cv-panel.arrastrando{transition:none!important;box-shadow:0 30px 80px rgba(10,30,50,.35)}.cv-panel.arrastrando .cv-head{cursor:grabbing}}
+
+/* ---------- Pantalla completa y CV en vivo ---------- */
+.cv-head .cv-sound + .cv-fullbtn,.cv-head .cv-fullbtn + .cv-home{margin-left:6px}
+.cv-fullbtn svg .off{display:none}.cv-fullbtn.mute svg .on{display:none}.cv-fullbtn.mute svg .off{display:inline}
+.cv-panel.cv-full{inset:0!important;width:100vw!important;height:100dvh!important;border-radius:0;border:0;transform:none;animation:none}
+.cv-panel.cv-full .cv-head{cursor:default}
+.cv-live{display:none}
+@media (min-width:1100px) and (min-height:600px){
+  .cv-panel.cv-full .cv-body,.cv-panel.cv-full .cv-dock{padding-left:max(24px,calc((100% - 860px)/2));padding-right:max(24px,calc((100% - 860px)/2))}
+  .cv-panel.cv-full.con-vivo{grid-template-columns:270px minmax(0,1fr) minmax(380px,40%)}
+  .cv-panel.cv-full.con-vivo .cv-body,.cv-panel.cv-full.con-vivo .cv-dock{padding-left:24px;padding-right:24px}
+  .cv-panel.cv-full .cv-body{grid-column:2}.cv-panel.cv-full .cv-dock{grid-column:2}
+  .cv-panel.cv-full.con-vivo .cv-live:not([hidden]){display:flex;flex-direction:column;grid-column:3;grid-row:2/5;min-height:0;background:#EEF2F6;border-left:1px solid var(--line)}
+  .cv-live-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line);background:#fff}
+  .cv-live-top small{color:var(--muted);font-size:.78rem}
+  .cv-live-doc{overflow:auto;padding:18px;flex:1;min-height:0}
+  .cv-live-doc .cv-preview{font-size:.86rem}
+}

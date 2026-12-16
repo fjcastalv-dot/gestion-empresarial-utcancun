@@ -416,6 +416,11 @@ function acentos(texto, opciones = {}) {
     const ok = ORTOGRAFIA[k] || (ORTO_VERBOS[k] && ORTO_VERBOS[k].toLowerCase());
     if (ok) { vistos.add(k); out.push({ mal: w, bien: capi(w, ok), tipo: "acento" }); }
   }
+  // Palabra pegada a un número: «un80%» → «un 80%», «de3 personas» → «de 3 personas»
+  for (const m of t.matchAll(/(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9])((?:un|una|unos|el|la|los|las|de|del|en|al|con|por|a|y|mas|más|casi|hasta|cada|solo|sólo)(\d[\d.,]*%?))(?![A-Za-z])/gi)) {
+    const k = m[2].toLowerCase(); if (vistos.has(k)) continue; vistos.add(k);
+    out.push({ mal: m[2], bien: m[2].replace(/^([^\d]+)(\d)/, "$1 $2"), tipo: "dedo" });
+  }
   const O = ORTO();
   if (O) {
     O.revisar(t, { siglas: new Set(SIGLAS) }).forEach(x => { const k = x.mal.toLowerCase(); if (!vistos.has(k) && !(opciones.soloAcentos && x.tipo !== "acento")) { vistos.add(k); out.push(x); } });
@@ -499,7 +504,9 @@ function informal(t) {
   INF_DESINTERES.forEach(rx => { const mm = n.match(rx); if (mm) push("desinteres", o.substr(mm.index, mm[0].length)); });
   if (/([!?¡¿])\1{1,}/.test(o)) push("grito", (o.match(/([!?¡¿])\1{1,}/) || [""])[0]);
   if ((m = o.match(/\b\w*([a-záéíóúñ])\1{3,}\w*\b/i))) push("grito", m[0]);
-  if (o.length > 12 && o === o.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{4,}/.test(o) && words(o).length > 3) push("grito", recorta(o, 30));
+  // Todo en mayúsculas cuenta como «gritar» solo en un renglón con oraciones largas; los títulos de sección
+  // («CONOCIMIENTOS Y HABILIDADES TÉCNICAS», «EXPERIENCIA LABORAL:») y los nombres en mayúsculas son normales en un CV
+  o.split("\n").forEach(l => { const L = l.trim(); if (L.length > 12 && L === L.toUpperCase() && /[A-ZÁÉÍÓÚÑ]{4,}/.test(L) && words(L).length > 8 && !/:$/.test(L)) push("grito", recorta(L, 30)); });
   return out;
 }
 /* Versión corregida: cambia abreviaturas por la palabra completa y quita risas y emojis (lo demás lo debe reescribir la persona) */
@@ -1084,6 +1091,58 @@ function modeloDesdePDF(e) {
     exps, pros, blandas, skills, idiomas, certs: (sec.certs || []).length, faltanSecciones, paginas: e.paginas, diseno: { imagenes: e.imagenes, columnas: e.columnas }, coherencia };
 }
 
+/* ---------- Marca de agua de Carlos ----------
+   Los CV que arma Carlos llevan al final una marca en texto blanco de 1 punto: no se ve al imprimir ni en pantalla,
+   pero sobrevive al pasar el Word a PDF y Carlos la reconoce al revisar el archivo. */
+const MARCA_CARLOS = "cvutc·carlosveraza";
+const esDeCarlos = t => norm(String(t || "")).replace(/[^a-z]/g, "").includes("cvutccarlosveraza");
+const sinMarca = t => String(t || "").replace(/cvutc\s*[·.]?\s*carlos\s*veraza/gi, "").replace(/\n{3,}/g, "\n\n").trim();
+
+/* ---------- Rescatar lo esencial de un CV subido para editarlo con Carlos ----------
+   Solo toma lo que el archivo dice (nunca inventa): nombre, contacto, perfil, experiencias, proyectos, habilidades e idiomas. */
+const MES_TXT = { ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, sep: 9, oct: 10, nov: 11, dic: 12 };
+function fechasDe(t) {
+  const out = [], n = norm(t);
+  for (const m of n.matchAll(/\b(?:(\d{1,2})\s*[\/\-.]\s*)?((?:19|20)\d{2})\b|\b(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)[a-z]*\.?\s*(?:de\s*)?((?:19|20)\d{2})\b/g)) {
+    if (m[2]) out.push({ m: m[1] && +m[1] <= 12 ? +m[1] : null, y: +m[2] }); else out.push({ m: MES_TXT[m[3]], y: +m[4] });
+  }
+  return out;
+}
+function importarCV(m, carreras = []) {
+  const texto = sinMarca(m.texto || ""), ls = texto.split("\n").map(l => l.trim()).filter(Boolean);
+  const cv = { experiencias: [], proyectos: [], blandas: [], skills: [], idiomas: [], estudios: [], certs: [] };
+  // Nombre: el primer renglón corto, sin números, correo ni palabras de sección
+  const nom = ls.slice(0, 4).find(l => !/[\d@:/|]/.test(l) && words(l).length >= 2 && words(l).length <= 6 && !tituloPdf(l) && !/curr[ií]cul|^cv\b/i.test(l));
+  if (nom) cv.nombreCompleto = nombrePropio(nom.toLowerCase());
+  const c = m.contacto || {};
+  if (c.correo) cv.correo = c.correo.toLowerCase();
+  if (c.tel) cv.tel = c.tel;
+  if (c.link) cv.link = c.link;
+  if (m.perfil && words(m.perfil).length >= 6) { cv.perfil = oracion(m.perfil) + "."; cv.perfilEditado = true; }
+  // Carrera de la UT, solo si su nombre aparece tal cual
+  const car = carreras.find(x => norm(texto).includes(norm(x.nombre).replace(/^(licenciatura|ingenieria|tecnico superior universitario) en /, "")) && norm(texto).includes(norm(x.nombre).split(" en ")[0]));
+  if (car) { cv.carrera = car.nombre; cv.nivel = car.nivel; }
+  for (const x of m.exps || []) {
+    const t = sinFechas(x.titulo || "").replace(/\b(actualidad|presente|a la fecha)\b/gi, "").replace(/[()]/g, " ");
+    const partes = t.split(/\s*[·|•–—,]\s*|\s+-\s+|\s+en\s+(?=[A-ZÁÉÍÓÚ])/).map(z => z.trim()).filter(z => z && /[a-z]/i.test(z));
+    if (!partes.length && !(x.acts || []).length) continue;
+    const f = fechasDe(x.titulo || ""), acts = (x.acts || []).map(oracion).filter(Boolean).slice(0, 6);
+    cv.experiencias.push({ tipo: /estad[ií]a|pr[aá]ctica|residencia profesional/i.test(x.titulo || "") ? "estadia" : "laboral",
+      puesto: oracion(partes[0] || ""), empresa: partes[1] || "", ciudad: partes[2] && !/\d/.test(partes[2]) ? partes[2] : "",
+      ini: f[0] || null, fin: x.actual ? null : (f[1] || null), actual: !!x.actual, acts, tools: [] });
+  }
+  for (const p of m.pros || []) if (p.nombre) cv.proyectos.push({ nombre: oracion(p.nombre), desc: oracion(p.desc || ""), logro: (p.lineas || []).map(oracion).join("\n") });
+  cv.blandas = (m.blandas || []).slice(0, 4).map(b => ({ h: b.h, ej: b.ej || "" }));
+  cv.skills = [...new Set((m.skills || []).map(marca).filter(x => x && x.length <= 40))].slice(0, 15);
+  const vistos = new Set();
+  for (const i of m.idiomas || []) {
+    const id = idiomaPropio(String(i.idioma).replace(/\s*[(:\-–].*$/, "").replace(/\s+(nivel|[abc][12]\b|b[aá]sico|intermedio|avanzado|nativo|fluido|conversacional).*$/i, "").trim()), k = norm(id); if (!id || vistos.has(k) || /^espa/.test(k)) continue; vistos.add(k);
+    const lin = ls.find(l => norm(l).includes(k)) || "", nv = (lin.match(/\b([ABC][12])\b/) || [])[1] || (/nativ/i.test(lin) ? "Nativo" : "");
+    cv.idiomas.push({ idioma: id, nivel: nv });
+  }
+  return cv;
+}
+
 /* ---------- Match con la vacante ----------
    modo crear: respuestas { req: "si"|"poco"|"no" }; modo PDF: busca en el texto */
 /* Tipo de requisito: formación (carrera), experiencia (años o puesto previo), condición (disponibilidad, residencia, licencia…) o habilidad */
@@ -1093,6 +1152,14 @@ function tipoReq(r) {
   if (/experiencia (minima|comprobable|previa|de \d|en el puesto)|\d+ anos? de experiencia|experiencia de \d/.test(n) || /^\d+ anos?\b/.test(n)) return "experiencia";
   if (/disponib|rolar|turnos?\b|horario|radicar|residir|vivir en|viajar|licencia|vehiculo|camioneta|motocicleta|automovil|manejo de auto|mayor de edad|transmision estandar|pasaporte|visa\b/.test(n)) return "condicion";
   return "habilidad";
+}
+/* ¿El requisito es un idioma? Devuelve el idioma («Inglés intermedio-avanzado» → «Inglés») o "" */
+const IDIOMAS_REQ = { ingles: "Inglés", frances: "Francés", aleman: "Alemán", italiano: "Italiano", portugues: "Portugués", japones: "Japonés", chino: "Chino mandarín", mandarin: "Chino mandarín", coreano: "Coreano", ruso: "Ruso", maya: "Maya", arabe: "Árabe", "lengua de senas": "Lengua de Señas Mexicana", lsm: "Lengua de Señas Mexicana" };
+function idiomaReq(r) {
+  const n = norm(limpiaReq(r)); if (/\bespanol\b/.test(n) && !Object.keys(IDIOMAS_REQ).some(k => n.includes(k))) return "";
+  const k = Object.keys(IDIOMAS_REQ).find(k => new RegExp("\\b" + k + "\\b").test(n));
+  if (k) return IDIOMAS_REQ[k];
+  return /\bbiling[uü]e\b/.test(n) ? "Inglés" : "";
 }
 /* ¿Esta experiencia es una estadía? Usa la casilla del asistente; con datos viejos, solo si el puesto empieza con «Estadía» o «Prácticas» */
 const esEstadia = x => !!x && (x.tipo ? x.tipo === "estadia" : /^(estad[ií]as?|pr[aá]cticas?)\b/i.test(String(x.puesto || "").trim()));
@@ -1169,5 +1236,5 @@ function matchVacante(v, { texto = "", respuestas = null } = {}) {
 
 window.CV_REGLAS = { recorta, nombrePropio, idiomaPropio, objetivoVago, evaluarCV, modeloDesdePDF, bandaCV, BLANDAS_SINONIMOS, acentos, corregirAcentos, incompleta, BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
   norm, words, datosSensibles, pareceDireccion, correoPocoProfesional, alertasLinea, cambiarInicio,
-  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca, herramientasEn, primeraPersona, ciudadEstado, ortoTitulo, ortoLista, sinVineta, lineas };
+  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca, herramientasEn, primeraPersona, ciudadEstado, ortoTitulo, ortoLista, sinVineta, lineas, idiomaReq, MARCA_CARLOS, esDeCarlos, sinMarca, importarCV };
 })();
