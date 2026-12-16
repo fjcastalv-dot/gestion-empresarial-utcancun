@@ -1,0 +1,141 @@
+/* Pruebas del «cerebro» de Carlos (reglas-revision.js + ortografia.js), sin navegador.
+   Uso: node pruebas/unitarias.js        → muestra solo lo que falla y el total
+        node pruebas/unitarias.js -v     → muestra todo
+   Cada error corregido debe dejar aquí su caso, para que no regrese. */
+const fs = require("fs"), path = require("path");
+const RAIZ = path.join(__dirname, "..");
+global.window = {}; global.document = { currentScript: null };
+const O = require(path.join(RAIZ, "cv/ortografia.js"));
+O._desde(fs.readFileSync(path.join(RAIZ, "vendor/dic-es/es_MX.aff"), "utf8"), fs.readFileSync(path.join(RAIZ, "vendor/dic-es/es_MX.dic"), "utf8"));
+window.CV_ORTO = O;
+eval(fs.readFileSync(path.join(RAIZ, "cv/reglas-revision.js"), "utf8"));
+const R = window.CV_REGLAS, VERB = process.argv.includes("-v");
+let ok = 0, mal = 0; const fallas = [];
+const caso = (grupo, nombre, obtenido, esperado) => {
+  const bien = typeof esperado === "function" ? esperado(obtenido) : JSON.stringify(obtenido) === JSON.stringify(esperado);
+  if (bien) { ok++; if (VERB) console.log(`  ✓ [${grupo}] ${nombre}`); }
+  else { mal++; fallas.push(`  ✗ [${grupo}] ${nombre}\n      obtuvo:   ${JSON.stringify(obtenido)}${typeof esperado === "function" ? "" : `\n      esperaba: ${JSON.stringify(esperado)}`}`); }
+};
+const T = (s, ...a) => s;
+
+/* ---------- 1. Ortografía: lo que SÍ debe corregir ---------- */
+[["capasitación", "capacitación"], ["trabjo en equipo", "trabajo en equipo"], ["adminstración", "administración"], ["reclutamieto", "reclutamiento"],
+ ["colavoradores", "colaboradores"], ["eqipo", "equipo"], ["resposable", "responsable"], ["esperiencia", "experiencia"], ["rservaciones", "reservaciones"],
+ ["recepcionsita", "recepcionista"], ["capacitacion", "capacitación"], ["segun", "según"], ["cocina fria", "cocina fría"], ["menu", "menú"],
+ ["Atendi a clientes", "Atendí a clientes"], ["Me encargue de la caja", "Me encargué de la caja"], ["Organize el inventario", "Organicé el inventario"],
+ ["Coordine el evento anual", "Coordiné el evento anual"], ["Gestione 3 cuentas", "Gestioné 3 cuentas"], ["un huésped se quejo", "un huésped se quejó"],
+ ["le busque otra habitación", "le busqué otra habitación"], ["nos dejo una reseña", "nos dejó una reseña"], ["se le olvido la llave", "se le olvidó la llave"],
+ ["Le explique el menu", "Le expliqué el menú"], ["Ruta ecoturistica", "Ruta ecoturística"], ["logré un80% de avance", "logré un 80% de avance"],
+ ["con3 personas", "con 3 personas"], ["en la integradora presente la ruta", "en la integradora presenté la ruta"], ["calificacion mas alta", "calificación más alta"],
+ ["huespedes en recepcion", "huéspedes en recepción"], ["Técnico Superior Universitario en Gastronomia", "Técnico Superior Universitario en Gastronomía"]
+, ["Elabore reportes semanales", "Elaboré reportes semanales"], ["Realize el inventario", "Realicé el inventario"], ["Tecnico en mantenimiento", "Técnico en mantenimiento"],
+ ["logistica del evento", "logística del evento"], ["Aprendi a usar Opera", "Aprendí a usar Opera"], ["atencion al cliente", "atención al cliente"], ["administracion", "administración"],
+ ["Diseñe la campaña", "Diseñé la campaña"], ["Entregue los reportes", "Entregué los reportes"], ["comunicacion efectiva", "comunicación efectiva"], ["publicidad electronica", "publicidad electrónica"]
+].forEach(([a, b]) => caso("ortografía-corrige", `«${a}» → «${b}»`, R.corregirAcentos(a), b));
+
+/* ---------- 2. Ortografía: lo que NO debe tocar (falsos positivos) ---------- */
+["Busco crecer en el área de ventas", "Me encargo de la caja", "Corte de caja diario", "Reporte de ventas semanal", "Base de datos de clientes", "Este proyecto fue escolar",
+ "para que le busque una mesa", "Expo de emprendimiento", "En el cuatri pasado", "Proyecto integradora", "Manejo de Opera PMS y Excel", "Atendí huéspedes en el front desk",
+ "Housekeeping y room service", "Grupo Hotelero Peninsular", "Mérida, Yucatán", "Técnico Superior Universitario en Desarrollo de Negocios, Área Mercadotecnia",
+ "Manejo de TikTok, Instagram y Canva", "Nivel B2 de inglés", "Office365 y 4x4", "Valeria Gomez Canche", "Javier Castillo Alvarez", "nos organizamos en equipo",
+ "Trabajo en equipo", "Expuse el proyecto ante 40 personas", "Gestioné 15 reservaciones diarias", "Check in y check out de 40 huéspedes",
+ "Puerto Morelos", "Playa del Carmen", "Hotel Xcaret", "Grupo Vidanta", "OXXO y Walmart", "Front Desk Agent", "Customer Experience", "Bell Boy y Concierge", "Chef de partie",
+ "Diseñé y analicé la campaña", "Mi estadía en Vinculación", "Egresé en 2025", "Proceso de titulación", "Universidad Tecnológica de Cancún", "Licenciatura en Negocios y Mercadotecnia",
+ "Community manager de la ARPCM", "Ventas por WhatsApp Business", "Manejo de SAP y CONTPAQi", "Atención a huéspedes VIP", "Me encargo de las redes", "Corte de caja y arqueo",
+ "Reporte de incidencias", "Soporte técnico a usuarios", "Ajuste de inventarios", "Cierre de mes contable", "Organizo eventos sociales", "Coordino al equipo de piso"
+].forEach(t => caso("ortografía-no-toca", `«${t}»`, R.corregirAcentos(t), t));
+caso("ortografía-no-toca", "TSU con letras raras: solo acentos («Admnistracion» no se cambia)", R.corregirAcentos("Tecnico en Admnistracion", { soloAcentos: true }), x => !/Administraci/.test(x));
+
+/* ---------- 3. Tono informal ---------- */
+[["Vendimos todo jaja", true], ["xq me tocaba", true], ["Lo q sea q paguen bien", true], ["nomas cobraba", true], ["Kevin Perez Xd", true], ["Vendí mucho!!!", true],
+ ["ME GUSTA MUCHO TRABAJAR CON LA GENTE Y APRENDER COSAS NUEVAS SIEMPRE", true],
+ ["CONOCIMIENTOS Y HABILIDADES TÉCNICAS", false], ["EXPERIENCIA LABORAL:", false], ["Cancún, Q. Roo", false], ["Atendí a 30 clientes al día", false], ["Información de contacto", false],
+ ["OK", false], ["Gestioné la cuenta de Instagram", false], ["Info del evento", false], ["Hotel Riu Palace Las Américas", false], ["Atendí a huéspedes VIP", false],
+ ["Pues nada, ahí la llevo", true], ["ntp, yo lo hago", true], ["Vendimos un buen de cosas", true], ["Lo hice pa pasar la materia", true]
+].forEach(([t, inf]) => caso("tono", `«${t}» ${inf ? "es" : "no es"} informal`, R.informal(t).length > 0, inf));
+caso("tono", "«Corregir el tono» conserva los renglones", R.formalizar("Atendí clientes jaja\nHice inventario xq me tocaba\nCobraba en caja!!!").split("\n").length, 3);
+
+/* ---------- 4. Nombres, ciudad, teléfono, correo, enlace ---------- */
+caso("nombre", "minúsculas → mayúscula inicial", R.nombrePropio("valeria gomez canche"), "Valeria Gomez Canche");
+caso("nombre", "mezcla de mayúsculas → mayúscula inicial", R.nombrePropio("maria de los angeles PEREZ"), "Maria de los Angeles Perez");
+caso("nombre", "no agrega acentos a apellidos", R.nombrePropio("javier castillo alvarez"), "Javier Castillo Alvarez");
+caso("nombre", "respeta mayúsculas intermedias", R.nombrePropio("Ana McDonald"), "Ana McDonald");
+caso("nombre", "todo en mayúsculas", R.nombrePropio("LUIS DEL RIO"), "Luis del Rio");
+caso("ortografía-no-toca", "apellidos en una línea de texto", R.corregirAcentos("Referencia: María Pérez y Jorge Martinez Garcia"), "Referencia: María Pérez y Jorge Martinez Garcia");
+caso("ciudad", "«cancun» → «Cancún, Q. Roo»", R.ciudadEstado("cancun").texto, "Cancún, Q. Roo");
+caso("ciudad", "«playa del carmen» → con estado", R.ciudadEstado("playa del carmen").texto, "Playa del Carmen, Q. Roo");
+caso("ciudad", "ciudad desconocida pide estado", R.ciudadEstado("Zacatlán").falta, true);
+caso("ciudad", "«valladolid» → con su estado", R.ciudadEstado("valladolid").texto, "Valladolid, Yucatán");
+caso("ciudad", "dirección completa se detecta", !!R.pareceDireccion("Calle 12 #45, SM 23, CP 77500"), true);
+caso("ciudad", "«Cancún, Q. Roo» no es dirección", !!R.pareceDireccion("Cancún, Q. Roo"), false);
+// El teléfono solo se valida por 10 dígitos (decisión de Javier); telRelleno ya no se usa en el asistente
+caso("correo", "«gmial» → sugiere gmail", R.correoSugerido("valeria.gomez@gmial.com"), "valeria.gomez@gmail.com");
+caso("correo", "«hotmial» → sugiere hotmail", R.correoSugerido("ana@hotmial.com"), "ana@hotmail.com");
+caso("correo", "correo correcto sin sugerencia", R.correoSugerido("ana.lopez@gmail.com") || "", "");
+caso("correo", "correo poco profesional", !!R.correoPocoProfesional("elkevinxd69@hotmail.com"), true);
+caso("correo", "correo con nombre es profesional", !!R.correoPocoProfesional("kevin.perez@gmail.com"), false);
+caso("enlace", "LinkedIn sin https", R.normalizarLink("linkedin.com/in/valeria-gomez"), "https://linkedin.com/in/valeria-gomez");
+
+/* ---------- 5. Datos personales sensibles ---------- */
+[["CURP: GOPV990101MQRRRL09", true], ["Estado civil: soltera", true], ["Edad: 23 años", true], ["Fecha de nacimiento: 01/01/1999", true], ["NSS 12345678901", true],
+ ["Religión: católica", true], ["Apoyé a la dirección general", false], ["23 años de experiencia del hotel", false], ["Atendí a 30 clientes al día", false]
+].forEach(([t, s]) => caso("sensibles", `«${t}» ${s ? "es" : "no es"} sensible`, R.datosSensibles(t).length > 0, s));
+
+/* ---------- 6. Ejemplos de habilidades blandas (STAR) ---------- */
+const nivel = (t, h) => R.coachBlanda(t, h).nivel;
+[["Soy muy tranquila y trabajo bien bajo presion", "Tolerancia a la presión", x => x <= 1],
+ ["Me considero responsable y siempre cumplo en mi trabajo", "Organización y manejo del tiempo", x => x <= 1],
+ ["Soy muy amable y paciente y trabajo bien con los clientes", "Servicio al cliente", x => x <= 1],
+ ["Trabajo bien en equipo en la escuela", "Trabajo en equipo", x => x <= 1],
+ ["En temporada alta en el hotel atendí 40 check-in al día sin quejas", "Tolerancia a la presión", x => x >= 2],
+ ["En mi estadía en el Hotel Riu un huésped se quejó por una reservación duplicada, le busqué otra habitación en 10 minutos y nos dejó una reseña de 5 estrellas", "Servicio al cliente", x => x === 3],
+ ["En la integradora presenté nuestra ruta ante 3 profesores y 40 compañeros y obtuvimos la calificación más alta del grupo", "Comunicación", x => x === 3],
+ ["Trabajo en equipo: en mi estadía coordiné a 4 compañeros y terminamos el proyecto a tiempo", "Trabajo en equipo", x => x >= 2]
+].forEach(([t, h, f]) => caso("STAR", `«${R.recorta(t, 60)}»`, nivel(t, h), f));
+
+/* ---------- 7. Actividades: líneas, viñetas, verbos ---------- */
+caso("actividades", "quita viñetas pegadas", R.lineas("• Atendí clientes\n- Cobré en caja • Hice cortes\n1. Capacité a 3"), ["Atendí clientes", "Cobré en caja", "Hice cortes", "Capacité a 3"]);
+caso("actividades", "«30 clientes» no es viñeta", R.lineas("30 clientes al día"), ["30 clientes al día"]);
+caso("actividades", "línea cortada se detecta", !!R.incompleta("Atendí a los"), true);
+caso("actividades", "línea completa no está cortada", !!R.incompleta("Atendí a 30 clientes al día"), false);
+caso("actividades", "«Apoyo en…» recibe aviso", R.coachLinea("Apoyo en reservaciones").some(x => !x.opcional), true);
+caso("actividades", "actividad fuerte sin avisos obligatorios", R.coachLinea("Gestioné 15 reservaciones diarias por teléfono y correo").filter(x => !x.opcional).length, 0);
+caso("actividades", "con «…» se pide completar", R.coachLinea("Elaboré … en cocina fría").some(x => x.clave === "incompleta"), true);
+
+/* ---------- 8. Requisitos de la vacante ---------- */
+[["Licenciatura en Administración", "formacion"], ["2 años de experiencia en el puesto", "experiencia"], ["Disponibilidad de horario", "condicion"], ["Vivir en Cancún", "condicion"],
+ ["Manejo de Excel intermedio", "habilidad"], ["Bachillerato concluido", "formacion"]
+].forEach(([r, t]) => caso("requisitos", `tipo de «${r}»`, R.tipoReq(r), t));
+[["Inglés intermedio-avanzado", "Inglés"], ["Bilingüe", "Inglés"], ["Francés básico deseable", "Francés"], ["Manejo de Excel", ""], ["Español e inglés", "Inglés"]
+].forEach(([r, i]) => caso("requisitos", `idioma de «${r}»`, R.idiomaReq(r), i));
+caso("requisitos", "habilidad blanda demostrada cubre el requisito", R.cubreReq("Atendí huéspedes", "Actitud de servicio y trato amable con el cliente", { blandas: [{ h: "Servicio al cliente", ej: "En mi estadía un huésped se quejó, le busqué otra habitación en 10 minutos y nos dejó 5 estrellas" }] }), 1);
+caso("requisitos", "Excel en el CV cubre «Manejo de Excel»", R.cubreReq("Ofimática: Excel, Word", "Manejo de Excel intermedio"), 1);
+
+/* ---------- 9. Marca de agua y rescate de CV ---------- */
+caso("marca", "detecta la marca de Carlos", R.esDeCarlos("Ana López\n...\ncvutc·carlosveraza"), true);
+caso("marca", "un CV normal no tiene marca", R.esDeCarlos("Ana López\nExperiencia"), false);
+caso("marca", "la marca se quita del texto", R.sinMarca("Ana\ncvutc·carlosveraza").includes("carlos"), false);
+{
+  const t = "ANA LÓPEZ PECH\nana.lopez@gmail.com · 998 111 2233 · Cancún\nPERFIL\nEgresada de Gastronomía con experiencia en cocina caliente y fría, manejo de inventarios y trabajo en equipo.\nEXPERIENCIA\nCocinera · Hotel Riu · 09/2023 – Actualidad\n• Preparé 120 platillos al día en cocina fría\n• Controlé inventario semanal\nHABILIDADES\nExcel, Canva, Inglés B1";
+  const cv = R.importarCV(R.modeloDesdePDF({ texto: t, lineas: t.split("\n"), situacion: "x" }), R.CV_CONFIG.carreras);
+  caso("rescate", "nombre", cv.nombreCompleto, "Ana López Pech");
+  caso("rescate", "correo y teléfono", [cv.correo, cv.tel], ["ana.lopez@gmail.com", "998 111 2233"]);
+  caso("rescate", "experiencia con puesto, empresa y fechas", [cv.experiencias[0] && cv.experiencias[0].puesto, cv.experiencias[0] && cv.experiencias[0].empresa, cv.experiencias[0] && cv.experiencias[0].actual], ["Cocinera", "Hotel Riu", true]);
+  caso("rescate", "idioma sin el nivel en el nombre", cv.idiomas[0], { idioma: "Inglés", nivel: "B1" });
+}
+
+/* ---------- 10. Calificación de un CV subido ---------- */
+const califica = (t, extra = {}) => R.evaluarCV(R.modeloDesdePDF({ texto: t, lineas: t.split("\n"), paginas: 1, situacion: "Egresado(a) reciente", ...extra }));
+const BUENO = "Ana López Pérez\nana.lopez@gmail.com · 998 123 4567 · Cancún, Q. Roo\nPERFIL\nEgresada de Gastronomía en la UT Cancún con experiencia en cocina fría y caliente, manejo de inventarios en Excel y servicio a huéspedes. Busco el puesto de Cocinera.\nEXPERIENCIA\nCocinera · Hotel Riu · 09/2023 – Actualidad\n• Preparé 120 platillos al día en cocina fría\n• Controlé el inventario semanal de 3 almacenes\n• Capacité a 4 ayudantes de cocina\nEDUCACIÓN\nTécnico Superior Universitario en Gastronomía · UT Cancún · 2023\nHABILIDADES\nExcel, Canva, Opera PMS, Word\nIdiomas: Inglés B1\nHABILIDADES BLANDAS\nTrabajo en equipo: En temporada alta coordiné a 4 compañeros y servimos 300 cubiertos sin quejas";
+const rB = califica(BUENO);
+caso("calificación", "CV bueno saca 70 o más", rB.score, x => x >= 70);
+caso("calificación", "CV con datos sensibles queda en 49 o menos", califica(BUENO + "\nCURP: GOPV990101MQRRRL09\nEstado civil: soltera\nEdad: 23 años").score, x => x <= 49);
+caso("calificación", "CV con lenguaje informal queda en 59 o menos", califica(BUENO.replace("sin quejas", "sin quejas jaja")).score, x => x <= 59);
+caso("calificación", "referencias con teléfono dan aviso sin restar", califica(BUENO + "\nReferencias personales\nMaría Pérez 998 765 4321").mejoras.some(m => m.clave === "referencias"), true);
+caso("calificación", "títulos en mayúsculas no cuentan como informal", rB.mejoras.some(m => m.clave === "informal"), false);
+caso("calificación", "el recorte avisa con mensaje de varios ajustes", (califica(BUENO + "\nCURP: GOPV990101MQRRRL09\nEstado civil: soltera\nEdad: 23 años").recorte || ""), x => !/un solo ajuste/i.test(x));
+
+/* ---------- Resumen ---------- */
+fallas.forEach(f => console.log(f));
+console.log(`\n${mal ? "❌" : "✅"} ${ok} de ${ok + mal} pruebas pasaron${mal ? `; ${mal} fallaron` : ""}.`);
+process.exitCode = mal ? 1 : 0;

@@ -161,6 +161,9 @@
       if (mayus && s.tipo !== "acento") continue;              // con mayúscula puede ser nombre propio: solo se corrigen acentos
       if (s.tipo === "dedo" && w.length < 5) continue;   // palabras cortas («expo», «cuatri»): demasiado ambiguas para cambiar letras
       let bien = s.lista[0];
+      // Con mayúscula y cuya forma con acento solo existe como nombre propio («Gomez» → «Gómez», «Alvarez» → «Álvarez»):
+      // es un apellido o nombre, y esos se escriben como vienen en el acta; no se corrigen
+      if (mayus && !existeExacta(bien.toLocaleLowerCase("es"))) continue;
       if (mayus) bien = bien.charAt(0).toUpperCase() + bien.slice(1);
       out.push({ mal: w, bien, tipo: s.tipo });
     }

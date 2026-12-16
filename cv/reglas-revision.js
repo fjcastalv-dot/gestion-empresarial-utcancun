@@ -228,7 +228,7 @@ const GENERICAS = ["proactivo", "proactiva", "trabajo en equipo", "apasionado", 
   // Objetivos de plantilla: suenan igual en cualquier CV y no dicen qué puesto se busca ni qué se aporta
   "crecer profesionalmente", "crecimiento profesional", "desarrollarme profesionalmente", "desarrollo profesional", "poner en practica mis conocimientos", "aplicar mis conocimientos", "adquirir experiencia",
   "formar parte de una empresa", "formar parte de una gran empresa", "empresa lider", "empresa solida", "oportunidad de crecimiento", "aportar mis conocimientos", "superarme", "superacion personal", "seguir aprendiendo", "en constante crecimiento", "dar lo mejor de mi"];
-const PALABRAS_SENSIBLES = ["años de edad", "fecha de nacimiento", "estado civil", "edad", "soltero", "soltera", "casado", "casada", "NSS"];
+const PALABRAS_SENSIBLES = ["años de edad", "fecha de nacimiento", "estado civil", "edad", "soltero", "soltera", "casado", "casada", "NSS", "religión", "religion"];
 // Palabras frecuentes en correos poco profesionales (apodos). Edita la lista libremente.
 const APODOS = ["baby", "bebe", "bby", "nena", "princes", "sexy", "loquit", "crazy", "kitty", "diablit", "chido", "lover", "gamer", "killer", "bichota", "papi", "mami", "bonita", "guapa", "guapo", "swag", "chikit", "chiquit", "muñequit", "pandita", "gatit", "ositobimbo", "rockstar"];
 // Errores frecuentes → corrección
@@ -495,7 +495,7 @@ function analizarSTAR(texto) {
 const INF_ABREV = { q: "que", xq: "porque", pq: "porque", porq: "porque", xk: "porque", pk: "porque", tmb: "también", tb: "también", tmbn: "también", tambn: "también",
   pa: "para", pal: "para el", d: "de", bn: "bien", dnd: "donde", xfa: "por favor", porfa: "por favor", plis: "por favor", pls: "por favor", nd: "nada", ntp: "no te preocupes", tqm: "",
   nose: "no sé", nomas: "solo", nomás: "solo", ps: "", pss: "", ora: "ahora", toy: "estoy", tons: "entonces", ntons: "entonces", vdd: "verdad", info: "información", admin: "Administración", uni: "universidad", prepa: "preparatoria", depa: "departamento", cel: "celular", compu: "computadora", profe: "profesor(a)" };
-const INF_COLOQ = ["wey", "wei", "guey", "güey", "neta", "chido", "chida", "chidos", "chidas", "bro", "compa", "compas", "chamba", "chambear", "chambeando", "padrísimo", "padrisimo", "chale", "ahuevo", "osea", "o sea", "equis", "chafa", "chavo", "chava", "chavos", "morra", "morro", "morros", "talacha", "a todo dar", "machin", "bien perro", "perrón", "perron", "chingon", "chingón", "y pues", "bueno pues", "pues nada", "nmms", "alv", "ntc", "ptm", "tqm", "chévere", "bacán", "nel", "va que va", "sale y vale"];
+const INF_COLOQ = ["un buen de", "un chorro de", "un montón de cosas", "bien padre", "wey", "wei", "guey", "güey", "neta", "chido", "chida", "chidos", "chidas", "bro", "compa", "compas", "chamba", "chambear", "chambeando", "padrísimo", "padrisimo", "chale", "ahuevo", "osea", "o sea", "equis", "chafa", "chavo", "chava", "chavos", "morra", "morro", "morros", "talacha", "a todo dar", "machin", "bien perro", "perrón", "perron", "chingon", "chingón", "y pues", "bueno pues", "pues nada", "nmms", "alv", "ntc", "ptm", "tqm", "chévere", "bacán", "nel", "va que va", "sale y vale"];
 const INF_GROS = ["pedo", "verga", "vergas", "chingar", "chingada", "chingadera", "cabron", "cabrón", "pinche", "puto", "puta", "mames", "mamada", "mamadas", "culero", "pendejo", "pendeja", "pendejada", "joder", "mierda", "carajo", "cagar", "cagada", "hueva", "weva", "flojera", "valer madre", "vale madre", "me vale"];
 const INF_DESINTERES = [/\by ya\s*([,.;]|$)/, /\blo (que|q|k) sea\b/, /\b(que|q|k) paguen bien\b/, /\bpor hacer\b/, /\bpa(ra)? pasar (la|el) (materia|clase|parcial|cuatri)\b/, /\bnomas? pa\b/, /\bpor (pura )?obligacion\b/, /\bme obligaron\b/, /\bpor el dinero\b/, /\bsolo por (la )?(calificacion|calif|materia)\b/, /\blo que caiga\b/, /\bdonde sea\b/, /\bmientras (encuentro|consigo) algo\b/, /\bno me importa\b/, /\bme da igual\b/, /\bni modo\b/];
 const INF_RISA = /\b(ja(ja)+j?|je(je)+j?|ji(ji)+j?|jsjs\w*|xd+|lol|lmao|haha\w*|jaj\w*)\b/i;
@@ -691,7 +691,17 @@ const NOMBRES_ACENTO = { maria: "María", jose: "José", jesus: "Jesús", andres
   gonzalez: "González", rodriguez: "Rodríguez", hernandez: "Hernández", martinez: "Martínez", lopez: "López", perez: "Pérez", sanchez: "Sánchez", gomez: "Gómez", diaz: "Díaz", fernandez: "Fernández",
   garcia: "García", jimenez: "Jiménez", vazquez: "Vázquez", alvarez: "Álvarez", gutierrez: "Gutiérrez", chavez: "Chávez", dominguez: "Domínguez", suarez: "Suárez", ruiz: "Ruiz", munoz: "Muñoz", nunez: "Núñez", ibanez: "Ibáñez", peña: "Peña", pena: "Peña" };
 /* Nombres y apellidos: solo se ajustan mayúsculas, nunca acentos (deben quedar como en el acta de nacimiento) */
-function nombrePropio(s) { return titulo(s); }
+/* Nombre de persona: cada palabra con mayúscula inicial («maria de los angeles PEREZ» → «Maria de los Angeles Perez»);
+   las partículas (de, del, la, los, las, y) van en minúscula. No se agregan ni quitan acentos. */
+function nombrePropio(s) {
+  return String(s || "").replace(/\s+/g, " ").trim().split(" ").map((w, i) => {
+    const l = w.toLocaleLowerCase("es");
+    if (i && ["de", "del", "la", "las", "los", "y", "e", "da", "van", "von"].includes(l)) return l;
+    // Respeta mayúsculas intermedias escritas a propósito («McDonald», «DeLeón»); corrige todo-minúsculas y todo-mayúsculas
+    if (w !== l && w !== w.toLocaleUpperCase("es") && w.charAt(0) === w.charAt(0).toLocaleUpperCase("es")) return w;
+    return l.charAt(0).toLocaleUpperCase("es") + l.slice(1);
+  }).join(" ");
+}
 const IDIOMAS_ACENTO = { ingles: "Inglés", frances: "Francés", aleman: "Alemán", portugues: "Portugués", japones: "Japonés", italiano: "Italiano", chino: "Chino", mandarin: "Mandarín", coreano: "Coreano", maya: "Maya", ruso: "Ruso", arabe: "Árabe", espanol: "Español", "lengua de senas mexicana": "Lengua de Señas Mexicana", lsm: "Lengua de Señas Mexicana" };
 const idiomaPropio = s => IDIOMAS_ACENTO[norm(s).trim()] || titulo(s);
 /* Objetivo vago («lo que sea», «de todo»…) */
