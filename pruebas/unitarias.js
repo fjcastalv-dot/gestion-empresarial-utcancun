@@ -90,6 +90,10 @@ caso("correo", "correo poco profesional", !!R.correoPocoProfesional("elkevinxd69
 caso("correo", "correo con nombre es profesional", !!R.correoPocoProfesional("kevin.perez@gmail.com"), false);
 caso("enlace", "LinkedIn sin https", R.normalizarLink("linkedin.com/in/valeria-gomez"), "https://linkedin.com/in/valeria-gomez");
 
+caso("empresa", "«Sectur» → «SECTUR»", R.titulo("Sectur"), "SECTUR");
+caso("empresa", "«sedetus quintana roo» → siglas en mayúsculas", R.titulo("sedetus quintana roo"), "SEDETUS Quintana Roo");
+caso("empresa", "«hotel riu palace» → mayúscula inicial", R.titulo("hotel riu palace"), "Hotel Riu Palace");
+
 /* ---------- 5. Datos personales sensibles ---------- */
 [["CURP: GOPV990101MQRRRL09", true], ["Estado civil: soltera", true], ["Edad: 23 años", true], ["Fecha de nacimiento: 01/01/1999", true], ["NSS 12345678901", true],
  ["Religión: católica", true], ["Apoyé a la dirección general", false], ["23 años de experiencia del hotel", false], ["Atendí a 30 clientes al día", false]
@@ -124,6 +128,9 @@ caso("actividades", "con «…» se pide completar", R.coachLinea("Elaboré … 
 ].forEach(([r, i]) => caso("requisitos", `idioma de «${r}»`, R.idiomaReq(r), i));
 caso("requisitos", "habilidad blanda demostrada cubre el requisito", R.cubreReq("Atendí huéspedes", "Actitud de servicio y trato amable con el cliente", { blandas: [{ h: "Servicio al cliente", ej: "En mi estadía un huésped se quejó, le busqué otra habitación en 10 minutos y nos dejó 5 estrellas" }] }), 1);
 caso("requisitos", "Excel en el CV cubre «Manejo de Excel»", R.cubreReq("Ofimática: Excel, Word", "Manejo de Excel intermedio"), 1);
+
+caso("huecos", "más de un año sin actividad entre trabajos", R.huecos("Cajera · Oxxo · 01/2019 – 03/2020\nRecepcionista · Hotel · 09/2021 – Actualidad"), [{ desde: "03/2020", hasta: "09/2021" }]);
+caso("huecos", "trabajos seguidos no dan aviso", R.huecos("A · 01/2022 – 06/2023\nB · 08/2023 – Actualidad"), []);
 
 /* ---------- 9. Marca de agua y rescate de CV ---------- */
 caso("marca", "detecta la marca de Carlos", R.esDeCarlos("Ana López\n...\ncvutc·carlosveraza"), true);

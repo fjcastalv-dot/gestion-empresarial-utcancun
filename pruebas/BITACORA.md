@@ -19,6 +19,15 @@ Gravedad: 🔴 se pierde información, no se puede avanzar o la calificación sa
 - 🟢 (18) Encabezado y pie de Carlos más compactos en celular (aviso beta y aviso de datos en versión corta).
 - 🟢 (24) En celular, al agregar una herramienta, la lista de seleccionadas se acomoda a la vista.
 
-## Pendientes (segunda vuelta, menores 19-27)
-- 19 Saludos repetidos · 20 Progreso que no cuadra · 21 «¿qué hacías?» en trabajo actual (revisar en pasos sueltos) · 22 Siglas con el listado de 890 empresas
-- 23 Mensajes contradictorios · 25 Orden de mensajes al borrar datos · 26 Consejo de trabajo en equipo vs. ejemplo · 27 Límite de experiencias y periodos sin trabajo
+## Fase 2 · área 4: mensajes y menores (16-12-2026) — corregidos
+- 🟡 (23) El «Match con la vacante» de un archivo subido no medía igual que la calificación: marcaba 🟡 una licenciatura que sí aparecía. Ahora usa el mismo criterio por tipo de requisito; disponibilidad, residencia o licencia aparecen como 💬 «se confirma en la entrevista» y no cuentan en el porcentaje.
+- 🟢 (19) Mensajes repetidos: «¡Empecemos!» dos veces seguidas, «Ahora cuéntame qué hacías…» justo antes de la misma pregunta, y «Anotado ✅ Si te lo preguntan…» en cada condición.
+- 🟢 (20) El progreso decía «2 de 9 · 13%». Ahora «1 de 8 listas · 13%»: ambos cuentan lo mismo.
+- 🟢 (22) Siglas: SECTUR, SEDETUS, SEMARNAT, CONAGUA y otras dependencias, y las empresas vinculadas con nombre de 2 o 3 letras (ABC, PCA…), se escriben en mayúsculas.
+- 🟢 (25) Al borrar los datos, primero aparece «Listo, borré todo» y luego la bienvenida, en orden.
+- 🟢 (26) La guía de trabajo en equipo sugería «Colaboré» y «Apoyé», que Carlos mismo marca como débiles. Ahora sugiere «Coordiné», «Organicé», «Repartí», «Acordé».
+- 🟢 (27) Máximo 5 experiencias (con aviso amable) y consejo, sin restar puntos, cuando hay más de un año sin actividad entre trabajos.
+- (21) «¿qué hacías?» en el trabajo actual ya estaba corregido en las fichas.
+
+## Pendientes
+- Ninguno de la lista original. Siguiente: Fase 3 (prueba con estudiantes reales).

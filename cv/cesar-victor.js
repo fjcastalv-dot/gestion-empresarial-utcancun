@@ -8,6 +8,8 @@
 (function () {
 "use strict";
 const R = window.CV_REGLAS, DX = window.CV_DOCX;
+// Empresas vinculadas con nombre corto tipo sigla («ABC», «PCA», «GEM»): se escriben en mayúsculas como en el listado
+try { if (typeof EMPRESAS !== "undefined") EMPRESAS.forEach(x => { const n = String(x.n || "").trim(); if (/^[A-ZÑ]{2,3}$/.test(n) && !R.SIGLAS.includes(n.toLowerCase())) R.SIGLAS.push(n.toLowerCase()); }); } catch (_) {}
 if (!R || !DX) return;
 const CFG = R.CV_CONFIG, GUIA = R.BLANDAS_GUIA;
 const e = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -198,7 +200,8 @@ function progreso(bloque) {
   // El porcentaje cuenta las secciones ya terminadas (la actual aún no); «Tu CV» es el 100 %
   const i = Math.max(0, L.indexOf(bloque)), p = bloque === L[L.length - 1] ? 100 : Math.round((i / (L.length - 1)) * 100);
   PCT = p;
-  $("cvBlock").textContent = `${ICONO_BLOQUE[bloque] || ""} ${bloque} · ${i + 1} de ${L.length}`; $("cvPct").textContent = p + "%";
+  // «2 de 8 listas» y el porcentaje cuentan lo mismo: las secciones terminadas
+  $("cvBlock").textContent = `${ICONO_BLOQUE[bloque] || ""} ${bloque} · ${i} de ${L.length - 1} listas`; $("cvPct").textContent = p + "%";
   $("cvSteps").innerHTML = L.map((b, k) => `<li class="${k < i ? "done" : k === i ? "cur" : ""}" title="${e(b)}">${k < i ? "✓" : ICONO_BLOQUE[b]}</li>`).join("");
   $("cvBar").style.setProperty("--p", p + "%"); $("cvBarWrap").setAttribute("aria-valuenow", p);
   // Columna lateral (solo se ve en computadora): avance por secciones con nombre
@@ -623,11 +626,12 @@ function aprendiste() {
 /* Bloque «Match con la vacante» */
 function matchHTML(m, pdf = false) {
   if (!m) return "";
-  const ic = { si: "✅", poco: "🟡", no: "⏳" };
-  const faltan = m.items.filter(i => i.estado === "no");
-  const total = m.items.length, cub = m.items.reduce((a, i) => a + (i.estado === "si" ? 1 : i.estado === "poco" ? .5 : 0), 0);
+  const ic = { si: "✅", poco: "🟡", no: "⏳", entrevista: "💬" };
+  const faltan = m.items.filter(i => i.estado === "no"), medibles = m.items.filter(i => i.estado !== "entrevista");
+  const total = medibles.length, cub = medibles.reduce((a, i) => a + (i.estado === "si" ? 1 : i.estado === "poco" ? .5 : 0), 0);
   return `<b>🎯 Match con la vacante</b>${total ? `<div class="cv-mbar"><i style="--p:${Math.round(cub / total * 100)}%"></i><span>${Math.round(cub / total * 100)}% de los requisitos</span></div>` : ""}
     <ul class="cv-match">${m.items.map(i => `<li>${ic[i.estado]} ${e(i.req)}${i.tipo === "deseable" ? ' <span class="muted">(deseable)</span>' : ""}</li>`).join("")}</ul>
+    ${m.items.some(i => i.estado === "entrevista") ? `<p class="muted" style="font-size:.84rem;margin-top:4px">💬 Disponibilidad, residencia y similares no se leen en un CV: se confirman en la entrevista.</p>` : ""}
     ${faltan.length ? `<p style="margin-top:6px">Para lo que aún no cubres: busca un curso gratuito, practícalo en un proyecto o menciona en la entrevista que estás aprendiendo.${porQue("todaviaNo")}</p>` : ""}
     ${m.pct !== null ? `<p style="margin-top:6px">Palabras clave de la vacante en tu CV: <b>${m.pct}%</b>${porQue("palabrasClave")}</p>${m.palabras.some(p => !p.ok) ? `<p class="muted" style="font-size:.84rem">No aparecen: ${e(m.palabras.filter(p => !p.ok).map(p => p.k).join(", "))}.</p>` : ""}` : ""}
     ${pdf && (faltan.length || m.palabras.some(p => !p.ok)) ? `<p class="muted" style="font-size:.84rem;margin-top:4px">Agrégalos solo si de verdad los tienes.</p>` : ""}`;
@@ -1103,7 +1107,7 @@ function revisaCorreo(f, name) {
 /* ---- Ficha 1 · Tus datos (nombre, situación y contacto) ---- */
 STEPS.f_datos = { bloque: "Sobre ti", run() {
   const c = S.cv, nuevo = !c.nombreCompleto;
-  bot(nuevo ? `¡Empecemos${S.nombre ? ", " + e(S.nombre) : ""}! 👋 Primero tus datos básicos. Llénalos aquí y yo reviso que todo quede bien.` : `Aquí están tus datos, ${nom()} 👋 Cambia lo que necesites.`);
+  bot(nuevo ? `Primero tus datos básicos${S.nombre ? ", " + e(S.nombre) : ""} 👋 Llénalos aquí y yo reviso que todo quede bien.` : `Aquí están tus datos, ${nom()} 👋 Cambia lo que necesites.`);
   const IC = { "Estudiante": "📚", "En estadía": "🏢", "Egresado(a) reciente": "🎓", "Con experiencia laboral": "💼" };
   const f = formulario(
     campo("Nombre completo", inTxt("nombre", c.nombreCompleto || S.nombre, { ph: "Nombre(s) y apellidos", ac: "name" }), "Tal como quieres que aparezca en tu CV.") +
@@ -1251,8 +1255,8 @@ STEPS.f_exp = { bloque: "Experiencia", run(i) {
     if (!S.cv.genero) S.cv.genero = generoDe(puesto);
     S.cv.sinExp = false;
     S.eco = `${x.puesto} · ${empresa}`;
-    if (esEst && vez("estadia")) { S.flash = "¡Tu estadía cuenta como experiencia real! 💼 Ahora cuéntame qué hacías ahí."; S.flashMood = "fiesta"; }
-    else listo(`Ahora cuéntame qué ${act ? "haces" : "hacías"} en ${e(empresa)}.`);
+    if (esEst && vez("estadia")) { S.flash = "¡Tu estadía cuenta como experiencia real! 💼"; S.flashMood = "fiesta"; }
+    else listo("Los datos del puesto quedaron guardados.");
     go("b3_acts:" + i);
   } });
   vivoCiudad(f, "ciudad");
@@ -1406,7 +1410,7 @@ STEPS.req = { bloque: "Requisitos", run(i) {
     if (a !== "no") R.herramientasEn(r).forEach(h => { if (!S.cv.skills.some(x => R.norm(x) === R.norm(h))) S.cv.skills.push(h); });
     // Idioma: no se pregunta dónde se aprendió; se pide el nivel y va directo a la sección de Idiomas (la certificación se pide más adelante)
     if (a !== "no" && idi) return go("req_idioma:" + i);
-    if (a !== "no" && k === "condicion") { S.flash = "Anotado ✅ Si te lo preguntan en la entrevista, confírmalo con seguridad."; S.flashMood = "feliz"; return sig(); }
+    if (a !== "no" && k === "condicion") { S.flash = vez("condicion") ? "Anotado ✅ Si te lo preguntan en la entrevista, confírmalo con seguridad." : "Anotado ✅"; S.flashMood = "feliz"; return sig(); }
     if (a === "no") { leccion("todaviaNo");
       S.flash = tipo !== "deseable"
         ? `¡Gracias por tu honestidad! 🙏 Ojo: la empresa marca <b>${e(R.recorta(R.limpiaReq(r), 60))}</b> como <b>indispensable</b>. Puedes postularte de todos modos, pero ten presente que es probable que lo pregunten o que lo usen para filtrar. No lo pondremos en tu CV y al final te doy ideas para prepararte.${porQue("todaviaNo")}`
@@ -1450,7 +1454,7 @@ STEPS.b3_intro = { bloque: "Experiencia", run() {
   const xs = S.cv.experiencias.filter(x => x.puesto);
   S.cv.experiencias = xs;
   listaEditable(xs, x => `${R.esEstadia(x) ? "🎓 Estadía · " : ""}${x.puesto} · ${x.empresa}`, i => go("f_exp:" + i), i => { xs.splice(i, 1); pintar(); });
-  botones(xs.length ? [["Agregar otra experiencia", "add"], ["Continuar", "sig"]] : [["Agregar experiencia", "add"], ["No tengo experiencia", "no"]], (o, t) => {
+  botones(xs.length >= 5 ? [["Continuar", "sig"]] : xs.length ? [["Agregar otra experiencia", "add"], ["Continuar", "sig"]] : [["Agregar experiencia", "add"], ["No tengo experiencia", "no"]], (o, t) => {
     if (o === "add") { S.cv.sinExp = false; go("f_exp:" + xs.length); }
     if (o === "sig") go("b4_si");
     if (o === "no") { S.cv.sinExp = true; S.eco = t; S.flash = "¡No pasa nada! Vamos a destacar tus proyectos, tus habilidades y tu formación, que también dicen mucho de ti. 🙌"; S.flashMood = "feliz"; go("b4_si"); }
@@ -1520,6 +1524,8 @@ STEPS.b3_acts = { bloque: "Experiencia", run(i) {
     const d = ls.filter(R.tieneDato).length;
     S.eco = ls.length + (ls.length === 1 ? " actividad" : " actividades") + (x.tools.length ? ` · ${x.tools.join(", ")}` : "");
     if (d === ls.length && ls.length > 1) S.flash = "¡Todas tus actividades tienen datos concretos! Eso convence a cualquier reclutador. 📈";
+    // Máximo 5 experiencias: con más, el CV no cabe en una o dos páginas y el reclutador se pierde lo importante
+    if (S.cv.experiencias.filter(o => o.puesto).length >= 5 && !S.editSolo) { S.flash = "¡Ya tienes 5 experiencias! 💼 Con eso tu CV está completo; si quieres cambiar alguna, lo haces desde la vista previa."; S.flashMood = "feliz"; return go("b4_si"); }
     go("b3_otra:" + i);
   } });
   coachActividades(f.elements.v, { maxLineas: 5, actual: x.actual });
@@ -1543,6 +1549,7 @@ STEPS.b3_tools = { bloque: "Experiencia", run(i) {
 } };
 STEPS.b3_otra = { bloque: "Experiencia", run(i) {
   const n = S.cv.experiencias.filter(x => x.puesto).length;
+  // Máximo 5: con más, el CV no cabe en una o dos páginas y el reclutador se pierde lo importante
   bot(n >= 3 ? "¿Tienes otra experiencia? Con 3 o 4 basta para que tu CV quepa en una página." : "¿Tienes otra experiencia?");
   botones([["Sí", "si"], ["No", "no"]], (o, t) => { S.eco = t; go(o === "si" ? "f_exp:" + n : "b4_si"); });
   ctl.appendChild(navegacion());
@@ -1923,7 +1930,7 @@ STEPS.rev_pdf = { bloque: "Tu archivo", run() {
       const modelo = R.modeloDesdePDF({ ...pdf, situacion: S.final ? (S.cv.situacion || S.sitRev) : S.sitRev, vacante: vac() });
       const res = R.evaluarCV(modelo);
       S.revCarlos = deCarlos; S.revImport = S.final ? null : R.importarCV(modelo, CFG.carreras);
-      if (vac()) res.match = R.matchVacante(vac(), { texto: pdf.texto });
+      if (vac()) res.match = R.matchVacante(vac(), { texto: pdf.texto, modelo });
       res.mejoras.forEach(m => m.clave && leccion(m.clave));
       S.res = res; S.eco = file.name; go("rev_res");
     } catch (er) {
@@ -2021,7 +2028,7 @@ function pedirBorrar() {
   gen++; animar = false; msgs.innerHTML = ""; ctl.innerHTML = ""; dock.innerHTML = ""; ctl.classList.remove("wait"); dock.classList.remove("wait"); $("cvProg").hidden = true;
   bot("¿Seguro que quieres borrar tus datos? Se eliminará tu avance y tu CV guardados en este dispositivo. (El archivo que ya descargaste no se borra).", "", "wow");
   botones([["Sí, borrar mis datos", "si"], ["Cancelar", "no"]], o => {
-    if (o === "si") { borrarTodo(); S = nuevo(); S.vistos = {}; ultimo = ""; pintar(); bot("Listo, borré todo. 🧹 ¡Aquí estaré cuando me necesites!"); }
+    if (o === "si") { borrarTodo(); S = nuevo(); S.vistos = {}; ultimo = ""; S.flash = "Listo, borré todo. 🧹 ¡Aquí estaré cuando me necesites!"; S.flashMood = "feliz"; pintar(); }
     else { ultimo = S.step; pintar(); }
   });
 }

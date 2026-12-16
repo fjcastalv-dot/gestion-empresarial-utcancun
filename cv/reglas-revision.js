@@ -98,7 +98,7 @@ const CV_CONFIG = {
   },
 
   maxBlandas: 4,
-  verbos: ["Coordiné", "Gestioné", "Diseñé", "Elaboré", "Implementé", "Atendí", "Organicé", "Analicé", "Reduje", "Aumenté", "Capacité", "Negocié", "Lancé", "Presenté", "Vendí", "Apoyé"],
+  verbos: ["Coordiné", "Gestioné", "Diseñé", "Elaboré", "Implementé", "Atendí", "Organicé", "Analicé", "Reduje", "Aumenté", "Capacité", "Negocié", "Lancé", "Presenté", "Vendí", "Resolví"],
   contacto: { correo: "bolsadetrabajo@utcancun.edu.mx", telefono: "(998) 881 1900 ext. 1151" },
   storageKey: "cesarVictorCV",
   maxPdfMB: 5
@@ -114,7 +114,7 @@ const BLANDAS_GUIA = {
   "Comunicación": { icono: "🗣️", pregunta: "¿A quién le explicaste, presentaste o escribiste algo, y qué pasó después?", verbos: ["Presenté", "Expliqué", "Expuse", "Redacté"],
     resultado: "¿Te entendieron, aprobaron tu propuesta o tomaron una decisión gracias a eso?", pistas: ["present", "expus", "expli", "redact", "comuniq", "habl", "public", "audiencia", "reunion", "capacit", "correo", "informe", "docente", "jurado", "asistentes"],
     foco: "a quién le comunicaste algo y qué se logró", entrevista: "Cuéntame de una vez en que tuviste que explicar algo difícil." },
-  "Trabajo en equipo": { icono: "🤝", pregunta: "¿Con cuántas personas trabajaste, cuál fue tu parte y qué lograron juntos?", verbos: ["Coordiné", "Colaboré", "Apoyé", "Organicé"],
+  "Trabajo en equipo": { icono: "🤝", pregunta: "¿Con cuántas personas trabajaste, cuál fue tu parte y qué lograron juntos?", verbos: ["Coordiné", "Organicé", "Repartí", "Acordé"],
     resultado: "¿Qué lograron juntos? ¿Terminaron a tiempo, ganaron, vendieron?", pistas: ["equipo", "compan", "junto", "colabor", "grupo", "personas", "integrantes", "area", "departamento", "brigada"],
     foco: "con quiénes trabajaste y cuál fue tu parte", entrevista: "Háblame de un trabajo en equipo y de un desacuerdo que hayan resuelto." },
   "Liderazgo": { icono: "🧭", pregunta: "¿A cuántas personas guiaste y qué lograron bajo tu coordinación?", verbos: ["Dirigí", "Coordiné", "Organicé", "Guie"],
@@ -735,7 +735,7 @@ const idiomaPropio = s => IDIOMAS_ACENTO[norm(s).trim()] || titulo(s);
 const OBJ_VAGO = /\b(lo que sea|lo que haya|cualquier( cosa| puesto| trabajo| area)?|de todo|no se|no lo se|algo de|ninguno|nada|lo que salga|donde sea|el que sea)\b/;
 const objetivoVago = s => /^\s*x\s*$/i.test(s) || OBJ_VAGO.test(norm(formalizar(s))) || INF_DESINTERES.some(rx => rx.test(norm(s))) || words(s).length < 1;
 const LUGARES = { "q.roo": "Q. Roo", "q.r.": "Q. Roo", "q. r.": "Q. Roo", cancun: "Cancún", merida: "Mérida", mexico: "México", "playa del carmen": "Playa del Carmen", "q. roo": "Q. Roo", "q roo": "Q. Roo", qroo: "Q. Roo", "quintana roo": "Quintana Roo", yucatan: "Yucatán", "ciudad de mexico": "Ciudad de México", cdmx: "CDMX", tulum: "Tulum", "isla mujeres": "Isla Mujeres", cozumel: "Cozumel", chetumal: "Chetumal", "puerto morelos": "Puerto Morelos" };
-const SIGLAS = ["oxxo", "imss", "issste", "sat", "cfe", "pemex", "inegi", "ado", "dhl", "ups", "kfc", "bbva", "hsbc", "ihg", "rh", "ti", "ut", "uqroo", "unam", "ipn", "sep", "seq", "conalep", "cecyte", "cbtis", "cetis", "dif", "fonatur", "profeco", "infonavit", "fovissste", "coparmex", "canaco", "canirac", "asur", "cdmx", "tsu", "pyme", "pymes", "ong", "iva", "isr", "erp", "crm", "seo", "sem", "kpi", "kpis", "nom"];
+const SIGLAS = ["sectur", "sedetus", "sedetur", "semarnat", "conagua", "sedena", "semar", "capa", "implan", "fiscalia", "upqroo", "uvm", "unid", "itcancun", "conanp", "profepa", "cofepris", "sct", "sict", "inm", "sre", "stps", "oxxo", "imss", "issste", "sat", "cfe", "pemex", "inegi", "ado", "dhl", "ups", "kfc", "bbva", "hsbc", "ihg", "rh", "ti", "ut", "uqroo", "unam", "ipn", "sep", "seq", "conalep", "cecyte", "cbtis", "cetis", "dif", "fonatur", "profeco", "infonavit", "fovissste", "coparmex", "canaco", "canirac", "asur", "cdmx", "tsu", "pyme", "pymes", "ong", "iva", "isr", "erp", "crm", "seo", "sem", "kpi", "kpis", "nom"];
 function titulo(s, { lugares = false } = {}) {
   let t = String(s || "").replace(/\s+/g, " ").trim();
   if (!t) return t;
@@ -996,6 +996,9 @@ function evaluarCV(m) {
   add("Forma", "contacto", 3, typo ? 0 : (c.correo ? 1 : 0) + (c.tel ? 1 : 0) + (c.correo && !correoPocoProfesional(c.correo) ? 1 : 0),
     typo ? `Tu correo parece tener un error: «${c.correo}». ¿Es «${typo}»? Si está mal, las empresas no podrán responderte.` : !c.correo || !c.tel ? `No encontré tu ${!c.correo && !c.tel ? "correo ni tu teléfono" : !c.correo ? "correo" : "teléfono de 10 dígitos"}. ¡Sin eso no pueden contactarte!` : `Tu correo «${c.correo}» se ve poco profesional. Crea uno gratis con tu nombre (por ejemplo, nombre.apellido@gmail.com): es lo primero que ve la empresa.`, "Tus datos de contacto están completos y se ven profesionales.", { danger: !c.correo || !c.tel || !!typo || correoPocoProfesional(c.correo), clave: !c.correo || !c.tel ? "contacto" : "correo" });
   if (!joven && !c.link) add("Forma", "link", 1, .5, "Opcional: un enlace a LinkedIn o portafolio ayuda a que conozcan más de ti.", "", { opcional: true });
+  // Periodo largo sin actividad: solo un consejo (no resta puntos)
+  const hu = huecos(m.texto || "");
+  if (hu.length) its.push({ grupo: "Coherencia", zona: "", max: 0, pts: 0, ok: false, opcional: true, clave: "huecos", msg: `Entre ${hu[0].desde} y ${hu[0].hasta} no aparece actividad. No es un problema: si te lo preguntan, cuéntalo con naturalidad (estudios, familia, un emprendimiento) o agrega un curso o proyecto de ese periodo.` });
   const pag = m.paginas || 1, d = m.diseno || {};
   add("Forma", "", 3, (d.imagenes || d.columnas ? 1.5 : 3) - (pag > 2 ? 1.5 : pag > 1 && joven ? .75 : 0),
     d.imagenes || d.columnas ? "Tu CV parece tener columnas, tablas o imágenes. Los sistemas de las empresas leen mejor un diseño de una sola columna." : pag > 2 ? "Tu CV pasa de 2 páginas; recórtalo." : "Intenta dejarlo en 1 página: deja lo más fuerte.", "Diseño de una sola columna y buena extensión.", { clave: d.imagenes || d.columnas ? "diseno" : "extension" });
@@ -1229,6 +1232,16 @@ function mesesExperiencia(texto) {
   });
   return meses.size;
 }
+/* Periodos de más de un año sin actividad entre experiencias (incluye estadías). Devuelve [{ desde, hasta }] en «mm/aaaa» */
+function huecos(texto) {
+  const RX = /(\d{1,2})\/((?:19|20)\d{2})\s*[–—-]\s*(?:(\d{1,2})\/((?:19|20)\d{2})|actual(?:idad)?|presente|a la fecha)/gi, hoy = new Date(), rs = [];
+  for (const m of String(texto || "").matchAll(RX)) rs.push([+m[2] * 12 + (+m[1] - 1), m[4] ? +m[4] * 12 + (+m[3] - 1) : hoy.getFullYear() * 12 + hoy.getMonth()]);
+  rs.sort((x, y) => x[0] - y[0]);
+  const out = [], f = k => `${String(k % 12 + 1).padStart(2, "0")}/${Math.floor(k / 12)}`;
+  let fin = rs.length ? rs[0][1] : 0;
+  for (const [a, b] of rs.slice(1)) { if (a - fin > 12) out.push({ desde: f(fin), hasta: f(a) }); fin = Math.max(fin, b); }
+  return out;
+}
 /* ¿Qué tanto cubre el CV un requisito? 1, .5, 0, o null si no se puede saber leyendo un CV */
 function cubreReq(texto, r, m = {}) {
   const tipo = tipoReq(r), n = norm(texto);
@@ -1276,12 +1289,13 @@ function cobertura(texto, termino) {
   return r >= .67 ? 1 : r >= .3 ? .5 : 0;
 }
 const contiene = (texto, termino) => cobertura(texto, termino) === 1;
-function matchVacante(v, { texto = "", respuestas = null } = {}) {
+function matchVacante(v, { texto = "", respuestas = null, modelo = null } = {}) {
   const reqs = [...(v.obligatorios || []).map(r => ({ r, tipo: "obligatorio" })), ...(v.deseables || []).map(r => ({ r, tipo: "deseable" }))];
   const items = reqs.map(({ r, tipo }) => {
     let estado;
     if (respuestas) { const a = respuestas[r]; estado = a === "si" ? "si" : a === "poco" ? "poco" : "no"; }
-    else { const c = cobertura(texto, r); estado = c === 1 ? "si" : c ? "poco" : "no"; }
+    // En un archivo se mide igual que en la calificación (según el tipo de requisito); las condiciones (horario, residencia…) se confirman en la entrevista
+    else { const c = cubreReq(texto, r, modelo || {}); estado = c === null ? "entrevista" : c >= 1 ? "si" : c > 0 ? "poco" : "no"; }
     return { req: limpiaReq(r), tipo, estado };
   });
   const kws = v.palabrasClave || [];
@@ -1291,5 +1305,5 @@ function matchVacante(v, { texto = "", respuestas = null } = {}) {
 
 window.CV_REGLAS = { recorta, nombrePropio, idiomaPropio, objetivoVago, evaluarCV, modeloDesdePDF, bandaCV, BLANDAS_SINONIMOS, acentos, corregirAcentos, incompleta, BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
   norm, words, datosSensibles, pareceDireccion, correoPocoProfesional, alertasLinea, cambiarInicio,
-  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca, herramientasEn, primeraPersona, ciudadEstado, ortoTitulo, ortoLista, sinVineta, lineas, idiomaReq, MARCA_CARLOS, esDeCarlos, sinMarca, importarCV };
+  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca, herramientasEn, primeraPersona, ciudadEstado, ortoTitulo, ortoLista, sinVineta, lineas, idiomaReq, huecos, MARCA_CARLOS, esDeCarlos, sinMarca, importarCV };
 })();

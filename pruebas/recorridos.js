@@ -95,6 +95,12 @@ const P = {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: PER === 'p1' ? { width: 390, height: 844 } : { width: 1366, height: 768 }, deviceScaleFactor: 1, acceptDownloads: true, isMobile: PER === 'p1', hasTouch: PER === 'p1' });
   const p = await ctx.newPage();
+  // Con CV_DIALOGO=1 se guarda todo lo que dice Carlos, paso por paso (para revisar mensajes repetidos o contradictorios)
+  if (process.env.CV_DIALOGO) await p.addInitScript(() => { setInterval(() => {
+      const st = (JSON.parse(localStorage.getItem('cesarVictorCV') || '{}').step) || '', ms = [...document.querySelectorAll('#cvMsgs .cv-msg')].map(n => (n.classList.contains('me') ? 'TÚ: ' : '') + n.innerText.replace(/\s+/g, ' ').trim()).filter(Boolean);
+      const d = JSON.parse(sessionStorage.getItem('dlg') || '[]'), u = d[d.length - 1];
+      if (u && u.st === st) u.ms = ms; else d.push({ st, ms });
+      sessionStorage.setItem('dlg', JSON.stringify(d)); }, 250); });
   p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   const W = ms => p.waitForTimeout(ms);
   const listo = async () => { await p.waitForSelector('#cvCtl:not(.wait)', { timeout: 15000 }); await W(250); };
@@ -242,6 +248,7 @@ const P = {
   if (MODO === 'crear') { nota(`[CIERRE] ${await p.$eval('#cvMsgs', x => x.innerText.replace(/\n+/g, ' | ').slice(0, 300))}`); }
   nota(`[ánimos] ${await p.$$eval('#cvMsgs .cheer', xs => xs.map(x => x.innerText.trim()).join(' | ')).catch(() => '')}`);
   await p.screenshot({ path: `${OUT}/${PER}_${MODO}_fin.png` });
+  if (process.env.CV_DIALOGO) { const d = await p.evaluate(() => sessionStorage.getItem('dlg') || '[]').catch(() => '[]'); require('fs').writeFileSync(`${OUT}/${PER}_${MODO}_dialogo.txt`, JSON.parse(d).map(x => `## ${x.st}\n` + x.ms.map(m => '  ' + m).join('\n')).join('\n')); }
   console.log(`===== ${PER} · ${MODO} · pasos ${i}`); log.forEach(l => console.log('· ' + l)); console.log('JS errors:', errs);
   await b.close();
 })();
