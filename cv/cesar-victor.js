@@ -138,7 +138,8 @@ function cvVivo() {
   const box = $("cvLive"); if (!box) return;
   const ver = panel.classList.contains("cv-full") && S.modo !== "revisar" && !!(S.cv && (S.cv.nombreCompleto || S.cv.carrera)) && !["inicio", "menu", "reanudar"].includes(base(S.step || ""));
   box.hidden = !ver; panel.classList.toggle("con-vivo", ver);
-  const fl = $("cvFloat"), flOn = !panel.hidden && !ver && flotante.abierto && S.modo !== "revisar";
+  // En celular no hay ventana minimizada: o se ve el CV o se cierra (se abre de nuevo con «Ver progreso en tiempo real»)
+  const fl = $("cvFloat"), flOn = !panel.hidden && !ver && flotante.abierto && S.modo !== "revisar" && !(innerWidth <= 560 && flotante.min);
   fl.hidden = !flOn;
   const html = () => { try { return window.CV_DOCX ? `<div class="cv-preview">${window.CV_DOCX.vistaPrevia(S.cv, vac())}</div>` : ""; } catch (_) { return ""; } };
   if (ver) $("cvLiveDoc").innerHTML = html();

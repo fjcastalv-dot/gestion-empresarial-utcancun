@@ -542,3 +542,4 @@
 @media (max-width:560px){.cv-float{left:8px;right:8px;bottom:8px;width:auto;height:62dvh}.cv-float.max{height:calc(100dvh - 16px)}.cv-float.min{left:auto;right:8px}}
 @media (min-width:561px){.cv-float-top{cursor:grab;touch-action:none;user-select:none}.cv-float-top button{cursor:pointer}}
 @media (max-width:560px){.cv-head .cv-fullbtn{display:none}}
+@media (max-width:560px){.cv-float [data-fl="min"]{display:none}}
