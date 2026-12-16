@@ -518,3 +518,27 @@
   .cv-live-doc{overflow:auto;padding:18px;flex:1;min-height:0}
   .cv-live-doc .cv-preview{font-size:.86rem}
 }
+
+/* ---------- CV en tiempo real: liga bajo el progreso y ventana flotante ---------- */
+.cv-ver-vivo{display:inline-flex;align-items:center;gap:4px;margin-top:10px;font-size:.84rem;font-weight:700;color:var(--green-ink)}
+#cvProgVivo{margin-top:2px}#cvProgVivo .cv-ver-vivo{margin-top:4px;font-size:.8rem}
+.cv-float{position:fixed;left:max(16px,env(safe-area-inset-left,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:85;
+  width:min(420px,calc(100vw - 32px));height:min(560px,calc(100dvh - 120px));display:flex;flex-direction:column;
+  background:#EEF2F6;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 24px 60px -18px rgba(26,38,64,.55);animation:cvIn .35s var(--ease)}
+.cv-float[hidden]{display:none}
+.cv-float.max{width:min(720px,calc(100vw - 32px));height:calc(100dvh - 32px)}
+.cv-float.min{height:auto;width:auto;min-width:250px}
+.cv-float.min .cv-float-doc{display:none}
+.cv-float.min .cv-float-top{cursor:pointer}
+.cv-float-top{display:flex;align-items:center;gap:6px;padding:9px 10px 9px 16px;color:#fff;background:linear-gradient(135deg,var(--navy),var(--navy-2,#24334F))}
+.cv-float-top b{font-size:.92rem}
+.cv-float-top .grow{flex:1}
+.cv-float-top button{width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:.95rem;font-weight:700;cursor:pointer;display:grid;place-items:center}
+.cv-float-top button:hover{background:rgba(255,255,255,.26)}
+.cv-float-top button[hidden]{display:none}
+.cv-float-doc{flex:1;min-height:0;overflow:auto;padding:16px}
+.cv-float-doc .cv-preview{font-size:.82rem}
+.cv-float-vacio{color:var(--muted);text-align:center;margin-top:30px}
+@media (max-width:560px){.cv-float{left:8px;right:8px;bottom:8px;width:auto;height:62dvh}.cv-float.max{height:calc(100dvh - 16px)}.cv-float.min{left:auto;right:8px}}
+@media (min-width:561px){.cv-float-top{cursor:grab;touch-action:none;user-select:none}.cv-float-top button{cursor:pointer}}
+@media (max-width:560px){.cv-head .cv-fullbtn{display:none}}

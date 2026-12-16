@@ -99,13 +99,21 @@ document.body.insertAdjacentHTML("beforeend", `
   <aside class="cv-side" id="cvSide" aria-hidden="true">${avatar("saluda", "side")}<p class="cv-side-dice" id="cvSideDice">¡Hola! Estoy para ayudarte.</p><div id="cvSideProg"></div></aside>
   <div class="cv-prog" id="cvProg"><div class="lbl"><span id="cvBlock"></span><span id="cvPct"></span></div>
     <ol class="cv-steps" id="cvSteps" aria-hidden="true"></ol>
-    <div class="bar" role="progressbar" aria-labelledby="cvBlock" aria-valuemin="0" aria-valuemax="100" id="cvBarWrap"><i id="cvBar"></i></div></div>
+    <div class="bar" role="progressbar" aria-labelledby="cvBlock" aria-valuemin="0" aria-valuemax="100" id="cvBarWrap"><i id="cvBar"></i></div>
+    <div id="cvProgVivo" hidden><button class="cv-link cv-ver-vivo" type="button" data-vivo>👁️ Ver progreso en tiempo real</button></div></div>
   <div class="cv-body" id="cvBody"><div class="cv-msgs" id="cvMsgs" role="log" aria-live="polite" aria-relevant="additions text"></div><div id="cvCtl" class="cv-ctl"></div></div>
   <div class="cv-dock" id="cvDock"></div>
   <aside class="cv-live" id="cvLive" aria-label="Tu CV en vivo" hidden><div class="cv-live-top"><b>📄 Tu CV en vivo</b><small>Se actualiza con cada respuesta</small></div><div class="cv-live-doc" id="cvLiveDoc"></div></aside>
   <div class="cv-foot"><p class="cv-legal">🔒 Tus datos se quedan solo en este dispositivo (si es compartido, bórralos al terminar).
     <a href="#privacidad" data-cv-priv>Aviso de privacidad</a> · <button class="cv-link" type="button" data-cv-borrar>Borrar mis datos</button></p></div>
-</section>`);
+</section>
+<div class="cv-float" id="cvFloat" role="dialog" aria-label="Tu CV en tiempo real" hidden>
+  <div class="cv-float-top"><b>📄 Tu CV en tiempo real</b><span class="grow"></span>
+    <button type="button" data-fl="min" aria-label="Minimizar" title="Minimizar">–</button>
+    <button type="button" data-fl="max" aria-label="Expandir" title="Expandir">⤢</button>
+    <button type="button" data-fl="x" aria-label="Cerrar" title="Cerrar">✕</button></div>
+  <div class="cv-float-doc" id="cvFloatDoc"></div>
+</div>`);
 document.querySelectorAll(".cv-invite .cv-av").forEach(a => { a.innerHTML = CARA; a.dataset.mood = "saluda"; });
 const $ = id => document.getElementById(id);
 const panel = $("cvPanel"), fab = $("cvFab"), body = $("cvBody"), msgs = $("cvMsgs"), ctl = $("cvCtl"), dock = $("cvDock");
@@ -130,7 +138,22 @@ function cvVivo() {
   const box = $("cvLive"); if (!box) return;
   const ver = panel.classList.contains("cv-full") && S.modo !== "revisar" && !!(S.cv && (S.cv.nombreCompleto || S.cv.carrera)) && !["inicio", "menu", "reanudar"].includes(base(S.step || ""));
   box.hidden = !ver; panel.classList.toggle("con-vivo", ver);
-  if (ver) try { const DX = window.CV_DOCX; if (DX) $("cvLiveDoc").innerHTML = `<div class="cv-preview">${DX.vistaPrevia(S.cv, vac())}</div>`; } catch (_) {}
+  const fl = $("cvFloat"), flOn = !panel.hidden && !ver && flotante.abierto && S.modo !== "revisar";
+  fl.hidden = !flOn;
+  const html = () => { try { return window.CV_DOCX ? `<div class="cv-preview">${window.CV_DOCX.vistaPrevia(S.cv, vac())}</div>` : ""; } catch (_) { return ""; } };
+  if (ver) $("cvLiveDoc").innerHTML = html();
+  if (flOn && !flotante.min) $("cvFloatDoc").innerHTML = (S.cv && (S.cv.nombreCompleto || S.cv.carrera)) ? html() : `<p class="cv-float-vacio">Aquí verás tu CV armándose conforme respondas. ✨</p>`;
+}
+/* Ventana flotante con el CV en tiempo real: se abre desde «Ver progreso en tiempo real»; se minimiza o expande con sus botones */
+const FLOT_K = "cesarVictorFlotante";
+const flotante = (() => { try { return Object.assign({ abierto: false, min: false, max: false }, JSON.parse(localStorage.getItem(FLOT_K) || "{}")); } catch (_) { return { abierto: false, min: false, max: false }; } })();
+function pintarFlotante() {
+  const fl = $("cvFloat"); fl.classList.toggle("min", flotante.min); fl.classList.toggle("max", flotante.max && !flotante.min);
+  const bm = fl.querySelector('[data-fl="min"]'), bx = fl.querySelector('[data-fl="max"]');
+  bm.textContent = flotante.min ? "▢" : "–"; bm.title = bm.ariaLabel = flotante.min ? "Mostrar" : "Minimizar";
+  bx.textContent = flotante.max ? "⤡" : "⤢"; bx.title = bx.ariaLabel = flotante.max ? "Hacer más pequeña" : "Expandir"; bx.hidden = flotante.min;
+  try { localStorage.setItem(FLOT_K, JSON.stringify(flotante)); } catch (_) {}
+  cvVivo();
 }
 
 /* Ventana movible: en computadora se arrastra tomándola por el encabezado (doble clic la regresa a su lugar).
@@ -178,8 +201,10 @@ function progreso(bloque) {
   $("cvBar").style.setProperty("--p", p + "%"); $("cvBarWrap").setAttribute("aria-valuenow", p);
   // Columna lateral (solo se ve en computadora): avance por secciones con nombre
   $("cvSideProg").innerHTML = `<div class="cv-side-pct"><span>${crear ? "Tu CV" : "Revisión"}</span><b>${p}%</b></div><div class="cv-side-bar"><i style="width:${p}%"></i></div>
-    <ol class="cv-side-steps">${L.map((b, k) => `<li class="${k < i ? "done" : k === i ? "cur" : ""}"><span>${k < i ? "✓" : ICONO_BLOQUE[b]}</span>${e(b)}</li>`).join("")}</ol>`;
+    <ol class="cv-side-steps">${L.map((b, k) => `<li class="${k < i ? "done" : k === i ? "cur" : ""}"><span>${k < i ? "✓" : ICONO_BLOQUE[b]}</span>${e(b)}</li>`).join("")}</ol>${crear ? VER_VIVO : ""}`;
+  const pv = $("cvProgVivo"); if (pv) pv.hidden = !crear;
 }
+const VER_VIVO = `<button class="cv-link cv-ver-vivo" type="button" data-vivo>👁️ Ver progreso en tiempo real</button>`;
 
 /* ---------------- Mensajes con «escribiendo…» ---------------- */
 let gen = 0, colaHasta = 0, animar = false;
@@ -1764,7 +1789,7 @@ function abrir() {
 }
 function cerrar() {
   sonar("cerrar");
-  panel.hidden = true; fab.classList.remove("is-hidden"); fab.setAttribute("aria-expanded", "false");
+  panel.hidden = true; fab.classList.remove("is-hidden"); fab.setAttribute("aria-expanded", "false"); $("cvFloat").hidden = true;
   document.documentElement.style.overflow = "";
   if (base(S.step) === "reanudar") { S.step = S.resume || "menu"; S.resume = ""; }
   guardar(); if (foco && foco.focus) foco.focus();
@@ -1799,6 +1824,34 @@ if (vistaBolsa) new MutationObserver(revisarSeccion).observe(vistaBolsa, { attri
 revisarSeccion();
 $("cvClose").addEventListener("click", cerrar);
 $("cvFull").addEventListener("click", () => pantallaCompleta(!panel.classList.contains("cv-full")));
+pintarFlotante();
+// La ventana flotante también se arrastra tomándola por su barra superior (en computadora)
+(() => {
+  const fl = $("cvFloat"), top = fl.querySelector(".cv-float-top"); let ini = null, movio = false;
+  top.addEventListener("pointerdown", ev => {
+    if (innerWidth <= 560 || ev.button !== 0 || ev.target.closest("button")) return;
+    const r = fl.getBoundingClientRect(); ini = { dx: ev.clientX - r.left, dy: ev.clientY - r.top }; movio = false;
+    top.setPointerCapture(ev.pointerId);
+  });
+  top.addEventListener("pointermove", ev => {
+    if (!ini) return; movio = true;
+    const r = fl.getBoundingClientRect(), x = Math.min(Math.max(ev.clientX - ini.dx, 0), innerWidth - r.width), y = Math.min(Math.max(ev.clientY - ini.dy, 0), innerHeight - r.height);
+    fl.style.left = x + "px"; fl.style.top = y + "px"; fl.style.bottom = "auto";
+  });
+  const fin = ev => { if (!ini) return; ini = null; try { top.releasePointerCapture(ev.pointerId); } catch (_) {} };
+  top.addEventListener("pointerup", fin); top.addEventListener("pointercancel", fin);
+  // Un clic (sin arrastrar) en la barra de la ventana minimizada la vuelve a mostrar
+  top.addEventListener("click", ev => { if (movio) { ev.stopPropagation(); movio = false; } }, true);
+})();
+panel.addEventListener("click", ev => { if (!ev.target.closest("[data-vivo]")) return; flotante.abierto = true; flotante.min = false; pintarFlotante(); });
+$("cvFloat").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-fl]"); if (!b) { if (flotante.min && ev.target.closest(".cv-float-top")) { flotante.min = false; pintarFlotante(); } return; }
+  const a = b.dataset.fl;
+  if (a === "x") flotante.abierto = false;
+  if (a === "min") flotante.min = !flotante.min;
+  if (a === "max") { flotante.max = !flotante.max; flotante.min = false; const fl = $("cvFloat"); fl.style.left = fl.style.top = fl.style.bottom = ""; }
+  pintarFlotante();
+});
 try { if (localStorage.getItem(FULL_K)) panel.classList.add("cv-full"), $("cvFull").setAttribute("aria-pressed", "true"), $("cvFull").classList.add("mute"); } catch (_) {}
 $("cvSound").addEventListener("click", () => { sonidoOn = !sonidoOn; try { localStorage.setItem("cvSonido", sonidoOn ? "1" : "0"); } catch (_) {} pintarSonido(); if (sonidoOn) sonar("tick"); });
 pintarSonido();
