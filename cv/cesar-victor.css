@@ -543,3 +543,31 @@
 @media (min-width:561px){.cv-float-top{cursor:grab;touch-action:none;user-select:none}.cv-float-top button{cursor:pointer}}
 @media (max-width:560px){.cv-head .cv-fullbtn{display:none}}
 @media (max-width:560px){.cv-float [data-fl="min"]{display:none}}
+
+/* ---------- Fichas: varios datos en una pantalla ---------- */
+.cv-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.cv-chip{position:relative;cursor:pointer}
+.cv-chip input{position:absolute;opacity:0;width:1px;height:1px}
+.cv-chip span{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 14px;border:1.5px solid var(--line);border-radius:999px;background:#fff;font-size:.92rem;font-weight:600;color:var(--ink);transition:border-color .2s,background .2s}
+.cv-chip:hover span{border-color:var(--green)}
+.cv-chip input:checked + span{border-color:var(--green-ink);background:var(--mist);color:var(--green-ink);box-shadow:0 0 0 3px rgba(57,190,163,.16)}
+.cv-chip input:focus-visible + span{outline:2px solid var(--green);outline-offset:2px}
+.cv-ficha-sub{margin:10px 0 0;font-weight:700;font-size:.92rem;color:var(--ink)}
+.cv-mini-nota{margin:0 0 6px;font-size:.86rem;color:var(--muted)}
+.cv-check-est{background:var(--mist);border-radius:12px;padding:10px 12px}
+.cv-field.cv-bad .cv-in,.cv-field.cv-bad select,.cv-field.cv-bad textarea,.cv-chips.cv-bad .cv-chip span,.cv-field.cv-bad .cv-chip span{border-color:#E0574F;box-shadow:0 0 0 4px rgba(224,87,79,.14)}
+.cv-row-tsu{grid-template-columns:1fr 130px}
+@media (max-width:560px){
+  .cv-row2.cv-row2m{grid-template-columns:1fr}
+  .cv-row-tsu{grid-template-columns:1fr}
+  .cv-chips{display:grid;grid-template-columns:1fr 1fr}
+  .cv-chip span{width:100%;justify-content:center;text-align:center;font-size:.86rem;padding:8px 10px;line-height:1.25}
+}
+.cv-sub.cv-ficha-sub{text-transform:none;letter-spacing:0;font-size:.92rem;color:var(--ink)}
+@media (max-width:560px){[data-niv] .cv-chips{grid-template-columns:1fr}}
+.cv-tools-ficha{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+.cv-tools-ficha summary{cursor:pointer;font-weight:700;font-size:.92rem;list-style:none;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
+.cv-tools-ficha summary::-webkit-details-marker{display:none}
+.cv-tools-ficha summary::after{content:"＋";margin-left:auto;color:var(--green-ink);font-weight:800}
+.cv-tools-ficha[open] summary::after{content:"－"}
+.cv-tools-ficha[open] summary{margin-bottom:10px}
