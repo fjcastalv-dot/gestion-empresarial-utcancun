@@ -1,0 +1,144 @@
+# Errores típicos de estudiantes en un CV. Formato: lo que escriben | cómo debe quedar
+# Acentos en vocabulario de CV
+Apoyo en el area de recepcion | Apoyo en el área de recepción
+Manejo de la facturacion electronica | Manejo de la facturación electrónica
+Registro de informacion en el sistema | Registro de información en el sistema
+Control de la nomina quincenal | Control de la nómina quincenal
+Elaboracion de reportes de produccion | Elaboración de reportes de producción
+Revision de ordenes de compra | Revisión de órdenes de compra
+Atencion a huespedes en el lobby | Atención a huéspedes en el lobby
+Supervision del almacen de alimentos | Supervisión del almacén de alimentos
+Mantenimiento electrico e hidraulico | Mantenimiento eléctrico e hidráulico
+Reparacion de maquinas de lavanderia | Reparación de máquinas de lavandería
+Instalacion de camaras de seguridad | Instalación de cámaras de seguridad
+Configuracion de equipos de computo | Configuración de equipos de cómputo
+Diseño de la pagina web del hotel | Diseño de la página web del hotel
+Planeacion de la estrategia de contenido | Planeación de la estrategia de contenido
+Coordinacion de la logistica del evento | Coordinación de la logística del evento
+Capacitacion del personal de cocina | Capacitación del personal de cocina
+Analisis de datos de ventas | Análisis de datos de ventas
+Presentacion de resultados a la direccion | Presentación de resultados a la dirección
+Organizacion de la agenda del gerente | Organización de la agenda del gerente
+Promocion de paquetes turisticos | Promoción de paquetes turísticos
+Investigacion de mercado para el producto | Investigación de mercado para el producto
+Ingles intermedio | Inglés intermedio
+Atencion telefonica a clientes | Atención telefónica a clientes
+Manejo de caja y terminal bancaria | Manejo de caja y terminal bancaria
+Preparacion de platillos de cocina fria | Preparación de platillos de cocina fría
+Elaboracion de pan y reposteria | Elaboración de pan y repostería
+Programacion de aplicaciones moviles | Programación de aplicaciones móviles
+Soporte tecnico en la red del hotel | Soporte técnico en la red del hotel
+Distribucion de mercancia a sucursales | Distribución de mercancía a sucursales
+Actualizacion del catalogo de productos | Actualización del catálogo de productos
+Conciliacion bancaria y depositos | Conciliación bancaria y depósitos
+Calculo de impuestos y declaraciones | Cálculo de impuestos y declaraciones
+Gestion de redes sociales de la marca | Gestión de redes sociales de la marca
+Vehiculo propio y licencia vigente | Vehículo propio y licencia vigente
+Evaluacion del desempeño del equipo | Evaluación del desempeño del equipo
+Implementacion de un sistema de inventario | Implementación de un sistema de inventario
+# Verbos en pasado sin acento
+Organice el inventario de la bodega | Organicé el inventario de la bodega
+Atendi a 30 clientes por dia | Atendí a 30 clientes por día
+Coordine a 5 compañeros en la feria | Coordiné a 5 compañeros en la feria
+Diseñe la campaña de temporada | Diseñé la campaña de temporada
+Elabore el reporte mensual de ventas | Elaboré el reporte mensual de ventas
+Gestione las reservaciones del restaurante | Gestioné las reservaciones del restaurante
+Implemente un formato digital | Implementé un formato digital
+Aumente las ventas un 15 % | Aumenté las ventas un 15 %
+Capacite a 4 meseros nuevos | Capacité a 4 meseros nuevos
+Supervise la limpieza de 20 habitaciones | Supervisé la limpieza de 20 habitaciones
+Desarrolle una aplicacion para la escuela | Desarrollé una aplicación para la escuela
+Participe en la organizacion del congreso | Participé en la organización del congreso
+Colabore con el area de compras | Colaboré con el área de compras
+Maneje la caja chica del departamento | Manejé la caja chica del departamento
+Resolvi quejas de huespedes | Resolví quejas de huéspedes
+Prepare los platillos del menu del dia | Preparé los platillos del menú del día
+Analice las encuestas de satisfaccion | Analicé las encuestas de satisfacción
+Realice el corte de caja diario | Realicé el corte de caja diario
+Registre las entradas y salidas del almacen | Registré las entradas y salidas del almacén
+Negocie con 3 proveedores | Negocié con 3 proveedores
+Presente el proyecto ante el jurado | Presenté el proyecto ante el jurado
+Cree contenido para Instagram | Creé contenido para Instagram
+Apoye en la logistica del evento | Apoyé en la logística del evento
+Lidere un equipo de 6 personas | Lideré un equipo de 6 personas
+Asesore a clientes en la compra | Asesoré a clientes en la compra
+# Verbos con z en lugar de c
+Organize el evento de fin de año | Organicé el evento de fin de año
+Realize auditorias internas | Realicé auditorías internas
+Analize los costos de produccion | Analicé los costos de producción
+Utilize Excel para los reportes | Utilicé Excel para los reportes
+Alcanze la meta de ventas | Alcancé la meta de ventas
+Empeze como auxiliar de cocina | Empecé como auxiliar de cocina
+Actualize la base de datos | Actualicé la base de datos
+Optimize el proceso de compras | Optimicé el proceso de compras
+# Errores de s, c y z
+Curso de capasitación en ventas | Curso de capacitación en ventas
+Exelente atención al cliente | Excelente atención al cliente
+Conosimiento de Excel avanzado | Conocimiento de Excel avanzado
+Sertificado de manejo de alimentos | Certificado de manejo de alimentos
+Organisación de eventos sociales | Organización de eventos sociales
+Cotisaciones con proveedores | Cotizaciones con proveedores
+Es nesesario para el puesto | Es necesario para el puesto
+Desición de compra del cliente | Decisión de compra del cliente
+# Errores de b, v y h
+Avilidad para negociar | Habilidad para negociar
+Serbicio al cliente en tienda | Servicio al cliente en tienda
+Atención a provedores locales | Atención a proveedores locales
+Revicé los inventarios semanales | Revisé los inventarios semanales
+# Errores de dedo
+Atencion al clinete en mostrador | Atención al cliente en mostrador
+Manejo de inventaro en almacén | Manejo de inventario en almacén
+Mantenimeinto preventivo de equipos | Mantenimiento preventivo de equipos
+Adminsitración de recursos humanos | Administración de recursos humanos
+Recepsion de mercancía | Recepción de mercancía
+Proveedroes de la cocina | Proveedores de la cocina
+Experiencia en ventsa | Experiencia en ventas
+Trabajo en eqiupo | Trabajo en equipo
+# Segunda ronda: varios errores por renglón, palabras en -ía, verbos en -í y copretérito
+Apoyo en la cafeteria y la panaderia | Apoyo en la cafetería y la panadería
+Auxiliar de tesoreria | Auxiliar de tesorería
+Practicas en una consultoria contable | Prácticas en una consultoría contable
+Asesoria a clientes de la compañia | Asesoría a clientes de la compañía
+Categoria de productos de limpieza | Categoría de productos de limpieza
+Garantia de los equipos vendidos | Garantía de los equipos vendidos
+Ahorro de energia en el hotel | Ahorro de energía en el hotel
+Encargado de la lavanderia | Encargado de la lavandería
+Ventas en una ferreteria | Ventas en una ferretería
+Servicio de mensajeria y paqueteria | Servicio de mensajería y paquetería
+Dirigi un equipo de 8 personas | Dirigí un equipo de 8 personas
+Aprendi a usar el sistema Opera | Aprendí a usar el sistema Opera
+Recibi a los proveedores cada mañana | Recibí a los proveedores cada mañana
+Distribui los pedidos en la zona norte | Distribuí los pedidos en la zona norte
+Contribui al ahorro del area | Contribuí al ahorro del área
+Construi una base de datos de clientes | Construí una base de datos de clientes
+Escribi articulos para el blog | Escribí artículos para el blog
+Consegui 3 patrocinadores para la feria | Conseguí 3 patrocinadores para la feria
+Corregi errores en la facturacion | Corregí errores en la facturación
+Atendia a los huespedes en recepcion | Atendía a los huéspedes en recepción
+Realizaba el conteo fisico del almacen | Realizaba el conteo físico del almacén
+Me encargue de la musica del evento | Me encargué de la música del evento
+Coordine la logistica y la promocion del evento | Coordiné la logística y la promoción del evento
+Organize 12 eventos y aumente la asistencia | Organicé 12 eventos y aumenté la asistencia
+Elabore graficas en Excel para la direccion | Elaboré gráficas en Excel para la dirección
+Revise la conciliacion bancaria mensual | Revisé la conciliación bancaria mensual
+Imparti cursos de induccion | Impartí cursos de inducción
+Segui los protocolos de higiene | Seguí los protocolos de higiene
+Servi bebidas en el bar de la playa | Serví bebidas en el bar de la playa
+Medi la satisfaccion de los clientes | Medí la satisfacción de los clientes
+Licenciatura en Gastronomia | Licenciatura en Gastronomía
+Tecnico Superior Universitario en Mantenimiento | Técnico Superior Universitario en Mantenimiento
+Ingenieria en Tecnologias de la Informacion | Ingeniería en Tecnologías de la Información
+Universidad Tecnologica de Cancun | Universidad Tecnológica de Cancún
+Merida, Yucatan | Mérida, Yucatán
+Relaciones publicas y comunicacion | Relaciones públicas y comunicación
+Maestria en Administracion | Maestría en Administración
+Exelente comunicacion con el equipo | Excelente comunicación con el equipo
+Conocimientos basicos de contabilidad | Conocimientos básicos de contabilidad
+Paqueteria Office y Google Workspace | Paquetería Office y Google Workspace
+Diseño grafico y fotografia | Diseño gráfico y fotografía
+Auditoria de inventarios trimestral | Auditoría de inventarios trimestral
+# Renglones en MAYÚSCULAS: la corrección respeta las mayúsculas
+ATENCION AL CLIENTE | ATENCIÓN AL CLIENTE
+EXPERIENCIA EN ADMINISTRACION | EXPERIENCIA EN ADMINISTRACIÓN
+ORGANICE EL INVENTARIO SEMANAL | ORGANICÉ EL INVENTARIO SEMANAL
+CANCUN, QUINTANA ROO | CANCÚN, QUINTANA ROO

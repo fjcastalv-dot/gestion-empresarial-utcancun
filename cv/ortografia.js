@@ -117,7 +117,9 @@
     // Primero las que solo cambian acentos, luego las más parecidas
     // Orden: solo acentos; letra que faltó («trabjo» → «trabajo»); letra cambiada o volteada; letra de más
     const sub = (corta, larga) => { let j = 0; for (const ch of quita(larga)) if (ch === quita(corta)[j]) j++; return j === quita(corta).length; };
-    const rango = c => quita(c) === quita(w) ? 0 : c.length === w.length + 1 && sub(w, c) ? 1 : c.length === w.length ? 2 : c.length > w.length ? 3 : 4;
+    // Dos letras volteadas («ventsa» → «ventas») es el error de dedo más común: va antes que una letra de más o de menos
+    const volteada = c => c.length === w.length && [...quita(c)].sort().join("") === [...quita(w)].sort().join("");
+    const rango = c => quita(c) === quita(w) ? 0 : volteada(c) ? .5 : c.length === w.length + 1 && sub(w, c) ? 1 : c.length === w.length ? 2 : c.length > w.length ? 3 : 4;
     const lista = [...out].sort((a, b) => rango(a) - rango(b));
     return { lista, tipo: lista.length && quita(lista[0]) === quita(w) ? "acento" : "dedo" };
   }
@@ -134,7 +136,18 @@
     "booking airbnb expedia opera fidelio micros sabre amadeus contpaqi aspel sap odoo hubspot salesforce wordpress shopify mailchimp capcut chatgpt copilot gemini claude " +
     "midjourney looker tableau power bi kpi kpis crm erp pos seo sem ux ui it ti rrhh nom stps imss sat infonavit fonacot dnc gptw kaizen lean six sigma iso haccp " +
     "brunch room-service a-la-carte la carte chef de partie steward stewarding banquetes mixology vlog podcast streamer gamer e-commerce ecommerce marketplace dropshipping " +
-    "webinar webinars bootcamp workshop coworking home office remote part time full time freelancer branding storytelling copywriting copy community-manager").split(/\s+/));
+    "webinar webinars bootcamp workshop coworking home office remote part time full time freelancer branding storytelling copywriting copy community-manager " +
+    // Monosílabos que la RAE escribe sin acento desde 2010
+    "guie guio guion guiones hui huis lie lio fie fio crie crio frie truhan " +
+    // Hotelería y restaurantes en Cancún
+    "minibar minibares frigobar audit auditor night mise place amenities hostess runner busser houseman laundry overbooking upgrade upgrades late early walk-in no-show " +
+    "rack rate voucher vouchers transfer transfers shuttle front-desk guest guests experience relations reservations agent supervisor manager pool beach butler " +
+    "turndown minibar check-in check-out checkin checkout wedding weddings planner coordinator banquet banquets breakfast lunch dinner buffet-style a-la-carte " +
+    "snack bar lounge sports sport kids club entertainment animación animador animadora timeshare closer liner opc opcs " +
+    // Mantenimiento e industria
+    "pailería paileria pailero chiller chillers fan coil coils minisplit minisplits mini-split boiler boilers tablero tableros multímetro megger plc plcs hvac " +
+    // Sistemas
+    "cisco react angular vue node nodejs docker kubernetes api apis rest json git github gitlab linux ubuntu android ios flutter kotlin swift laravel django firebase").split(/\s+/));
   // Nombres de pila con acento frecuente: no se corrigen (cada quien lo escribe como su acta)
   const NOMBRES = new Set(("maria jose jesus ramon martin andres tomas julian ines sebastian adrian joaquin german ruben raul hector oscar victor monica veronica sofia lucia " +
     "angel angeles fatima belen ivan simon nicolas efrain ismael rocio dalia noemi zoe beatriz ruth aaron moises abraham isaias elias josue lazaro matias agustin cristian " +
@@ -163,14 +176,22 @@
       const mayus = /^[A-ZÁÉÍÓÚÑ]/.test(w);
       const s = sugerir(w);
       if (!s.lista.length) continue;                          // palabra desconocida sin parecido: puede ser un nombre o un término técnico
-      if (mayus && s.tipo !== "acento") continue;              // con mayúscula puede ser nombre propio: solo se corrigen acentos
+      // Con mayúscula puede ser nombre propio: solo se corrigen acentos. Excepción: la primera palabra de un renglón o de una oración
+      // («Conosimiento de Excel», «Mantenimeinto preventivo»), si la corrección es una palabra común y no un nombre
+      const inicio = !t.slice(0, m.index).trim() || /[.!?:;\n•·|()\-–—]\s*$/.test(t.slice(Math.max(0, m.index - 4), m.index));
+      // Solo confusiones de sonido (s/c/z, b/v, h, ll/y) o, en palabras largas, letras volteadas; nunca verbos en -ze (los corrige otra regla)
+      // ni palabras con k o w (marcas y nombres mayas: «Aguakan»)
+      const fon = x => quita(x.toLocaleLowerCase("es")).replace(/h/g, "").replace(/[cz](?=[ei])|z/g, "s").replace(/v/g, "b").replace(/ll/g, "y");
+      const segura = inicio && w.length >= 6 && !NOMBRES.has(k) && !/[kw]/i.test(w) && !/ze$/i.test(w) && existeExacta(s.lista[0].toLocaleLowerCase("es"))
+        && (fon(s.lista[0]) === fon(w) || w.length >= 9);
+      if (mayus && s.tipo !== "acento" && !segura) continue;
       if (s.tipo === "dedo" && w.length < 5) continue;   // palabras cortas («expo», «cuatri»): demasiado ambiguas para cambiar letras
       let bien = s.lista[0];
       // Con mayúscula y cuya forma con acento solo existe como nombre propio («Gomez» → «Gómez», «Alvarez» → «Álvarez»):
       // es un apellido o nombre, y esos se escriben como vienen en el acta; no se corrigen
       if (mayus && !existeExacta(bien.toLocaleLowerCase("es"))) continue;
       if (mayus && NOMBRES.has(quita(bien).toLowerCase())) continue;   // nombres de pila («Maria», «Jose», «Ramon»): se escriben como en el acta
-      if (mayus) bien = bien.charAt(0).toUpperCase() + bien.slice(1);
+      if (mayus) bien = w === w.toUpperCase() ? bien.toLocaleUpperCase("es") : bien.charAt(0).toUpperCase() + bien.slice(1);
       out.push({ mal: w, bien, tipo: s.tipo });
     }
     return out;

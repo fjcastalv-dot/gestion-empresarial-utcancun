@@ -112,7 +112,7 @@ const CV_CONFIG = {
    entrevista: pregunta típica de entrevista sobre esa habilidad */
 const BLANDAS_GUIA = {
   "Comunicación": { icono: "🗣️", pregunta: "¿A quién le explicaste, presentaste o escribiste algo, y qué pasó después?", verbos: ["Presenté", "Expliqué", "Expuse", "Redacté"],
-    resultado: "¿Te entendieron, aprobaron tu propuesta o tomaron una decisión gracias a eso?", pistas: ["present", "expus", "expli", "redact", "comuniq", "habl", "public", "audiencia", "reunion", "capacit", "correo", "informe", "docente", "jurado", "asistentes"],
+    resultado: "¿Te entendieron, aprobaron tu propuesta o tomaron una decisión gracias a eso?", pistas: ["present", "expus", "expli", "redact", "traduj", "ensen", "instru", "convers", "platiq", "inform", "difund", "comuniq", "habl", "public", "audiencia", "reunion", "capacit", "correo", "informe", "docente", "jurado", "asistentes"],
     foco: "a quién le comunicaste algo y qué se logró", entrevista: "Cuéntame de una vez en que tuviste que explicar algo difícil." },
   "Trabajo en equipo": { icono: "🤝", pregunta: "¿Con cuántas personas trabajaste, cuál fue tu parte y qué lograron juntos?", verbos: ["Coordiné", "Organicé", "Repartí", "Acordé"],
     resultado: "¿Qué lograron juntos? ¿Terminaron a tiempo, ganaron, vendieron?", pistas: ["equipo", "compan", "junto", "colabor", "grupo", "personas", "integrantes", "area", "departamento", "brigada"],
@@ -121,7 +121,7 @@ const BLANDAS_GUIA = {
     resultado: "¿Cumplieron la meta? ¿Cuántos asistentes, ventas o entregas lograron?", pistas: ["dirig", "lider", "coordin", "guie", "guiar", "deleg", "a cargo", "equipo de", "organic", "jefe", "capitan", "president", "representante", "jefa"],
     foco: "a cuántas personas guiaste y qué lograron", entrevista: "Cuéntame de una vez que tuviste que motivar o guiar a otras personas." },
   "Resolución de problemas": { icono: "🧩", pregunta: "¿Cuál era el problema concreto, qué hiciste tú y cómo terminó?", verbos: ["Resolví", "Detecté", "Propuse", "Corregí"],
-    resultado: "¿Se resolvió? ¿En cuánto tiempo, o qué se evitó?", pistas: ["problema", "queja", "falla", "error", "resolv", "soluc", "incidenc", "imprevist", "reclam", "conflicto", "retraso", "detect", "correg", "arregl"],
+    resultado: "¿Se resolvió? ¿En cuánto tiempo, o qué se evitó?", pistas: ["problema", "queja", "falla", "error", "resolv", "perdi", "encontr", "busq", "cambi", "reemplac", "repar", "cuadr", "diferencia", "averi", "soluc", "incidenc", "imprevist", "reclam", "conflicto", "retraso", "detect", "correg", "arregl"],
     foco: "cuál era el problema y cómo lo resolviste", entrevista: "Cuéntame de un problema difícil que hayas resuelto." },
   "Servicio al cliente": { icono: "😊", pregunta: "¿A quiénes atendías (clientes, huéspedes, usuarios), cuántos y qué pasó gracias a tu atención?", verbos: ["Atendí", "Asesoré", "Orienté", "Resolví"],
     resultado: "¿Te felicitaron, regresaron, compraron o quedaron satisfechos?", pistas: ["client", "huesped", "usuario", "visitante", "pacient", "comensal", "turista", "atend", "asesor", "orient", "venta", "mostrador", "recepcion", "publico"],
@@ -145,7 +145,7 @@ const BLANDAS_GUIA = {
     resultado: "¿Se adoptó tu idea? ¿Qué mejoró?", pistas: ["propus", "sin que", "por mi cuenta", "inici", "implement", "mejor", "voluntari", "cre", "adopt", "suger"],
     foco: "qué hiciste sin que te lo pidieran", entrevista: "Cuéntame de algo que hayas mejorado sin que te lo pidieran." },
   "Tolerancia a la presión": { icono: "⏱️", pregunta: "¿Qué situación de presión fue (temporada alta, cierre, urgencia) y cómo respondiste?", verbos: ["Atendí", "Resolví", "Cumplí", "Mantuve"],
-    resultado: "¿Cumpliste? ¿Cuántas personas o tareas sacaste adelante?", pistas: ["presion", "alta", "temporada", "urgent", "plazo", "simultan", "afluencia", "cierre", "rapid", "emergenc", "demanda", "lleno", "pico"],
+    resultado: "¿Cumpliste? ¿Cuántas personas o tareas sacaste adelante?", pistas: ["presion", "alta", "temporada", "urgent", "auditor", "horas", "contrarreloj", "plazo", "simultan", "afluencia", "cierre", "rapid", "emergenc", "demanda", "lleno", "pico"],
     foco: "qué presión había y cómo respondiste", entrevista: "Cuéntame de un día muy pesado y cómo lo sacaste adelante." }
 };
 
@@ -253,6 +253,17 @@ const ORTOGRAFIA = {
   clinica: "clínica", politica: "política", politicas: "políticas", lider: "líder", lideres: "líderes", caracter: "carácter", facilmente: "fácilmente", comite: "comité", exito: "éxito",
   vehiculo: "vehículo", vehiculos: "vehículos", mecanicos: "mecánicos", tecnicos: "técnicos", rapidamente: "rápidamente", unicamente: "únicamente", basicamente: "básicamente"
 };
+/* Errores frecuentes de estudiantes que están a más de una letra de distancia (el diccionario no los alcanza solo) */
+const ERRORES_COMUNES = { avilidad: "habilidad", abilidad: "habilidad", havilidad: "habilidad", avilidades: "habilidades", abilidades: "habilidades", havilidades: "habilidades",
+  desicion: "decisión", desiciones: "decisiones", conosimiento: "conocimiento", conosimientos: "conocimientos", sertificado: "certificado", sertificados: "certificados",
+  sertificacion: "certificación", nesesario: "necesario", nesesaria: "necesaria", nesesidades: "necesidades", ecselente: "excelente", exelentes: "excelentes",
+  atravez: "a través", travez: "través", aveces: "a veces", porfavor: "por favor", enbase: "con base", serbicio: "servicio", serbicios: "servicios",
+  probedor: "proveedor", probedores: "proveedores", provedor: "proveedor", provedores: "proveedores", recepsion: "recepción", recepsionista: "recepcionista",
+  organisacion: "organización", organisación: "organización", capasitacion: "capacitación", capasitación: "capacitación", cotisacion: "cotización", cotisaciones: "cotizaciones",
+  cotisación: "cotización", revice: "revisé", revicé: "revisé", analise: "analicé", inisiativa: "iniciativa", ofisina: "oficina",
+  adminsitracion: "administración", adminsitración: "administración", administarcion: "administración", mantenimeinto: "mantenimiento", matenimiento: "mantenimiento",
+  manteniento: "mantenimiento", proveedroes: "proveedores", experencia: "experiencia", esperiencia: "experiencia", expreiencia: "experiencia", resivir: "recibir", resibí: "recibí",
+  resibi: "recibí", acesoria: "asesoría", asesoria: "asesoría", asecoria: "asesoría", dezarrollo: "desarrollo", desarroyo: "desarrollo", ejecusion: "ejecución", contavilidad: "contabilidad" };
 /* Verbos en pasado sin acento: solo se marcan al inicio de una actividad (sin acento también son subjuntivo). */
 const ORTO_VERBOS = { atendi: "Atendí", elabore: "Elaboré", coordine: "Coordiné", gestione: "Gestioné", organice: "Organicé",
   analice: "Analicé", implemente: "Implementé", capacite: "Capacité", negocie: "Negocié", aumente: "Aumenté", disene: "Diseñé",
@@ -332,7 +343,7 @@ const NOMINAL = { atencion: ["Atendí", "a"], elaboracion: ["Elaboré"], gestion
 const IRREG = { hacer: "Hice", dar: "Di", tener: "Tuve", poner: "Puse", proponer: "Propuse", traducir: "Traduje", conducir: "Conduje", producir: "Produje",
   reducir: "Reduje", decir: "Dije", ir: "Fui", ser: "Fui", estar: "Estuve", venir: "Vine", traer: "Traje", leer: "Leí", guiar: "Guie", construir: "Construí",
   incluir: "Incluí", distribuir: "Distribuí", contribuir: "Contribuí", obtener: "Obtuve", mantener: "Mantuve", atraer: "Atraje", introducir: "Introduje", elegir: "Elegí" };
-const NO_INF = ["lugar", "hogar", "bienestar", "altar", "militar", "similar", "popular", "particular", "titular", "familiar", "auxiliar", "escolar", "regular",
+const NO_INF = ["estandar", "radar", "circular", "nectar", "azar", "angular", "triangular", "rectangular", "peculiar", "muscular", "vascular", "ocular", "nuclear", "lunar", "polar", "collar", "pilar", "dolar", "celular", "modular", "lugar", "hogar", "bienestar", "altar", "militar", "similar", "popular", "particular", "titular", "familiar", "auxiliar", "escolar", "regular",
   "celular", "solar", "taller", "mujer", "poder", "placer", "deber", "ayer", "alfiler", "nivel", "par", "mar", "bar", "ser", "dolar", "hospitalar", "estelar", "polar", "modular", "molecular", "exterior", "interior", "superior", "anterior",
   "lider", "primer", "tercer", "caracter", "alquiler", "bachiller", "master", "poster", "banner", "flyer", "sticker", "freelancer", "manager", "designer", "developer",
   "partner", "leader", "server", "folder", "computer", "customer", "planner", "trainer", "influencer", "seller", "buyer", "speaker", "sugar", "car", "mayor", "cancer"];
@@ -393,8 +404,8 @@ const PRESENTE = { atiendo: "Atendí", coordino: "Coordiné", elaboro: "Elaboré
 const NO_VERBO = ["cafe", "comite", "bebe", "aqui", "alli", "asi", "ahi", "si", "mi", "tambien", "jabali", "mani", "aji", "rubi", "pure", "porque", "bufe", "fue", "ti", "que", "se", "te", "de", "le", "me", "ni", "y", "pie", "fe", "vi"];
 const IRREG_PASADO = ["hice", "di", "fui", "puse", "tuve", "propuse", "traje", "dije", "supe", "pude", "estuve", "vine", "conduje", "reduje", "produje", "traduje", "obtuve", "mantuve", "guie", "vi"];
 const SOLO_RESULTADO = ["logre", "consegui", "obtuve", "gane", "alcance"];
-const RESULTADO_RX = /\b(baj(amos|aron|e|o)\b|bajaron|disminu\w*|crec(io|ieron|imos)\b|subi(o|eron|mos)\b|implement\w*|sin (retrasos|errores|quejas|observaciones|accidentes|reclamos|costo adicional)|no hubo (quejas|observaciones|errores|accidentes|retrasos)|a cero|en cero|logr\w*|consegu\w*|obtuv\w*|gan(e|amos|o|aron)\b|alcanc\w*|aument\w*|reduj\w*|reduc\w*|mejor(e|o|amos|aron)\w*|duplic\w*|triplic\w*|ahorr\w*|evit\w*|resolv\w*|resuelt\w*|soluciona\w*|gracias a|lo que (permitio|ayudo|redujo|aumento|genero|logro)|permiti\w*|sin quejas|a tiempo|en tiempo|antes de|satisfech\w*|felicit\w*|reconoc\w*|recomend\w*|aprob\w*|adopt\w*|primer lugar|segundo lugar|tercer lugar|vend(i|imos|io)\w*|cerr(e|amos)\w*|terminamos|termine|entregu\w*|cumpl(i|imos)\w*|quedaron|quedo|regresaron|volvieron|crecio|crecimos|subio|bajo|recaud\w*|asistieron|participaron|acept\w*|contrat\w*|calificacion|super(e|o|amos|aron|ando)|meta|metas|increment\w*|gener(e|o|amos|aron)\w*|capt(e|o|amos|aron)|conversion\w*|ingresos|ventas|record|certific\w*|promovi\w*|ascend\w*|ascenso)\b/;
-const CONTEXTO_RX = /\b(en (mi|mis|la|el|los|las|un|una|nuestra|nuestro)|durante|cuando|mientras|al (organizar|atender|preparar|presentar|cubrir|cerrar|abrir)|estadia|escuela|universidad|clase|materia|proyecto|trabajo|empresa|hotel|tienda|negocio|restaurante|oficina|feria|evento|voluntariado|servicio social|practicas|temporada|congreso|concurso|torneo|club|iglesia|comunidad|recepcion|area|departamento)\b/;
+const RESULTADO_RX = /\b(baj(amos|aron|e|o)\b|bajaron|disminu\w*|crec(io|ieron|imos)\b|subi(o|eron|mos)\b|implement\w*|sin (retrasos|errores|quejas|observaciones|accidentes|reclamos|costo adicional)|no hubo (quejas|observaciones|errores|accidentes|retrasos)|a cero|en cero|logr\w*|consegu\w*|obtuv\w*|gan(e|amos|o|aron)\b|alcanc\w*|aument\w*|reduj\w*|reduc\w*|mejor(e|o|amos|aron)\w*|duplic\w*|triplic\w*|ahorr\w*|evit\w*|resolv\w*|resuelt\w*|soluciona\w*|gracias a|lo que (permitio|ayudo|redujo|aumento|genero|logro)|permiti\w*|sin quejas|a tiempo|en tiempo|antes de|satisfech\w*|felicit\w*|reconoc\w*|recomend\w*|aprob\w*|adopt\w*|primer lugar|segundo lugar|tercer lugar|vend(i|imos|io)\w*|cerr(e|amos)\w*|terminamos|termine|entregu\w*|cumpl(i|imos)\w*|quedaron|quedo|regresaron|volvieron|crecio|crecimos|subio|bajo|recaud\w*|asistieron|participaron|acept\w*|contrat\w*|calificacion|super(e|o|amos|aron|ando)|meta|metas|increment\w*|gener(e|o|amos|aron)\w*|capt(e|o|amos|aron)|conversion\w*|ingresos|ventas|record|certific\w*|promovi\w*|ascend\w*|ascenso|inscrib\w*|registraron|reunimos|reuni|entregamos|(una|un|\d+) (semana|dia|mes|hora)s? antes|solos|solas|por su cuenta|correg\w*|resenas?|propinas?|menciones|volvio a (funcionar|enfriar|operar|encender|trabajar)|volvieron a (funcionar|comprar|reservar|venir)|ningun[ao]? (se )?(\w+ )?(tarde|retraso|queja|error|falta)|en un solo (turno|dia)|el mismo dia|ese mismo dia|subieron|bajaron|cuadr(o|aron)|sin diferencias|aprend\w*[^.;]{0,40} en (una|un|\d+) (semanas?|dias?|mes|meses))\b/;
+const CONTEXTO_RX = /\b(en (mi|mis|la|el|los|las|un|una|nuestra|nuestro)|durante|cuando|mientras|al (organizar|atender|preparar|presentar|cubrir|cerrar|abrir)|estadia|escuela|universidad|clase|materia|proyecto|trabajo|empresa|hotel|tienda|negocio|restaurante|oficina|feria|evento|voluntariado|servicio social|practicas|temporada|congreso|concurso|torneo|club|iglesia|comunidad|recepcion|area|departamento|como (jef[ae]|president[ae]|representante|encargad[ao]|capitan|coordinador[a]?|lider|voluntari[ao])|compras|almacen|bodega|cocina|taller|caja|despacho|colecta|cuatrimestre|restaurante|bar|temporada|cierre de mes|auditoria|turno)\b/;
 const ABSOLUTOS_RX = /\b(siempre|nunca|jamas|cualquier|cualquiera|todo tipo|en todo momento|todas las veces|todos los problemas|toda necesidad|sin excepcion)\b/;
 const AUTODESC_RX = /^(yo\s+)?(soy|me considero|me caracterizo|me describo|tengo (facilidad|capacidad|habilidad|gran|buena|mucha|excelente)|cuento con|poseo|me gusta|me encanta|se me facilita|se me da|mi fortaleza|destaco por|me distingo|me adapto|siempre (soy|estoy|ayudo|apoyo|he sido))|\bme llevo (muy )?bien\b|\btodos me (quieren|buscan|piden)\b/;
 const NUM_PALABRA = /\b(dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|quince|veinte|treinta|cuarenta|cincuenta|cien|cientos|mil|mitad|doble|triple|docena)\b/;
@@ -414,32 +425,51 @@ const VERBOS_CV = (() => {
     if (!NO.has(norm(sin))) out[norm(sin)] = con;
   });
   erir.forEach(v => { const r = v.slice(0, -2); out[norm(r + "i")] = r + "í"; });
-  Object.assign(out, { trabaje: "trabajé", maneje: "manejé", opere: "operé", guie: "guié", busque: "busqué", llene: "llené", entrene: "entrené" });   // ya sin riesgo de sustantivo
+  Object.assign(out, { trabaje: "trabajé", maneje: "manejé", opere: "operé", busque: "busqué", llene: "llené", entrene: "entrené" });   // ya sin riesgo de sustantivo
   delete out.trabaje; delete out.opere;   // «trabaje», «opere» se usan como subjuntivo en frases comunes; se dejan a la revisión del inicio de renglón
   return out;
 })();
 const LUGARES_ACENTO = { cancun: "Cancún", merida: "Mérida", yucatan: "Yucatán", chichen: "Chichén", itza: "Itzá", mexico: "México", queretaro: "Querétaro", michoacan: "Michoacán", mazatlan: "Mazatlán" };
 /* Sustantivos de CV cuya forma sin acento también existe como verbo («auditorias», «ordenes»): en un CV casi siempre es el sustantivo */
-const SUSTANTIVOS_CV = { auditorias: "auditorías", ordenes: "órdenes", trifasico: "trifásico", trifasicos: "trifásicos", trifasica: "trifásica", monofasico: "monofásico", hidraulica: "hidráulica", hidraulico: "hidráulico", logistica: "logística", practicas: "prácticas", tecnica: "técnica", tecnicas: "técnicas", catalogo: "catálogo", depositos: "depósitos" };
+const SUSTANTIVOS_CV = { ordenes: "órdenes", trifasico: "trifásico", trifasicos: "trifásicos", trifasica: "trifásica", monofasico: "monofásico", hidraulica: "hidráulica", hidraulico: "hidráulico", logistica: "logística", practicas: "prácticas", tecnica: "técnica", tecnicas: "técnicas", catalogo: "catálogo", depositos: "depósitos",
+  auditoria: "auditoría", graficas: "gráficas", publicas: "públicas", publicos: "públicos", estadisticas: "estadísticas", estadistica: "estadística", analiticas: "analíticas",
+  metodologia: "metodología", psicologia: "psicología", pedagogia: "pedagogía", paqueteria: "paquetería", mercancia: "mercancía", contraloria: "contraloría", tesoreria: "tesorería",
+  lavanderia: "lavandería", cafeteria: "cafetería", panaderia: "panadería", reposteria: "repostería", cocteleria: "coctelería", carniceria: "carnicería", papeleria: "papelería",
+  consultoria: "consultoría", asesorias: "asesorías", auditorias: "auditorías", garantias: "garantías", categorias: "categorías", energia: "energía", fotografia: "fotografía" };
 /* Ortografía: acentos y errores de dedo.
    1) Lista propia (rápida, siempre disponible).
    2) Diccionario completo de español (cv/ortografia.js) en cuanto termina de cargar.
    3) Contexto: al inicio de una actividad, «Me encargue de…» → «Me encargué de…» (la forma sin acento también existe).
    opciones.soloAcentos: no propone cambios de letras (para nombres de carreras o TSU, que no se corrigen). */
+/* Palabras que tras artículo son correctas sin acento aunque exista otra con acento («la practica» se corrige, pero «el limite» no siempre): lista de excepciones */
+const SIN_ACENTO_TRAS_ARTICULO = ["animo", "canto", "pago", "cambio", "registro", "control", "apoyo", "manejo", "cargo", "trabajo", "inicio", "envio", "uso", "estudio", "anuncio", "servicio",
+  "esfuerzo", "acuerdo", "seguimiento", "contacto", "trato", "reporte", "corte", "ajuste", "cierre", "costo", "gasto", "precio", "aumento", "ahorro", "presupuesto", "puesto", "proyecto"];
 const ORTO = () => typeof window !== "undefined" && window.CV_ORTO && window.CV_ORTO.listo() ? window.CV_ORTO : null;
+/* La única forma esdrújula con acento de una palabra que existe en el diccionario («computo» → «cómputo», «nomina» → «nómina»), o "" */
+function esdrujula(k) {
+  const O = ORTO(); if (!O || !/[aeo]s?$/.test(k)) return "";
+  const T = { a: "á", e: "é", i: "í", o: "ó", u: "ú" };
+  const alt = [...k].map((c, j) => T[c] ? k.slice(0, j) + T[c] + k.slice(j + 1) : "").filter(x => x && /[áéíóú][^aeiouáéíóú]*[aeiou][^aeiou]*[aeiou]s?$/.test(x) && O.existe(x));
+  return alt.length === 1 ? alt[0] : "";
+}
 function acentos(texto, opciones = {}) {
   // Correos y enlaces no se revisan («daniela.perez@gmail.com» no lleva acentos)
   const out = [], vistos = new Set(), t = String(texto || "").replace(/\S+@\S+|https?:\/\/\S+|www\.\S+|\b\S+\.(com|mx|net|org)\S*/gi, " ");
-  const capi = (w, ok) => w[0] === w[0].toUpperCase() ? ok.charAt(0).toUpperCase() + ok.slice(1) : ok.toLowerCase();
+  // Respeta cómo venía escrita: TODO EN MAYÚSCULAS, Con mayúscula inicial o en minúsculas
+  const capi = (w, ok) => w.length > 1 && w === w.toUpperCase() && w !== w.toLowerCase() ? ok.toLocaleUpperCase("es") : w[0] === w[0].toUpperCase() ? ok.charAt(0).toUpperCase() + ok.slice(1) : ok.toLowerCase();
   const pal = t.split(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/);
   pal.forEach((w, i) => {
     const k = w.toLowerCase(); if (!k || vistos.has(k)) return;
     // Verbo en pasado sin acento; después de «que» puede ser subjuntivo correcto («para que revise»), así que no se toca
-    const verbo = (ORTO_VERBOS[k] || VERBOS_CV[k]) && !/^que$/i.test(pal[i - 1] || "") && !/^que$/i.test(pal[i - 2] || "") ? (ORTO_VERBOS[k] || VERBOS_CV[k]).toLowerCase() : "";
+    // Tras artículo o determinante es sustantivo («el informe», «un reporte», «cada envío»), no verbo
+    const DET = /^(el|un|del|al|este|ese|cada|mi|su|tu|primer|ultimo|nuevo|buen|mismo|otro)$/i;
+    const verbo = (ORTO_VERBOS[k] || VERBOS_CV[k]) && !/^que$/i.test(pal[i - 1] || "") && !/^que$/i.test(pal[i - 2] || "") && !DET.test(pal[i - 1] || "") ? (ORTO_VERBOS[k] || VERBOS_CV[k]).toLowerCase() : "";
     // Lugares con mayúscula («Cancun» → «Cancún»); los nombres de personas no se tocan
     const lugar = /^[A-Z]/.test(w) && LUGARES_ACENTO[k];
     const ok = ORTOGRAFIA[k] || verbo || lugar || SUSTANTIVOS_CV[k];
-    if (ok) { vistos.add(k); out.push({ mal: w, bien: capi(w, ok), tipo: "acento" }); }
+    if (ok) { vistos.add(k); out.push({ mal: w, bien: capi(w, ok), tipo: "acento" }); return; }
+    const ec = ERRORES_COMUNES[k] || ERRORES_COMUNES[norm(k)];
+    if (ec && !opciones.soloAcentos) { vistos.add(k); out.push({ mal: w, bien: capi(w, ec), tipo: "dedo" }); }
   });
   // Palabra pegada a un número: «un80%» → «un 80%», «de3 personas» → «de 3 personas»
   for (const m of t.matchAll(/(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9])((?:un|una|unos|el|la|los|las|de|del|en|al|con|por|a|y|mas|más|casi|hasta|cada|solo|sólo)(\d[\d.,]*%?))(?![A-Za-z])/gi)) {
@@ -465,14 +495,27 @@ function acentos(texto, opciones = {}) {
       const sg = O.sugerir(pm[2]);
       if (sg && sg.tipo === "acento" && sg.lista[0]) { vistos.add(k); out.push({ mal: w, bien: capi(w, pm[1] + sg.lista[0].toLowerCase()), tipo: "acento" }); }
     }
+    // Sustantivo tras artículo o «de» que sin acento es un verbo: «la nomina» → «la nómina», «equipos de computo» → «de cómputo», «el calculo» → «el cálculo»
+    for (const m of t.matchAll(/(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ])(el|la|los|las|un|una|del|al|de|su|sus|mi|mis|cada|este|esta|primer|primera)\s+([A-Za-zñÑ]{5,})(?![A-Za-zÁÉÍÓÚÜÑáéíóúüñ])/gi)) {
+      const w = m[3], k = w.toLowerCase(); if (vistos.has(k) || /^[A-ZÁÉÍÓÚÑ]/.test(w) || /^(esta|este|estas|estos|solo|como|donde|cuando|cuanto|cuanta)$/.test(k)) continue;
+      const alt = esdrujula(k);
+      // Solo si hay una sola forma esdrújula («cómputo», no «computó») y la palabra sin acento es un verbo conjugado (yo calculo, él nomina)
+      if (alt && O.existe(k) && !SIN_ACENTO_TRAS_ARTICULO.includes(k)) { vistos.add(k); out.push({ mal: w, bien: capi(w, alt), tipo: "acento" }); }
+    }
+    // Al inicio de un renglón seguido de «de»: «Calculo de impuestos» → «Cálculo de impuestos» (sustantivo, no «yo calculo»)
+    t.split(/\n/).forEach(l => {
+      const m = l.trim().match(/^([A-Za-zñÑ]{5,})\s+de\s/); if (!m || opciones.soloAcentos) return;
+      const k = m[1].toLowerCase(), alt = esdrujula(k); if (vistos.has(k) || !alt || !O.existe(k) || SIN_ACENTO_TRAS_ARTICULO.includes(k)) return;
+      vistos.add(k); out.push({ mal: m[1], bien: capi(m[1], alt), tipo: "acento" });
+    });
     // Primer verbo de cada renglón sin acento: «Encargue», «Me encargue», «Organize» → pasado con acento si existe
     t.split(/\n/).forEach(l => {
       const m = l.trim().match(/^((?:yo|me|nos|se|le|les)\s+)?([A-Za-zñÑ]{4,})(?:\s+(\S+))?/i); if (!m || opciones.soloAcentos) return;
       const w = m[2], k = w.toLowerCase(); if (vistos.has(k) || !/e$/.test(k) || /[áéíóú]/.test(k)) return;
       // «Corte de caja», «Reporte de ventas», «Base de datos» son sustantivos: sin pronombre, si sigue «de» no se toca
       if (!m[1] && (/^(del?|y|e|o|u|,)$/i.test(m[3] || "") || !m[3])) return;
-      if (/^[A-ZÁÉÍÓÚÑ]/.test(m[3] || "") || NOMBRES_ACENTO[k]) return;   // «Jose Ramon…», «Ruta Maya»: nombres, no verbos
-      if (/^(este|ese|aquel|mientras|siempre|entre|desde|sobre|ante|antes|donde|cuando|porque|base|parte|clase|cliente|gente|nombre|noche|tarde|suerte|fuente|calle|detalle|paquete|equipe|ambiente|corte|reporte|soporte|ajuste|cierre|envase)$/.test(k)) return;   // solo -e → -é («Encargue» → «Encargué»); «Busco» es presente y no se toca
+      if ((/^[A-ZÁÉÍÓÚÑ]/.test(m[3] || "") && !/(z|qu|gu)e$/.test(k) && !VERBOS_CV[k] && !ORTO_VERBOS[k]) || NOMBRES_ACENTO[k]) return;   // «Jose Ramon…», «Ruta Maya»: nombres, no verbos
+      if (/^(este|ese|aquel|mientras|siempre|entre|desde|sobre|ante|antes|donde|cuando|porque|base|parte|clase|cliente|gente|nombre|noche|tarde|suerte|fuente|calle|detalle|paquete|equipe|ambiente|corte|reporte|soporte|ajuste|cierre|envase|mise|chile|pase|clave|frase|viaje|traje|garaje|mensaje|lenguaje|personaje|aprendizaje|hospedaje|montaje|kilometraje|porcentaje|puntaje|oleaje|equipaje|guie|fie|crie|lie|frie|rie)$/.test(k)) return;   // solo -e → -é («Encargue» → «Encargué»); «Busco» es presente y no se toca
       let con = k.slice(0, -1) + "é";
       if (!O.existe(con) && /[zg]e$/.test(k)) con = k.slice(0, -2) + (k.endsWith("ze") ? "cé" : "gué");   // «Organize» → «Organicé», «Entrege» → «Entregué»
       if (O.existe(con) && !PRESENTE[k]) { vistos.add(k); out.push({ mal: w, bien: capi(w, con), tipo: "acento" }); }
@@ -503,7 +546,8 @@ function incompleta(texto) {
   // «más» al final cierra bien la frase («vendimos más»)
   if (/m[aá]s$/i.test(t) && /\b\w+(amos|imos|aron|ieron|[eéií])\s+m[aá]s$/i.test(t)) return /[,;:\-–]$/.test(String(texto).trim());
   const prev = norm(t.split(/\s+/).slice(-2, -1)[0] || "");
-  if (INF_COMPLETO.includes(ult) && /^(a|de|para|por|sin)$/.test(prev)) return /[,;:\-–]$/.test(String(texto).trim());
+  if (/^un[ao]s?$/.test(ult) && /^(cada|alguna?|ninguna?|otra?|uno|una)$/.test(prev)) return /[,;:\-–]$/.test(String(texto).trim());   // «cada una», «una por una»
+  if (INF_COMPLETO.includes(ult) && (/^(a|de|para|por|sin)$/.test(prev) || (/^(y|o|e|u)$/.test(prev) && /\b(para|a|de)\s+\w+(ar|er|ir)\b/i.test(norm(t))))) return /[,;:\-–]$/.test(String(texto).trim());
   return /[,;:\-–]$/.test(String(texto).trim()) || CORTE.includes(ult) || (!!conjugar(ult) && words(t).length >= 3 && !/^(ser|estar|ir)$/.test(ult) && !NO_INF.includes(ult));
 }
 
@@ -1253,6 +1297,79 @@ function huecos(texto) {
   for (const [a, b] of rs.slice(1)) { if (a - fin > 12) out.push({ desde: f(fin), hasta: f(a) }); fin = Math.max(fin, b); }
   return out;
 }
+/* ---------- Equivalencias: lo que pide la vacante y cómo se ve en un CV ----------
+   req: cómo lo escribe la empresa (texto sin acentos); cv: evidencias que lo demuestran.
+   Si «todas» está, el requisito trae dos partes («preventivo y correctivo») y cada una necesita su evidencia: con una sola cuenta a medias. */
+const EQUIVALENCIAS = [
+  { req: /(atencion|servicio|trato)( amable)? (al|a|con)( el)? (cliente|huesped|usuario|public|pacient|comensal|turista|visitante|socio)|servicio al cliente|atencion personalizada|customer (service|experience)|guest (service|relations)/,
+    cv: /\b(atend\w*|atiend\w*|asesor\w*|orient\w*|recib\w*)\b[^.\n]{0,40}\b(client|huesped|usuario|public|pacient|comensal|turista|visitante|mesas|llamadas|socio|pasajer)|servicio al cliente|atencion (al|a|personalizada)|recepcion(?! de (mercancia|material|documento|pedido|producto|paquete))|mostrador|front desk|concierge|mesero|meser[ao]|cajer[ao]|hostess|guest|call center|customer/ },
+  { req: /(?<!punto de )\bventas?\b|comercial|vendedor|ejecutiv\w* de cuenta|prospecci|cierre de (ventas|tratos)/,
+    cv: /\bvend[ií]\w*|\bvendimos\b|\bventas\b|asesor\w* comercial|ejecutiv\w* (de )?(ventas|cuenta)|vendedor|prospect\w*|cerr[eé] \d+|cuota|meta de venta|cliente(s)? nuevos/ },
+  { req: /redes sociales|social media|community manager|marketing digital|contenido digital/,
+    cv: /instagram|facebook|tiktok|meta business|redes sociales|community manager|social media|linkedin|publicaciones|contenido digital|google ads|meta ads|marketing digital/ },
+  { req: /contab|contadur/, cv: /contab|contadur|contador|contpaq|aspel|conciliacion|declaracion|polizas?\b|cuentas por (cobrar|pagar)|estados financieros|impuestos/ },
+  { req: /factura|cfdi|timbrado/, cv: /factur|cfdi|contpaq|aspel|timbr/ },
+  { req: /reclut|seleccion de personal|atraccion de talento|headhunt/, cv: /reclut|candidat|seleccion de personal|vacantes|atraccion de talento|entrevist/ },
+  { req: /mantenimiento preventivo y correctivo|mantenimiento correctivo y preventivo/, todas: [/preventiv/, /correctiv|repar|fallas?\b|averias?|arregl/] },
+  { req: /mantenimiento preventivo/, cv: /preventiv/ },
+  { req: /mantenimiento correctivo/, cv: /correctiv|repar\w*|fallas?\b|averias?|arregl/ },
+  { req: /electric|instalaciones electricas/, cv: /electric|tableros?\b|cableado|baja tension|media tension|luminarias|voltaje|multimetro|contactos electricos|subestacion/ },
+  { req: /refrigeracion y aire acondicionado|aire acondicionado y refrigeracion/, todas: [/refrigera|camara fria|chiller/, /aire acondicionado|minisplit|mini split|hvac|climas?\b|fan ?coil|chiller/] },
+  { req: /refrigeracion/, cv: /refrigera|camara fria|chiller|cuarto frio/ },
+  { req: /aire acondicionado|hvac/, cv: /aire acondicionado|minisplit|mini split|hvac|climas?\b|fan ?coil|chiller/ },
+  { req: /plomeria|hidraulic|fontaner/, cv: /plomer|hidraulic|tuberia|fontaner|bombas? de agua|fugas/ },
+  { req: /inventario|existencias|kardex/, cv: /inventari|conteos?\b|almacen|stock|existencias|kardex|entradas y salidas/ },
+  { req: /almacen|bodega|logistica de almacen|surtido|picking/, cv: /almacen|bodega|inventari|mercancia|montacargas|surt\w*|picking|recepcion de mercancia|embarques?/ },
+  { req: /bajo presion|tolerancia a la presion|presion laboral/, cv: /presion|temporada alta|alta demanda|urgenc|cierre de mes|alta afluencia|ocupacion (al|del) \d+/ },
+  { req: /diseno grafico|diseno digital|paqueteria adobe|suite de adobe|adobe/, cv: /photoshop|illustrator|indesign|canva|figma|corel|diseno grafico|disene (logos?|piezas|banners|publicaciones|carteles|flyers|volantes|la imagen)|premiere|after effects/ },
+  { req: /reposter|pasteler|panader/, cv: /reposter|pastel|postre|panader|pan dulce|bolleria|chocolat|galletas/ },
+  { req: /terminal|punto de venta|\btpv\b|\bpos\b/, cv: /terminal|punto de venta|\btpv\b|\bpos\b|micros|caja registradora|cobr[eéo]/ },
+  { req: /telefon|llamadas|conmutador|call center|centro de contacto/, cv: /telefon|llamadas|conmutador|call center|centro de contacto/ },
+  { req: /\breportes?\b|\binformes?\b/, cv: /report|informe|indicadores|dashboard|tableros? de/ },
+  { req: /liderazgo|manejo de personal|personal a (su )?cargo|coordinacion de (personal|equipos)|supervision de personal|manejo de equipos?/,
+    cv: /\bdirig\w*|coordin\w* (a )?(un )?(equipo|grupo|\d+)|equipo de \d+|a (mi )?cargo de \d+|tuve a mi cargo|supervis\w* (a )?(\d+|un equipo|al personal)|\blidere\b|\blideraba\b|lider de (equipo|proyecto|grupo|area|turno)|\bjef[ae]\b|supervisor|gerente|encargad\w* de turno/ },
+  { req: /nomina/, cv: /nomina|\bnoi\b|finiquito|imss|isr\b/ },
+  { req: /experiencia en (hoteleria|hoteles?|resorts?|hospitalidad|el ramo hotelero|turismo)|ramo hotelero|sector hotelero/,
+    cv: /\bhotel(es)?\b|resort|hostal|hospedaje|posada|all inclusive|tiempo compartido|club vacacional|front desk|ama de llaves|housekeeping/ },
+  { req: /experiencia en (restaurantes?|alimentos y bebidas|a ?& ?b|cocina|bares?)|ramo restaurantero/, cv: /restaurant|meser|cocin|\bbar\b|comensal|alimentos y bebidas|cafeteria|banquete|chef|steward/ },
+  { req: /logistica de eventos|organizacion de eventos|eventos sociales|eventos corporativos/, cv: /evento|congreso|banquete|boda|feria|expo|convencion/ },
+  { req: /programacion|desarrollo de software|desarrollo web|programador|desarrollador/, cv: /programacion|programador|program(e|aba) (en|aplicaci|sistemas?|la pagina|el sitio|una app|un sistema|scripts?|el backend|el frontend|videojuegos)|desarroll\w* (de )?(software|aplicaci|la pagina|sitios?|web|sistema|una app|un sistema)|javascript|python|java\b|php|html|react|node|c#|sql/ }
+];
+/* Carreras que una empresa escribe de un modo y la UT de otro («Contabilidad» = «Contaduría») */
+const CARRERA_EQ = [[/contab|contadur|contador/, /contadur|contab/], [/turism|turistic/, /turism|turistic|hoteleria/], [/hoteler|hospitalidad/, /hoteleria|turism|turistic/],
+  [/sistemas|informatic|computacion|tecnologias? de la informacion|\bti\b|software/, /tecnologia de la informacion|sistemas|informatic|software|redes digitales|computacion/],
+  [/recursos humanos|capital humano|talento humano|gestion del talento/, /capital humano|talento humano|recursos humanos/], [/mercadotecnia|marketing/, /mercadotecnia|marketing/],
+  [/gastronom|artes culinarias|cocina/, /gastronom|artes culinarias/], [/administracion|administrador/, /administracion/],
+  [/mantenimiento|electromecanic|mecatronic/, /mantenimiento/], [/negocios|comercio/, /negocios/]];
+/* Nivel de idioma en una escala de 1 (A1) a 6 (C2); 7 = nativo */
+const NIVEL_TXT = [[/nativ|lengua materna/, 7], [/intermedio[- ]avanzado|intermedio alto|upper/, 4], [/\bc2\b|bilingue|dominio total/, 6], [/\bc1\b|avanzad|fluid|fluent|advanced/, 5], [/\bb2\b|intermedio[- ]avanzado|intermedio alto|upper/, 4],
+  [/\bb1\b|intermedi|conversacional|intermediate/, 3], [/\ba2\b|basico[- ]intermedio/, 2], [/\ba1\b|basic|elemental|principiante/, 1]];
+const nivelDe = t => { const n = norm(t); for (const [rx, v] of NIVEL_TXT) if (rx.test(n)) return v; const toefl = (n.match(/toefl\D{0,10}(\d{3})/) || [])[1]; return toefl ? (+toefl >= 627 ? 6 : +toefl >= 543 ? 5 : +toefl >= 460 ? 3 : 2) : 0; };
+function cubreIdioma(texto, r) {
+  const id = idiomaReq(r); if (!id) return null;
+  const k = norm(id).split(" ")[0], ls = String(texto || "").split("\n").filter(l => norm(l).includes(k));
+  if (!ls.length) return 0;
+  const pide = nivelDe(limpiaReq(r).replace(/ingles|frances|aleman|italiano|portugues/gi, "")) || 1;
+  // El nivel puede venir en el mismo renglón («Inglés B1») o junto al nombre del idioma en una lista («Idiomas: Inglés (B2), Francés (A2)»)
+  const tiene = Math.max(...ls.map(l => { const n = norm(l), i = n.indexOf(k); return nivelDe(n.slice(i, i + 40)); }));
+  return !tiene ? .5 : tiene >= pide ? 1 : .5;
+}
+function cubreConcepto(n, r) {
+  const q = norm(limpiaReq(r));
+  for (const c of EQUIVALENCIAS) {
+    if (!c.req.test(q)) continue;
+    if (c.todas) { const k = c.todas.filter(x => x.test(n)).length; return k === c.todas.length ? 1 : k ? .5 : 0; }
+    return c.cv.test(n) ? 1 : 0;
+  }
+  return null;
+}
+/* «Manejo de paquetería Office»: Excel, Word, PowerPoint u Outlook cuentan; con 2 o más (o «Office/Microsoft 365») está completo */
+function cubreOffice(n, r) {
+  if (!/\b(paqueteria )?(microsoft )?office\b|ofimatica|paqueteria basica/.test(norm(limpiaReq(r))) || /excel|word|powerpoint/.test(norm(limpiaReq(r)))) return null;
+  if (/\boffice\b|microsoft 365|office 365|ofimatica/.test(n)) return 1;
+  const k = ["excel", "word", "powerpoint", "outlook", "google workspace", "google sheets", "google docs"].filter(x => new RegExp("\\b" + x + "\\b").test(n)).length;
+  return k >= 2 ? 1 : k ? .5 : 0;
+}
 /* ¿Qué tanto cubre el CV un requisito? 1, .5, 0, o null si no se puede saber leyendo un CV */
 function cubreReq(texto, r, m = {}) {
   const tipo = tipoReq(r), n = norm(texto);
@@ -1263,6 +1380,7 @@ function cubreReq(texto, r, m = {}) {
     const alts = q.replace(/^(licenciatura|ingenieria|tsu|tecnico superior universitario|carrera tecnica|tecnico|bachillerato|preparatoria|maestria)\s*(en\s+)?/, "")
       .split(/,|\s+y\/o\s+|\s+o\s+|\/|\s+u\s+/).map(a => a.replace(/^(licenciatura|ingenieria|lic\.?|ing\.?)\s+(en\s+)?/, "").replace(/\b(a ?fin|afines)\b/g, "").trim()).filter(a => a.length > 2);
     if (alts.some(a => n.includes(a))) return 1;
+    if (alts.some(a => CARRERA_EQ.some(([pide, cv]) => pide.test(a) && cv.test(n)))) return 1;
     const raices = alts.flatMap(a => a.split(/\s+/).filter(w => w.length >= 6).map(w => w.slice(0, 6)));
     if (raices.some(w => n.includes(w))) return 1;
     if (/a ?fin|afines/.test(q) && (!grado || n.includes(grado.split(" ")[0]))) return .5;
@@ -1274,9 +1392,26 @@ function cubreReq(texto, r, m = {}) {
     const tiene = Math.max(mesesExperiencia(texto), dice);
     return tiene >= pide ? 1 : tiene >= pide / 2 ? .5 : 0;
   }
+  // Idioma con nivel («Inglés intermedio» ↔ «Inglés B1»)
+  const ci = cubreIdioma(texto, r); if (ci !== null) return ci;
   // Habilidad blanda («Actitud de servicio y trato amable»): cuenta completa si el CV la demuestra con un ejemplo en Habilidades blandas
-  const hb = !idiomaReq(r) && blandaDe(limpiaReq(r));
+  const hb = blandaDe(limpiaReq(r));
   if (hb) { const b = (m.blandas || []).find(x => x.h === hb); if (b) return b.ej && words(b.ej).length >= 8 ? 1 : .5; }
+  // Paquetería Office y equivalencias conocidas («Atención a huéspedes» ↔ «Atendí a 40 huéspedes»); si no hay evidencia, se sigue midiendo como antes
+  const co = cubreOffice(n, r); if (co !== null) return co;
+  // Un concepto conocido sin evidencia no cuenta a medias por palabras sueltas («Redes Cisco» no es «redes sociales»)
+  const porConcepto = (rq, solo) => { const ce = cubreConcepto(n, rq); if (ce === null) return null;
+    const v = ce ? Math.max(ce, cobertura(texto, rq)) : (!/^experiencia/.test(norm(limpiaReq(rq))) && cobertura(texto, rq) === 1 ? 1 : 0);
+    // Una actitud («actitud de servicio», «trato amable») sin ejemplo propio cuenta a medias aunque el puesto la muestre; una función («atención al cliente») cuenta completa
+    return hb && solo && /actitud|trato amable|amabilidad|vocacion|disposicion|calidez|empatia|cortes/.test(norm(rq)) ? Math.min(v, .5) : v; };
+  // Requisito con dos partes («logística de eventos y seguimiento de programas»): cada parte necesita su evidencia
+  const partes = limpiaReq(r).replace(/^(conocimientos?|experiencia|manejo|dominio)\s+(en|de)\s+/i, "").split(/\s*,\s*|\s+y\s+/).map(x => x.trim()).filter(Boolean);
+  const todas = EQUIVALENCIAS.some(c => c.todas && c.req.test(norm(limpiaReq(r))));
+  if (!todas && partes.length >= 2 && partes.every(x => words(x).length >= 2) && partes.some(x => cubreConcepto(n, x) !== null)) {
+    const vs = partes.map(x => { const c = porConcepto(x, true); return c !== null ? c : cobertura(texto, x); });
+    return vs.every(v => v >= 1) ? 1 : vs.some(v => v > 0) ? .5 : 0;
+  }
+  const pc = porConcepto(r, true); if (pc !== null) return pc;
   // Herramientas: cuenta que aparezcan en el CV (el nivel «intermedio» casi nunca se escribe)
   const hs = herramientasEn(r);
   if (hs.length) { const k = hs.filter(h => n.includes(norm(h))).length / hs.length; return k >= .99 ? 1 : k > 0 ? .5 : 0; }
@@ -1318,5 +1453,5 @@ function matchVacante(v, { texto = "", respuestas = null, modelo = null } = {}) 
 
 window.CV_REGLAS = { recorta, nombrePropio, idiomaPropio, objetivoVago, evaluarCV, modeloDesdePDF, bandaCV, BLANDAS_SINONIMOS, acentos, corregirAcentos, incompleta, BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
   norm, words, datosSensibles, pareceDireccion, correoPocoProfesional, alertasLinea, cambiarInicio,
-  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca, herramientasEn, primeraPersona, ciudadEstado, ortoTitulo, ortoLista, sinVineta, lineas, idiomaReq, huecos, MARCA_CARLOS, esDeCarlos, sinMarca, importarCV, sinEtiquetas };
+  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca, herramientasEn, primeraPersona, ciudadEstado, ortoTitulo, ortoLista, sinVineta, lineas, idiomaReq, huecos, MARCA_CARLOS, esDeCarlos, sinMarca, importarCV, sinEtiquetas, nivelDe, EQUIVALENCIAS };
 })();

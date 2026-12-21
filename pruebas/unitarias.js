@@ -176,6 +176,27 @@ caso("robustez", "ejemplo STAR con «regresaron a comprar» llega a nivel 3", R.
 caso("robustez", "nombre con apóstrofo", R.nombrePropio("ana sofía o'connor"), "Ana Sofía O'Connor");
 caso("robustez", "apellido compuesto con guion", R.nombrePropio("LUIS PEREZ-CANUL"), "Luis Perez-Canul");
 
+/* ---------- 12. Banco de errores reales de estudiantes y banco de renglones que no se tocan ---------- */
+const banco = f => fs.readFileSync(path.join(__dirname, "archivos", f), "utf8").split("\n").filter(l => l.trim() && !l.startsWith("#"));
+banco("errores-estudiantes.txt").map(l => l.split(" | ")).forEach(([a, b]) => caso("errores-estudiantes", `«${a}» → «${b}»`, R.corregirAcentos(a), b));
+banco("no-tocar.txt").forEach(l => caso("no-tocar", `«${l}»`, [...R.acentos(l).map(x => x.mal + "→" + x.bien), ...R.informal(l).map(x => x.texto || x.tipo)], []));
+
+/* ---------- 13. Equivalencias de requisitos (lo que pide la vacante ↔ cómo se ve en el CV), con trampas ---------- */
+banco("equivalencias.txt").map(l => l.split(" | ")).forEach(([r, t, esp]) => { const tt = t.replace(/\\n/g, "\n");
+  caso("equivalencias", `«${r}» con «${R.recorta(tt.replace(/\n/g, " / "), 50)}» → ${esp}`, R.cubreReq(tt, r, R.modeloDesdePDF({ texto: tt, lineas: tt.split("\n"), paginas: 1 })), +esp); });
+[["Inglés B1", 3], ["inglés intermedio-avanzado", 4], ["Inglés avanzado", 5], ["TOEFL ITP 560", 5], ["Inglés básico", 1], ["Español nativo", 7], ["Inglés", 0]].forEach(([t, v]) => caso("equivalencias", `nivel de «${t}» = ${v}`, R.nivelDe(t), v));
+
+/* ---------- 14. Ejemplos de habilidades blandas: los buenos se reconocen completos y los flojos no pasan ---------- */
+banco("ejemplos-blandas.txt").map(l => l.split(" | ")).forEach(([h, t]) => { const c = R.coachBlanda(t, h);
+  caso("ejemplos-buenos", `${h}: «${R.recorta(t, 55)}»`, [c.nivel, ...c.tips.filter(x => !x.opcional).map(x => x.clave)], [3]); });
+banco("ejemplos-flojos.txt").map(l => l.split(" | ")).forEach(([h, t]) => caso("ejemplos-flojos", `${h}: «${t}»`, R.coachBlanda(t, h).nivel, x => x < 3));
+// Los ejemplos que el propio Carlos sugiere deben pasar su propia revisión
+for (const [h, t] of [...Object.entries(R.CV_CONFIG.blandas), ...Object.entries(R.CV_CONFIG.blandasPro)]) { const c = R.coachBlanda(t, h);
+  caso("ejemplos-de-carlos", `${h}: «${R.recorta(t, 50)}»`, [c.nivel, ...c.tips.filter(x => !x.opcional).map(x => x.clave)], [3]); }
+
+/* ---------- 15. Actividades bien escritas de todas las carreras: sin peros ---------- */
+banco("actividades-buenas.txt").forEach(l => caso("actividades-buenas", `«${R.recorta(l, 60)}»`, [...R.coachLinea(l, {}).filter(x => !x.opcional).map(x => x.clave), ...R.acentos(l).map(x => x.mal)], []));
+
 /* ---------- Resumen ---------- */
 fallas.forEach(f => console.log(f));
 console.log(`\n${mal ? "❌" : "✅"} ${ok} de ${ok + mal} pruebas pasaron${mal ? `; ${mal} fallaron` : ""}.`);

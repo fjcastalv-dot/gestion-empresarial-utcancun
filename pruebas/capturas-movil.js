@@ -9,12 +9,17 @@ const CV = { nombreCompleto: "Valeria Gomez Canche", situacion: "Egresado(a) rec
   proyectos: [{ nombre: "Ruta ecoturística en Puerto Morelos", desc: "Diseño de un recorrido turístico sustentable", logro: "Presenté la ruta ante 3 profesores y obtuvimos la calificación más alta" }],
   blandas: [{ h: "Servicio al cliente", ej: "" }], skills: ["Opera PMS", "Excel"], usosIA: [], idiomas: [{ idioma: "Inglés", nivel: "B1" }], certs: [],
   ciudad: "Cancún, Q. Roo", tel: "998 123 4567", correo: "valeria.gomez@gmail.com", link: "", perfil: "", perfilEditado: false };
+// El mismo CV con palabras larguísimas sin espacios (correo, enlace y empresa pegados): nada debe salirse de la pantalla
+const LARGO = JSON.parse(JSON.stringify(CV)); Object.assign(LARGO, { correo: "valeria.fernanda.gomez.canche.2025@gmail.com", link: "linkedin.com/in/valeria-fernanda-gomez-canche-licenciada-en-turismo-cancun",
+  experiencias: [{ ...CV.experiencias[0], empresa: "CorporacionInternacionalDeServiciosTuristicosDelCaribeMexicano", acts: ["Atendí a 60 huéspedes al día en recepción con el sistema https://reservaciones.hotelriupalacelasamericas.com/panel/administracion", ...CV.experiencias[0].acts] }] });
 const PANTALLAS = [
   ["menu", "menu"], ["f_datos", "datos"], ["f_datos", "datos-error", async p => { await p.fill("#cvCtl [name=correo]", "valeria@gmial.com"); await p.click("#cvDock [data-nav=sig]"); await p.waitForTimeout(600); }],
   ["f_edu", "educacion"], ["f_exp:0", "experiencia"], ["f_exp:0", "experiencia-error", async p => { await p.fill("#cvCtl [name=fy]", "2024"); await p.click("#cvDock [data-nav=sig]"); await p.waitForTimeout(600); }],
   ["b3_acts:0", "actividades", async p => { await p.click("#cvCtl .cv-tools-ficha summary"); await p.waitForTimeout(300); }], ["f_proy:0", "proyecto"],
   ["req:0", "requisito"], ["req_idioma:0", "idioma"], ["bl_ej:0", "blanda"], ["b5_tools", "herramientas"], ["b7_perfil", "perfil"], ["b8_preview", "vista-previa"],
-  ["b3_acts:0", "cv-en-vivo", async p => { await p.click("[data-vivo]:visible"); await p.waitForTimeout(500); }]
+  ["b3_acts:0", "cv-en-vivo", async p => { await p.click("[data-vivo]:visible"); await p.waitForTimeout(500); }],
+  ["f_datos", "largo-datos", null, LARGO], ["f_exp:0", "largo-experiencia", null, LARGO], ["b8_preview", "largo-vista-previa", null, LARGO],
+  ["b3_acts:0", "largo-cv-en-vivo", async p => { await p.click("[data-vivo]:visible"); await p.waitForTimeout(500); }, LARGO]
 ];
 (async () => {
   const b = await chromium.launch(); let malas = 0;
@@ -22,8 +27,8 @@ const PANTALLAS = [
     const ctx = await b.newContext({ viewport: { width: ancho, height: 780 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
     const p = await ctx.newPage(), errs = []; p.on("pageerror", e => errs.push(e.message));
     await p.goto("http://localhost:8810/#bolsa"); await p.waitForTimeout(600);
-    for (const [paso, nom, accion] of PANTALLAS) {
-      await p.evaluate(([cv, paso]) => { localStorage.removeItem("cesarVictorFlotante"); localStorage.setItem("cesarVictorCV", JSON.stringify({ v: 1, nombre: "Valeria", modo: "crear", vacId: "avasa-customer-experience", step: paso, hist: ["menu"], req: {}, donde: {}, cv })); }, [CV, paso]);
+    for (const [paso, nom, accion, cvx] of PANTALLAS) {
+      await p.evaluate(([cv, paso]) => { localStorage.removeItem("cesarVictorFlotante"); localStorage.setItem("cesarVictorCV", JSON.stringify({ v: 1, nombre: "Valeria", modo: "crear", vacId: "avasa-customer-experience", step: paso, hist: ["menu"], req: {}, donde: {}, cv })); }, [cvx || CV, paso]);
       await p.reload(); await p.waitForTimeout(500); await p.click("#cvFab"); await p.waitForTimeout(1200);
       if (await p.locator("#cvCtl button", { hasText: "Seguir" }).count()) { await p.locator("#cvCtl button", { hasText: "Seguir" }).first().click(); await p.waitForTimeout(1200); }
       if (accion) await accion(p).catch(e => errs.push(`${nom}: ${e.message.split("\n")[0]}`));

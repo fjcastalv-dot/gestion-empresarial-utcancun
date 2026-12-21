@@ -29,5 +29,30 @@ Gravedad: 🔴 se pierde información, no se puede avanzar o la calificación sa
 - 🟢 (27) Máximo 5 experiencias (con aviso amable) y consejo, sin restar puntos, cuando hay más de un año sin actividad entre trabajos.
 - (21) «¿qué hacías?» en el trabajo actual ya estaba corregido en las fichas.
 
+## Fase 3 · más conocimiento y cacería de errores (20-12-2026) — corregidos
+Sin funciones nuevas: más conocimiento medido con bancos de casos y errores encontrados con entradas extremas. Red de pruebas: de 311 a 777 reglas, 11 recorridos, 23 críticos y 38 pantallas de celular.
+
+**Bancos nuevos (pruebas/archivos)**
+- `errores-estudiantes.txt`: 135 renglones con errores típicos (acentos, s/c/z, b/v, h, verbos en pasado, errores de dedo, MAYÚSCULAS). Antes corregía 72 de 89; ahora 135 de 135.
+- `no-tocar.txt`: 134 renglones correctos (apellidos mayas, empresas de Cancún, presentes, inglés de oficio). Ninguno se marca.
+- `equivalencias.txt`: 66 pares requisito ↔ CV, con trampas. Antes acertaba 21 de 51; ahora 66 de 66.
+- `ejemplos-blandas.txt` y `ejemplos-flojos.txt`: 29 ejemplos buenos de todas las carreras (antes solo 15 se reconocían completos; ahora 29) y 15 flojos que nunca llegan a «ejemplo de reclutador».
+- `actividades-buenas.txt`: 35 actividades de las 9 carreras, sin peros.
+
+**Errores corregidos**
+- 🔴 El corrector ignoraba toda palabra con mayúscula inicial (casi todos los renglones de un CV): «Conosimiento», «Mantenimeinto», «Sertificado» pasaban sin aviso. Ahora se revisa la primera palabra de cada renglón, sin tocar nombres ni empresas («Aguakan», «Palace Resorts»).
+- 🔴 Corregía «el informe» como si fuera el verbo «informé» (y cualquier sustantivo tras artículo que coincide con un verbo).
+- 🔴 En renglones en MAYÚSCULAS dejaba «Atención AL CLIENTE». Ahora respeta las mayúsculas.
+- 🔴 El match solo buscaba las mismas palabras: «Excel, Word» no cumplía «paquetería Office», «Atendí a 40 huéspedes» no cumplía «atención a huéspedes», Contaduría no equivalía a Contabilidad, «Inglés B1» no cumplía «inglés intermedio». Ahora conoce 28 equivalencias, carreras equivalentes y niveles de idioma (A1–C2, básico/intermedio/avanzado, TOEFL). Una actitud («trato amable») sin ejemplo cuenta a medias, y un requisito de dos partes necesita las dos.
+- 🟡 El ejemplo de Adaptabilidad que Carlos mismo sugiere se marcaba como «frase incompleta» («…de cada una»). Los 24 ejemplos sugeridos ahora pasan su propia revisión.
+- 🟡 «Regresaron a comprar», «aprendí a programar», «dejaron de faltar», «costeo estándar», «rolar turnos y viajar» se marcaban como frases cortadas.
+- 🟡 «guie» se corregía a «guié»; la RAE lo escribe sin tilde desde 2010.
+- 🟡 Código pegado por error («<b>», «<img…>», «<script>») entraba al CV y al perfil. Nunca se ejecutó (el sitio ya estaba protegido), pero ahora se quita al continuar.
+- 🟡 En celular, un correo, enlace o nombre de empresa larguísimo se salía de la pantalla en la vista previa y en el CV en tiempo real (solo celular; escritorio sin cambios).
+- 🟢 «O'connor» → «O'Connor»; «Pérez-canul» → «Pérez-Canul». Archivo «CV-Ana-O.docx» → «CV-Ana-Oconnor.docx»; con dos nombres y un apellido usa el apellido.
+- 🟢 Una herramienta que quedaba solo en signos («"») ya no se agrega.
+- 🟢 La prueba del PDF escaneado dependía de un archivo que ya no existía y pasaba sin probar; ahora usa uno propio, más pruebas de Word dañado y Word casi vacío.
+
 ## Pendientes
-- Ninguno de la lista original. Siguiente: Fase 3 (prueba con estudiantes reales).
+- Faltan los nombres oficiales de algunos TSU (Contaduría y TI) en `CV_CONFIG.tsu`: no se inventan; hay que tomarlos de la UT.
+- Carteles de vacantes (Outlook): cuando estén, sumar sus requisitos al banco de equivalencias.

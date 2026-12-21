@@ -1,0 +1,68 @@
+# Requisito de la vacante | texto del CV | cobertura esperada (1 completo, 0.5 en parte, 0 no)
+Manejo de paquetería Office | HABILIDADES\nExcel, Word, PowerPoint | 1
+Manejo de paquetería Office | HABILIDADES\nExcel | 0.5
+Manejo de paquetería Office | HABILIDADES\nMicrosoft 365 y Google Workspace | 1
+Manejo de Office | HABILIDADES\nWord y Excel | 1
+Excel intermedio | HABILIDADES\nExcel, Canva | 1
+Excel avanzado | HABILIDADES\nCanva, Photoshop | 0
+Atención a huéspedes | EXPERIENCIA\nRecepcionista · Hotel Riu\nAtendí a 40 huéspedes por turno en recepción | 1
+Atención al cliente | EXPERIENCIA\nCajera · Oxxo\nAtendí a 80 clientes al día en caja | 1
+Servicio al cliente | EXPERIENCIA\nMesero · Restaurante\nAtendí 12 mesas por turno y los comensales dejaron reseñas positivas | 1
+Experiencia en ventas | EXPERIENCIA\nAsesora comercial · Liverpool\nVendí 300 mil pesos al mes en el departamento de ropa | 1
+Experiencia en ventas | EXPERIENCIA\nAuxiliar de almacén\nAcomodé mercancía en anaqueles | 0
+Manejo de redes sociales | EXPERIENCIA\nCommunity manager\nGestioné las cuentas de Instagram y Facebook de la marca | 1
+Manejo de redes sociales | HABILIDADES\nMeta Business Suite, TikTok, Canva | 1
+Conocimientos de contabilidad | EDUCACIÓN\nLicenciatura en Contaduría | 1
+Facturación electrónica | EXPERIENCIA\nAuxiliar contable\nEmití 200 CFDI al mes en CONTPAQi | 1
+Manejo de CFDI | EXPERIENCIA\nAuxiliar contable\nElaboré facturas electrónicas para 30 clientes | 1
+Reclutamiento y selección | EXPERIENCIA\nAuxiliar de RH\nRecluté y entrevisté a 40 candidatos al mes | 1
+Mantenimiento preventivo y correctivo | EXPERIENCIA\nTécnico de mantenimiento\nRealicé mantenimientos preventivos a 20 equipos y reparé fallas eléctricas | 1
+Conocimientos en electricidad | EXPERIENCIA\nTécnico\nInstalé tableros eléctricos y cableado en baja tensión | 1
+Refrigeración y aire acondicionado | EXPERIENCIA\nTécnico\nDi mantenimiento a 15 minisplits y a la cámara de refrigeración | 1
+Inventarios | EXPERIENCIA\nAlmacenista\nControlé el inventario semanal de 3 almacenes | 1
+Control de inventarios | EXPERIENCIA\nAlmacenista\nRealicé conteos cíclicos de 500 productos | 1
+Trabajo bajo presión | HABILIDADES BLANDAS\nTolerancia a la presión: En temporada alta atendí a 200 visitantes al día | 1
+Manejo de Opera PMS | HABILIDADES\nOpera PMS, Excel | 1
+Manejo de Opera | HABILIDADES\nOpera PMS | 1
+Programación en Python | HABILIDADES\nPython, SQL, Git | 1
+Desarrollo web | EXPERIENCIA\nDesarrollador\nProgramé la página web de la empresa en HTML, CSS y JavaScript | 1
+Diseño gráfico | HABILIDADES\nPhotoshop, Illustrator, Canva | 1
+Logística de eventos | EXPERIENCIA\nCoordinadora de eventos\nCoordiné la logística de 40 eventos al año | 1
+Cocina caliente | EXPERIENCIA\nCocinero\nPreparé platillos de cocina caliente para 200 comensales | 1
+Cocina fría | EXPERIENCIA\nCocinero\nPreparé ensaladas y entradas frías | 0.5
+Repostería | EXPERIENCIA\nPastelero\nElaboré pasteles y postres para el buffet | 1
+Manejo de caja | EXPERIENCIA\nCajera\nRealicé el corte de caja diario sin diferencias | 1
+Licenciatura en Administración o afín | EDUCACIÓN\nLicenciatura en Administración | 1
+Licenciatura en Mercadotecnia o afín | EDUCACIÓN\nLicenciatura en Negocios y Mercadotecnia | 1
+Licenciatura en Turismo o afín | EDUCACIÓN\nLicenciatura en Gestión y Desarrollo Turístico | 1
+Ingeniería en Sistemas o afín | EDUCACIÓN\nIngeniería en Tecnología de la Información e Innovación Digital | 1
+Carrera en Gastronomía | EDUCACIÓN\nTécnico Superior Universitario en Gastronomía | 1
+Licenciatura en Contabilidad | EDUCACIÓN\nLicenciatura en Contaduría | 1
+Licenciatura en Recursos Humanos o afín | EDUCACIÓN\nTécnico Superior Universitario en Administración, Área Capital Humano | 1
+Licenciatura en Psicología | EDUCACIÓN\nLicenciatura en Gastronomía | 0
+Inglés intermedio | IDIOMAS\nInglés B1 | 1
+Manejo de terminal punto de venta | EXPERIENCIA\nCajero\nCobré con terminal bancaria y TPV | 1
+Atención telefónica | EXPERIENCIA\nRecepcionista\nAtendí 60 llamadas al día en el conmutador | 1
+Elaboración de reportes | EXPERIENCIA\nAuxiliar\nElaboré reportes semanales de ventas | 1
+Manejo de personal | EXPERIENCIA\nSupervisor\nCoordiné a un equipo de 8 personas | 1
+Liderazgo de equipos | EXPERIENCIA\nJefe de turno\nDirigí a 6 meseros en el turno nocturno | 1
+Manejo de nómina | EXPERIENCIA\nAuxiliar de RH\nCalculé la nómina quincenal de 120 colaboradores | 1
+Experiencia en hotelería | EXPERIENCIA\nRecepcionista · Hotel Riu Palace | 1
+Experiencia en restaurantes | EXPERIENCIA\nMesero · Restaurante La Habichuela | 1
+Experiencia en almacén | EXPERIENCIA\nAuxiliar de bodega\nAcomodé mercancía | 1
+# Trampas: parecen lo mismo pero no lo demuestran
+Experiencia en ventas | EXPERIENCIA\nRecepcionista\nAtendí a 40 huéspedes en recepción | 0
+Manejo de redes sociales | HABILIDADES\nRedes Cisco y cableado estructurado | 0
+Liderazgo de equipos | EXPERIENCIA\nAuxiliar en una empresa líder en el mercado | 0
+Experiencia en hotelería | EDUCACIÓN\nTécnico Superior Universitario en Turismo, Área Hotelería | 0
+Programación | EXPERIENCIA\nAsistente\nProgramé la agenda del gerente | 0
+Atención al cliente | EXPERIENCIA\nAlmacenista\nRecepción de mercancía y acomodo | 0
+Inglés avanzado | IDIOMAS\nInglés B1 | 0.5
+Inglés intermedio | IDIOMAS\nFrancés B2 | 0
+Inglés intermedio-avanzado | Idiomas: Inglés (B2), Francés (A2) | 1
+Inglés intermedio-avanzado | Idiomas: Francés (C1), Inglés (A2) | 0.5
+Mantenimiento preventivo y correctivo | EXPERIENCIA\nTécnico\nRealicé mantenimiento preventivo a 10 equipos | 0.5
+Conocimientos de contabilidad | EXPERIENCIA\nCajera\nEmití tickets de venta | 0
+Licenciatura en Psicología o afín | EDUCACIÓN\nLicenciatura en Administración | 0.5
+Licenciatura en Contabilidad | EDUCACIÓN\nLicenciatura en Administración | 0
+Refrigeración y aire acondicionado | EXPERIENCIA\nTécnico\nDi mantenimiento a 15 minisplits | 0.5

@@ -590,3 +590,5 @@
   .cv-head .cv-beta{font-size:.58rem;padding:1px 6px;vertical-align:2px}
   .cv-legal .largo{display:none}.cv-legal .corto{display:inline}
 }
+/* Celular: correos, enlaces o nombres larguísimos sin espacios se parten en vez de salirse de la pantalla */
+@media (max-width:560px){.cv-bub,.cv-preview,.cv-float-doc,#cvLiveDoc,.cv-item span,.cv-tag{overflow-wrap:anywhere}}
