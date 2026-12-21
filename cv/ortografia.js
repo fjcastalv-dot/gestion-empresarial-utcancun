@@ -139,6 +139,7 @@
     "webinar webinars bootcamp workshop coworking home office remote part time full time freelancer branding storytelling copywriting copy community-manager " +
     // Monosílabos que la RAE escribe sin acento desde 2010
     "guie guio guion guiones hui huis lie lio fie fio crie crio frie truhan " +
+    "subgerente subgerentes subgerencia subdirector subdirectora subjefe subcontador sommelier sommeliers garrotero garrotera camarista camaristas monitorista cantinero " +
     // Hotelería y restaurantes en Cancún
     "minibar minibares frigobar audit auditor night mise place amenities hostess runner busser houseman laundry overbooking upgrade upgrades late early walk-in no-show " +
     "rack rate voucher vouchers transfer transfers shuttle front-desk guest guests experience relations reservations agent supervisor manager pool beach butler " +

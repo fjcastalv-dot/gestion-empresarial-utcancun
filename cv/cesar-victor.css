@@ -592,3 +592,7 @@
 }
 /* Celular: correos, enlaces o nombres larguísimos sin espacios se parten en vez de salirse de la pantalla */
 @media (max-width:560px){.cv-bub,.cv-preview,.cv-float-doc,#cvLiveDoc,.cv-item span,.cv-tag{overflow-wrap:anywhere}}
+/* Palabras clave para los filtros */
+.cv-kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cv-kw-add{display:inline-block;padding:5px 10px;border:1px dashed var(--green-ink);border-radius:99px;font-size:.84rem;text-align:left;background:transparent;cursor:pointer}
+.cv-kw-tag{display:inline-block;padding:4px 10px;border-radius:99px;background:var(--band);font-size:.84rem}

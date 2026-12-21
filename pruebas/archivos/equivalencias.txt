@@ -66,3 +66,20 @@ Conocimientos de contabilidad | EXPERIENCIA\nCajera\nEmití tickets de venta | 0
 Licenciatura en Psicología o afín | EDUCACIÓN\nLicenciatura en Administración | 0.5
 Licenciatura en Contabilidad | EDUCACIÓN\nLicenciatura en Administración | 0
 Refrigeración y aire acondicionado | EXPERIENCIA\nTécnico\nDi mantenimiento a 15 minisplits | 0.5
+# Requisitos reales de los flyers de 2026
+Conciliacion Bancaria | EXPERIENCIA\nAuxiliar contable\nConcilié 4 cuentas bancarias cada mes | 1
+Manejo de banca en línea | EXPERIENCIA\nAuxiliar administrativo\nRealicé transferencias y pagos a proveedores desde el portal bancario | 1
+Cuentas por pagar | EXPERIENCIA\nAuxiliar contable\nProgramé los pagos a 30 proveedores cada semana | 1
+Lectura e interpretación de planos | HABILIDADES\nAutoCAD, SketchUp | 1
+Lectura e interpretación de planos | HABILIDADES\nExcel, Canva | 0
+Técnico B AA y Refrigeración | EXPERIENCIA\nTécnico\nDi mantenimiento a 20 equipos de aire acondicionado | 0.5
+Análisis de datos | EXPERIENCIA\nBecario\nAnalicé las métricas de ventas en Power BI cada semana | 1
+Análisis de datos | EXPERIENCIA\nAuxiliar\nCapturé datos en Excel | 0
+Excelente ortografía y redacción | EXPERIENCIA\nCommunity manager\nRedacté 20 publicaciones al mes para la marca | 1
+Control y cuadre de caja chica | EXPERIENCIA\nCajera\nRealicé el corte de caja diario sin diferencias | 1
+Conocimientos en cosmetología y terapias corporales | EDUCACIÓN\nDiplomado en Cosmetología\nEXPERIENCIA\nTerapeuta\nApliqué tratamientos faciales en el spa del hotel | 1
+Manejo de grupos | EXPERIENCIA\nInstructor\nImpartí clases de inglés a grupos de 25 alumnos | 1
+Manejo de grupos | EXPERIENCIA\nMesero\nAtendí grupos de turistas en el restaurante | 0
+Manejo de paquetería Office | HABILIDADES\nOfimática: Word, Excel, PowerPoint | 1
+Dominio de software de ofimática | HABILIDADES\nExcel, Word | 1
+Excel intermedio e inglés deseable | HABILIDADES\nExcel\nIDIOMAS\nInglés B1 | 1

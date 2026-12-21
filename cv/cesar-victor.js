@@ -636,8 +636,19 @@ function matchHTML(m, pdf = false) {
     <ul class="cv-match">${m.items.map(i => `<li>${ic[i.estado]} ${e(i.req)}${i.tipo === "deseable" ? ' <span class="muted">(deseable)</span>' : ""}</li>`).join("")}</ul>
     ${m.items.some(i => i.estado === "entrevista") ? `<p class="muted" style="font-size:.84rem;margin-top:4px">💬 Disponibilidad, residencia y similares no se leen en un CV: se confirman en la entrevista.</p>` : ""}
     ${faltan.length ? `<p style="margin-top:6px">Para lo que aún no cubres: busca un curso gratuito, practícalo en un proyecto o menciona en la entrevista que estás aprendiendo.${porQue("todaviaNo")}</p>` : ""}
-    ${m.pct !== null ? `<p style="margin-top:6px">Palabras clave de la vacante en tu CV: <b>${m.pct}%</b>${porQue("palabrasClave")}</p>${m.palabras.some(p => !p.ok) ? `<p class="muted" style="font-size:.84rem">No aparecen: ${e(m.palabras.filter(p => !p.ok).map(p => p.k).join(", "))}.</p>` : ""}` : ""}
-    ${pdf && (faltan.length || m.palabras.some(p => !p.ok)) ? `<p class="muted" style="font-size:.84rem;margin-top:4px">Agrégalos solo si de verdad los tienes.</p>` : ""}`;
+    ${kwHTML(m, pdf)}
+    ${pdf && (faltan.length || m.palabras.some(p => !p.ok && !p.cumple)) ? `<p class="muted" style="font-size:.84rem;margin-top:4px">Agrégalos solo si de verdad los tienes.</p>` : ""}`;
+}
+/* Palabras clave para los filtros: «ya lo tienes, pero escríbelo como la vacante» se separa de «no aparece» */
+function kwHTML(m, pdf) {
+  if (m.pct === null) return "";
+  const tiene = m.palabras.filter(p => !p.ok && p.cumple), noEsta = m.palabras.filter(p => !p.ok && !p.cumple);
+  const conBoton = p => !pdf && !R.idiomaReq(p.k) && !S.cv.skills.some(x => R.norm(x) === R.norm(p.k));
+  return `<p style="margin-top:10px"><b>🔎 Palabras clave para los filtros</b>${porQue("palabrasClave")}</p>
+    <div class="cv-mbar"><i style="--p:${m.pct}%"></i><span>${m.pct}% de las palabras de la vacante</span></div>
+    ${tiene.length ? `<p style="margin-top:6px">Esto ya lo tienes, pero tu CV no lo dice con las palabras de la vacante. Muchas empresas filtran los CV con apps que buscan el texto exacto, así que ${pdf ? "escríbelo tal cual" : "agrégalo tal cual"}:</p>
+      <div class="cv-kw">${tiene.map(p => conBoton(p) ? `<button type="button" class="cv-link cv-kw-add" data-kw-add="${e(p.k)}">＋ Sí lo tengo: agregar «${e(p.k)}»</button>` : `<span class="cv-kw-tag">«${e(p.k)}»</span>`).join("")}</div>` : ""}
+    ${noEsta.length ? `<p class="muted" style="font-size:.84rem;margin-top:6px">No aparecen: ${e(noEsta.map(p => p.k).join(", "))}.${pdf ? "" : " Si de verdad los tienes, agrégalos editando tu CV."}</p>` : ""}`;
 }
 
 /* ---------- Perfil automático, redactado según la situación ---------- */
@@ -2115,6 +2126,13 @@ pintarFlotante();
   // Un clic (sin arrastrar) en la barra de la ventana minimizada la vuelve a mostrar
   top.addEventListener("click", ev => { if (movio) { ev.stopPropagation(); movio = false; } }, true);
 })();
+// «Sí lo tengo: agregar…» del bloque de palabras clave: se suma a Habilidades con la ortografía corregida
+panel.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-kw-add]"); if (!b) return;
+  let k = R.corregirAcentos(b.dataset.kwAdd.trim()); k = k.charAt(0).toUpperCase() + k.slice(1);
+  if (!S.cv.skills.some(x => R.norm(x) === R.norm(k))) S.cv.skills.push(k);
+  S.flash = `Listo, agregué «${e(k)}» a tus habilidades con las mismas palabras de la vacante. ✅`; S.flashMood = "feliz"; guardar(); pintar();
+});
 panel.addEventListener("click", ev => { if (!ev.target.closest("[data-vivo]")) return; flotante.abierto = true; flotante.min = false; pintarFlotante(); });
 $("cvFloat").addEventListener("click", ev => {
   const b = ev.target.closest("[data-fl]"); if (!b) { if (flotante.min && ev.target.closest(".cv-float-top")) { flotante.min = false; pintarFlotante(); } return; }

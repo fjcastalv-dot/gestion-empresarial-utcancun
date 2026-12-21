@@ -173,7 +173,7 @@ const POR_QUE = {
   diseno: "Muchas empresas usan sistemas que leen el CV automáticamente; un diseño de una columna evita que tu información se desordene.",
   ortografia: "Un error ortográfico puede dar la impresión de descuido, aunque seas muy capaz.",
   todaviaNo: "Poner algo que no tienes se descubre en la entrevista o en el trabajo; la honestidad te da credibilidad.",
-  palabrasClave: "Las empresas buscan candidatos con las mismas palabras de su anuncio; usarlas (solo si es verdad) te ayuda a aparecer.",
+  palabrasClave: "Muchas empresas filtran los CV con apps o IA que buscan las mismas palabras de su anuncio: si escribes «Excel y Word» pero la vacante pide «paquetería Office», el filtro puede descartarte. Usa sus palabras exactas (solo si es verdad).",
   blandas: "Las empresas contratan por lo que sabes, pero también por cómo te comunicas, resuelves problemas y trabajas con otros. Un ejemplo concreto las hace creíbles.",
   logros: "Los números hacen tu experiencia concreta y creíble: «30 clientes al día» dice más que «atendí clientes».",
   nominal: "«Atención a clientes» describe un puesto; «Atendí a clientes» dice lo que tú hiciste. El verbo en primera persona te pone como protagonista.",
@@ -1341,9 +1341,19 @@ const EQUIVALENCIAS = [
   { req: /mantenimiento preventivo/, cv: /preventiv/ },
   { req: /mantenimiento correctivo/, cv: /correctiv|repar\w*|fallas?\b|averias?|arregl/ },
   { req: /electric|instalaciones electricas/, cv: /electric|tableros?\b|cableado|baja tension|media tension|luminarias|voltaje|multimetro|contactos electricos|subestacion/ },
-  { req: /refrigeracion y aire acondicionado|aire acondicionado y refrigeracion/, todas: [/refrigera|camara fria|chiller/, /aire acondicionado|minisplit|mini split|hvac|climas?\b|fan ?coil|chiller/] },
+  { req: /refrigeracion y (aire acondicionado|\baa\b)|(aire acondicionado|\baa\b) y refrigeracion/, todas: [/refrigera|camara fria|chiller/, /aire acondicionado|minisplit|mini split|hvac|climas?\b|fan ?coil|chiller/] },
   { req: /refrigeracion/, cv: /refrigera|camara fria|chiller|cuarto frio/ },
-  { req: /aire acondicionado|hvac/, cv: /aire acondicionado|minisplit|mini split|hvac|climas?\b|fan ?coil|chiller/ },
+  { req: /aire acondicionado|hvac|\baa\b/, cv: /aire acondicionado|minisplit|mini split|hvac|climas?\b|fan ?coil|chiller|\baa\b/ },
+  // De los flyers de 2026 (Bolsa de Trabajo UT Cancún)
+  { req: /conciliacion/, cv: /concili\w*|estados de cuenta/ },
+  { req: /cuentas por (pagar|cobrar)/, cv: /cuentas por (pagar|cobrar)|pagos? a proveedores|cobranza|program\w* (los )?pagos/ },
+  { req: /banca (en linea|electronica)|dispersion/, cv: /banca|transferencias|dispersion|pagos electronicos|portal bancario/ },
+  { req: /planos/, cv: /planos|autocad|revit|sketch ?up|dibujo tecnico/ },
+  { req: /analisis de (datos|informacion)|analista de datos|\bkpis?\b|indicadores/, cv: /analic\w* (los |las )?(datos|indicadores|metricas|ventas|resultados|informacion)|\bkpis?\b|indicadores|power bi|tableau|dashboard|estadistic/ },
+  { req: /redaccion|ortografia/, cv: /redact\w*|redaccion|textos|articulos|blog|copywriting|boletin/ },
+  { req: /caja chica|manejo de caja|cuadre de caja|corte de caja/, cv: /\bcaja\b|arqueo/ },
+  { req: /cosmetolog|terapias corporales|faciales|masaj/, cv: /cosmetolog|facial|masaj|terapias? (corporal|de spa)|\bspa\b|tratamientos (corporales|faciales)/ },
+  { req: /docencia|manejo de grupos|impartir (clases|la materia|cursos)/, cv: /impart\w*|docen\w*|clases|instructor|manejo de grupos|capacit\w* a (\d+|grupos)/ },
   { req: /plomeria|hidraulic|fontaner/, cv: /plomer|hidraulic|tuberia|fontaner|bombas? de agua|fugas/ },
   { req: /inventario|existencias|kardex/, cv: /inventari|conteos?\b|almacen|stock|existencias|kardex|entradas y salidas/ },
   { req: /almacen|bodega|logistica de almacen|surtido|picking/, cv: /almacen|bodega|inventari|mercancia|montacargas|surt\w*|picking|recepcion de mercancia|embarques?/ },
@@ -1428,7 +1438,8 @@ function cubreReq(texto, r, m = {}) {
   const co = cubreOffice(n, r); if (co !== null) return co;
   // Un concepto conocido sin evidencia no cuenta a medias por palabras sueltas («Redes Cisco» no es «redes sociales»)
   const porConcepto = (rq, solo) => { const ce = cubreConcepto(n, rq); if (ce === null) return null;
-    const v = ce ? Math.max(ce, cobertura(texto, rq)) : (!/^experiencia/.test(norm(limpiaReq(rq))) && cobertura(texto, rq) === 1 ? 1 : 0);
+    // Sin evidencia del concepto solo cuenta si la frase completa aparece tal cual («manejo de grupos»), no por palabras sueltas («grupos de turistas»)
+    const v = ce ? Math.max(ce, cobertura(texto, rq)) : (!/^experiencia/.test(norm(limpiaReq(rq))) && n.includes(norm(limpiaReq(rq)).replace(/[.;:]+$/, "")) ? 1 : 0);
     // Una actitud («actitud de servicio», «trato amable») sin ejemplo propio cuenta a medias aunque el puesto la muestre; una función («atención al cliente») cuenta completa
     return hb && solo && /actitud|trato amable|amabilidad|vocacion|disposicion|calidez|empatia|cortes/.test(norm(rq)) ? Math.min(v, .5) : v; };
   // Requisito con dos partes («logística de eventos y seguimiento de programas»): cada parte necesita su evidencia
@@ -1464,6 +1475,40 @@ function cobertura(texto, termino) {
   return r >= .67 ? 1 : r >= .3 ? .5 : 0;
 }
 const contiene = (texto, termino) => cobertura(texto, termino) === 1;
+/* ---------- Palabras clave para los filtros (ATS e IA) ----------
+   Muchos reclutadores filtran CV con apps que buscan las palabras tal como las escribe la vacante. Si la vacante no trae palabras clave
+   capturadas, se sacan de sus requisitos: «Manejo de paquetería Office» → «paquetería Office»; «Excel intermedio» → «Excel»;
+   «Inglés intermedio» → «inglés intermedio». No se sacan de condiciones (horario, licencia…), años de experiencia ni carrera. */
+const PREFIJO_CLAVE = /^(buen|excelente|amplio|solido)?\s*(manejo|uso|dominio|conocimientos?|nociones|habilidad(es)?|experiencia|capacidad|gusto)( (basicos?|solidos?|avanzados?|intermedios?|comprobables?))?( (en|de|del|para|por|con))?( (el|la|los|las))?\s+/i;
+const NIVEL_CLAVE = /\s+(basico|intermedio|avanzado|intermedio[- ]avanzado|indispensable|deseable|comprobable)$/i;
+const NIVEL_PALABRA = { A1: "básico", A2: "básico", B1: "intermedio", B2: "intermedio-avanzado", C1: "avanzado", C2: "avanzado" };
+function claveDe(r) {
+  const t = tipoReq(r); if (t === "condicion" || t === "experiencia" || t === "formacion") return [];
+  let q = limpiaReq(r).replace(/[.;]+$/, "").trim(), prev;
+  q = q.replace(/^[^:]{2,40}:\s*/, m => words(m).length <= 5 ? "" : m);          // «Habilidades:», «Conocimientos básicos en:»
+  do { prev = q; q = q.replace(PREFIJO_CLAVE, "").trim(); } while (q !== prev);
+  const id = idiomaReq(r), out = [];
+  const nuevo = x => { x = x.replace(/[.;:]+$/, "").trim(); if (x && !out.some(y => norm(y) === norm(x) || norm(y).includes(norm(x)))) out.push(x); };
+  if (id) { const nv = (norm(q).match(/(basico|intermedio[- ]avanzado|intermedio|avanzado)/) || [])[1]; nuevo(id.toLowerCase() + (nv ? " " + nv.replace("basico", "básico") : "")); }
+  const GENERICA = /^(control|lectura|manejo|gestion|revision|analisis|uso|apoyo|elaboracion|seguimiento|atencion|preventivo|correctivo|basico|tecnico|general|otros?|etc|afines?)$/;
+  const trozos = q.split(/\s*,\s*|\s+[-–—•·|]\s+|\s+y\s+/).map(x => x.replace(NIVEL_CLAVE, "").trim()).filter(Boolean);
+  // Si al partir queda una palabra suelta sin sentido («Control», «correctivo»), la frase va completa
+  const partir = trozos.length > 1 && !trozos.some(x => (words(x).length === 1 && GENERICA.test(norm(x)) && !herramientasEn(x).length) || /^(preventivos?|correctivos?|basicos?|avanzados?|tecnicos?)\b/.test(norm(x)));
+  (partir ? trozos : [q.replace(NIVEL_CLAVE, "")]).forEach(x => {
+    if (id && norm(x).includes(norm(id))) return;
+    if (/^\d|\b(anos?|meses)$/.test(norm(x)) || /^(otros?|etc|afines?)$/i.test(x)) return;
+    if (!partir && words(x).length > 6) x = x.split(/\s+(?:en|para|de los|de las|con)\s+/)[0];   // «mantenimiento preventivo y correctivo en unidades acuáticas»
+    if (words(x).length <= (partir ? 4 : 6)) nuevo(x);
+  });
+  herramientasEn(q).forEach(h => { if (!id || norm(h) !== norm(id)) nuevo(h); });
+  return out;
+}
+function clavesVacante(v) {
+  if ((v.palabrasClave || []).length) return v.palabrasClave;
+  const vistos = new Set(), out = [];
+  [...(v.obligatorios || []), ...(v.deseables || [])].forEach(r => claveDe(r).forEach(k => { const n = norm(k); if (!vistos.has(n)) { vistos.add(n); out.push(k); } }));
+  return out;
+}
 function matchVacante(v, { texto = "", respuestas = null, modelo = null } = {}) {
   const reqs = [...(v.obligatorios || []).map(r => ({ r, tipo: "obligatorio" })), ...(v.deseables || []).map(r => ({ r, tipo: "deseable" }))];
   const items = reqs.map(({ r, tipo }) => {
@@ -1473,12 +1518,15 @@ function matchVacante(v, { texto = "", respuestas = null, modelo = null } = {}) 
     else { const c = cubreReq(texto, r, modelo || {}); estado = c === null ? "entrevista" : c >= 1 ? "si" : c > 0 ? "poco" : "no"; }
     return { req: limpiaReq(r), tipo, estado };
   });
-  const kws = v.palabrasClave || [];
+  const kws = clavesVacante(v);
   const enc = kws.filter(k => contiene(texto, k));
-  return { items, palabras: kws.map(k => ({ k, ok: enc.includes(k) })), pct: kws.length ? Math.round(enc.length / kws.length * 100) : null };
+  // «cumple»: el CV ya lo demuestra (por equivalencia o porque el estudiante dijo que sí) aunque no use la palabra exacta de la vacante
+  const reqDe = k => reqs.findIndex(({ r }) => norm(limpiaReq(r)).includes(norm(k)) || claveDe(r).some(x => norm(x) === norm(k)));
+  const cumple = k => { const i = reqDe(k); if (i >= 0 && ["si", "poco"].includes(items[i].estado)) return true; const c = cubreReq(texto, k, modelo || {}); return c !== null && c >= .5; };
+  return { items, palabras: kws.map(k => { const ok = enc.includes(k); return { k, ok, cumple: ok || cumple(k) }; }), pct: kws.length ? Math.round(enc.length / kws.length * 100) : null };
 }
 
 window.CV_REGLAS = { recorta, nombrePropio, idiomaPropio, objetivoVago, evaluarCV, modeloDesdePDF, bandaCV, BLANDAS_SINONIMOS, acentos, corregirAcentos, incompleta, BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
   norm, words, datosSensibles, pareceDireccion, correoPocoProfesional, alertasLinea, cambiarInicio,
-  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca, herramientasEn, primeraPersona, ciudadEstado, ortoTitulo, ortoLista, sinVineta, lineas, idiomaReq, huecos, MARCA_CARLOS, esDeCarlos, sinMarca, importarCV, sinEtiquetas, nivelDe, EQUIVALENCIAS, rangosFechas };
+  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca, herramientasEn, primeraPersona, ciudadEstado, ortoTitulo, ortoLista, sinVineta, lineas, idiomaReq, huecos, MARCA_CARLOS, esDeCarlos, sinMarca, importarCV, sinEtiquetas, nivelDe, EQUIVALENCIAS, rangosFechas, claveDe, clavesVacante, NIVEL_PALABRA };
 })();

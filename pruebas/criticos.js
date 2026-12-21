@@ -154,6 +154,18 @@ async function prueba(nombre, fn) {
     return { ok: (/casi no tiene|muy poco|no tiene texto|parece incompleto/i.test(m) || (n > 0 && n < 50)), nota: `calificación ${n || "—"} · ${m.slice(-160)}` };
   });
 
+  await prueba("Palabras clave: «ya lo tienes» con botón que agrega la palabra exacta de la vacante", async () => {
+    await estado(base({ modo: "vacante", vacId: "avasa-customer-experience", step: "b8_preview", terminado: false,
+      req: { "Inglés intermedio-avanzado": "si", "Disponibilidad de horario": "si", "Actitud de servicio y trato amable con el cliente": "si" } }));
+    await abrir(); if (await paso() === "reanudar") await btn("Seguir"); await W(3500);
+    const m = await msgs(), b = await p.$("#cvMsgs [data-kw-add]");
+    if (!/Palabras clave para los filtros/.test(m) || !b) return { ok: false, nota: m.slice(-300) };
+    const k = await b.getAttribute("data-kw-add"); await b.click(); await W(2500);
+    const S = await St(), m2 = await msgs();
+    return { ok: S.cv.skills.some(x => x.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") === k.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")) && /agregué/.test(m2),
+      nota: `agregó «${k}» · habilidades: ${S.cv.skills.join(", ")}` };
+  });
+
   await b.close();
   let malas = 0;
   for (const [ok, n, nota, e] of res) { if (!ok) malas++; console.log(`${ok ? "✓" : "✗"} ${n}${nota ? "\n     " + nota : ""}${e ? "\n     errores JS: " + e : ""}`); }

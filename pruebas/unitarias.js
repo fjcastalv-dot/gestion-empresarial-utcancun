@@ -207,6 +207,22 @@ banco("actividades-buenas.txt").forEach(l => caso("actividades-buenas", `«${R.r
 caso("fechas", "«Enero 2021 – Febrero 2023» cumple «Experiencia mínima de 1 año»", R.cubreReq("Recepcionista\nEnero 2021 – Febrero 2023", "Experiencia mínima de 1 año"), 1);
 caso("fechas", "periodo sin actividad con fechas en palabras", R.huecos("Mesero\nEnero 2019 – Marzo 2020\nCajero\nJunio 2022 – Actualidad").length, 1); }
 
+/* ---------- 17. Palabras clave para los filtros (requisitos reales de los flyers de 2026) ---------- */
+[["Manejo de paquetería Office", ["paquetería Office"]], ["Excel intermedio e inglés deseable", ["inglés intermedio", "Excel"]],
+ ["Conocimientos básicos en: instalaciones de muebles, carpintería y paquetería Office.", ["instalaciones de muebles", "carpintería", "paquetería Office"]],
+ ["Lectura e interpretación de planos.", ["Lectura e interpretación de planos"]], ["Habilidades: Resolución de problemas - Gestión de inventarios - Trabajo en equipo.", ["Resolución de problemas", "Gestión de inventarios", "Trabajo en equipo"]],
+ ["Experiencia 1 a 2 años", []], ["Manejo de banca en línea.", ["banca en línea"]], ["Control y cuadre de caja chica.", ["Control y cuadre de caja chica"]],
+ ["Disponibilidad para rolar turnos", []], ["Licenciatura en Contabilidad o afín", []], ["Mantenimiento preventivo y correctivo", ["Mantenimiento preventivo y correctivo"]],
+ ["Conocimiento en mantenimiento preventivo y correctivo en unidades acuáticas", ["mantenimiento preventivo y correctivo"]], ["Dominio de Excel", ["Excel"]], ["Manejo de Opera PMS", ["Opera PMS"]]]
+  .forEach(([r, esp]) => caso("palabras-clave", `«${r}» → ${JSON.stringify(esp)}`, R.claveDe(r), esp));
+{ const v = { obligatorios: ["Manejo de paquetería Office", "Inglés intermedio", "Atención a clientes", "Disponibilidad de horario"], deseables: ["Manejo de redes sociales"] };
+  const t = "HABILIDADES\nExcel, Word, PowerPoint\nIDIOMAS\nInglés (B1)\nEXPERIENCIA\nCajera · Oxxo\nAtendí a 80 clientes al día en caja";
+  const pal = R.matchVacante(v, { texto: t }).palabras;
+  caso("palabras-clave", "sin palabras capturadas se sacan de los requisitos", pal.map(p => p.k), ["paquetería Office", "inglés intermedio", "Atención a clientes", "redes sociales"]);
+  caso("palabras-clave", "«ya lo tienes» vs «no aparece»", pal.map(p => `${p.k}:${p.ok ? "ok" : p.cumple ? "tiene" : "falta"}`), ["paquetería Office:tiene", "inglés intermedio:tiene", "Atención a clientes:tiene", "redes sociales:falta"]);
+  caso("palabras-clave", "con la palabra exacta ya cuenta literal", R.matchVacante(v, { texto: t + "\nPaquetería Office" }).palabras[0].ok, true); }
+caso("palabras-clave", "las palabras capturadas en el panel mandan", R.clavesVacante({ palabrasClave: ["cocina", "cocinero"], obligatorios: ["Manejo de Excel"] }), ["cocina", "cocinero"]);
+
 /* ---------- Resumen ---------- */
 fallas.forEach(f => console.log(f));
 console.log(`\n${mal ? "❌" : "✅"} ${ok} de ${ok + mal} pruebas pasaron${mal ? `; ${mal} fallaron` : ""}.`);

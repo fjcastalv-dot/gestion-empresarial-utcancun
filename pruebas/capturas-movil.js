@@ -18,6 +18,7 @@ const PANTALLAS = [
   ["b3_acts:0", "actividades", async p => { await p.click("#cvCtl .cv-tools-ficha summary"); await p.waitForTimeout(300); }], ["f_proy:0", "proyecto"],
   ["req:0", "requisito"], ["req_idioma:0", "idioma"], ["bl_ej:0", "blanda"], ["b5_tools", "herramientas"], ["b7_perfil", "perfil"], ["b8_preview", "vista-previa"],
   ["b3_acts:0", "cv-en-vivo", async p => { await p.click("[data-vivo]:visible"); await p.waitForTimeout(500); }],
+  ["b8_preview", "palabras-clave", async p => { await p.waitForTimeout(2500); await p.evaluate(() => { const b = document.querySelector("#cvMsgs [data-kw-add]"); if (b) b.scrollIntoView({ block: "center" }); }); await p.waitForTimeout(500); }, { ...CV, __vac: "avasa-customer-experience" }],
   ["f_datos", "largo-datos", null, LARGO], ["f_exp:0", "largo-experiencia", null, LARGO], ["b8_preview", "largo-vista-previa", null, LARGO],
   ["b3_acts:0", "largo-cv-en-vivo", async p => { await p.click("[data-vivo]:visible"); await p.waitForTimeout(500); }, LARGO]
 ];

@@ -49,7 +49,7 @@ function estructura(cv, vacante) {
     const items = usadas.length > 1 || (usadas[0] === "Inteligencia artificial")
       ? usadas.map(c => ({ etiqueta: c === "Otras" ? "Otras herramientas" : c, texto: conUsos(c, grupos[c]) }))
       : (hab.length ? [{ texto: hab.join(" · ") }] : []);
-    if (idi.length) items.push({ etiqueta: "Idiomas", texto: idi.map(i => `${i.idioma}${i.nivel ? " (" + i.nivel + ")" : ""}`).join(" · ") });
+    if (idi.length) items.push({ etiqueta: "Idiomas", texto: idi.map(i => `${i.idioma}${i.nivel ? (window.CV_REGLAS.NIVEL_PALABRA[i.nivel] ? " " + window.CV_REGLAS.NIVEL_PALABRA[i.nivel] : "") + " (" + i.nivel + ")" : ""}`).join(" · ") });
     S.habilidades = { titulo: "Habilidades y herramientas", items };
   }
   // Habilidades blandas, siempre con su evidencia

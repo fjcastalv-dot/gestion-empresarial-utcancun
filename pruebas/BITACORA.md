@@ -54,6 +54,17 @@ Sin funciones nuevas: más conocimiento medido con bancos de casos y errores enc
 - 🟢 Una herramienta que quedaba solo en signos («"») ya no se agrega.
 - 🟢 La prueba del PDF escaneado dependía de un archivo que ya no existía y pasaba sin probar; ahora usa uno propio, más pruebas de Word dañado y Word casi vacío.
 
+## Fase 4 · palabras clave para los filtros (21-12-2026) — rama `palabras-clave`, pendiente de aprobar
+Javier levantó el congelamiento solo para esto: muchas empresas filtran los CV con apps o IA que buscan las palabras exactas de la vacante.
+- Análisis de 150 flyers de 2026 en `pruebas/analisis-flyers-2026.md` (sin datos de contacto).
+- El match separa «Cumples el requisito» (equivalencias) de «Palabras clave para los filtros» (texto exacto).
+- «Ya lo tienes, pero escríbelo así»: si el CV cumple por equivalencia pero no usa la palabra de la vacante, Carlos lo dice y ofrece «Sí lo tengo: agregar «…»» (se suma a Habilidades). En CV subidos, lo indica para que lo escriban tal cual.
+- Si la vacante no trae palabras clave en el panel, se sacan de sus requisitos (sin condiciones, años ni carrera).
+- El CV escribe el nivel de idioma con palabra: «Inglés intermedio (B1)».
+- Equivalencias nuevas de los flyers: conciliación bancaria, cuentas por pagar, banca en línea, planos, análisis de datos, redacción, caja chica, cosmetología, manejo de grupos, «AA». Una frase que no tiene evidencia del concepto ya no cuenta por una palabra suelta («grupos de turistas» no es «manejo de grupos»).
+- Puestos de hotelería (steward, garrotero, camarista, sommelier, subgerente…) ya no se marcan como faltas.
+- Pruebas: 856 reglas, 24 críticos (nuevo: botón de palabra clave) y pantalla de celular de palabras clave.
+
 ## Pendientes
 - Faltan los nombres oficiales de algunos TSU (Contaduría y TI) en `CV_CONFIG.tsu`: no se inventan; hay que tomarlos de la UT.
 - Carteles de vacantes (Outlook): cuando estén, sumar sus requisitos al banco de equivalencias.
