@@ -1334,8 +1334,10 @@ const EQUIVALENCIAS = [
     cv: /\bvend[ií]\w*|\bvendimos\b|\bventas\b|asesor\w* comercial|ejecutiv\w* (de )?(ventas|cuenta)|vendedor|prospect\w*|cerr[eé] \d+|cuota|meta de venta|cliente(s)? nuevos/ },
   { req: /redes sociales|social media|community manager|marketing digital|contenido digital/,
     cv: /instagram|facebook|tiktok|meta business|redes sociales|community manager|social media|linkedin|publicaciones|contenido digital|google ads|meta ads|marketing digital/ },
+  { req: /despacho contable|despacho de contadores|firma contable|despacho fiscal/, cv: /despacho|firma (contable|de contadores)|contadores publicos|asociados\b/ },
+  { req: /sistemas? contables?|software contable|paqueteria contable|programas? contables?/, cv: /contpaq|aspel|\bsap\b|\bcoi\b|\bnoi\b|quickbooks|odoo|microsip|sistemas? contables?|software contable/ },
   { req: /contab|contadur/, cv: /contab|contadur|contador|contpaq|aspel|conciliacion|declaracion|polizas?\b|cuentas por (cobrar|pagar)|estados financieros|impuestos/ },
-  { req: /factura|cfdi|timbrado/, cv: /factur|cfdi|contpaq|aspel|timbr/ },
+  { req: /factura|cfdi|timbrado/, cv: /facturacion|factur(e|o|aba|amos)\b|(emit|elabor|gener|realic|hic)\w* (\d+ )?(las )?facturas|cfdi|contpaq|aspel|timbr/ },
   { req: /reclut|seleccion de personal|atraccion de talento|headhunt/, cv: /reclut|candidat|seleccion de personal|vacantes|atraccion de talento|entrevist/ },
   { req: /mantenimiento preventivo y correctivo|mantenimiento correctivo y preventivo/, todas: [/preventiv/, /correctiv|repar|fallas?\b|averias?|arregl/] },
   { req: /mantenimiento preventivo/, cv: /preventiv/ },
@@ -1416,10 +1418,11 @@ function cubreReq(texto, r, m = {}) {
     const grado = (q.match(/^(licenciatura|ingenieria|tsu|tecnico superior universitario|tecnico|carrera tecnica|bachillerato|preparatoria|maestria)/) || [])[1] || "";
     const alts = q.replace(/^(licenciatura|ingenieria|tsu|tecnico superior universitario|carrera tecnica|tecnico|bachillerato|preparatoria|maestria)\s*(en\s+)?/, "")
       .split(/,|\s+y\/o\s+|\s+o\s+|\/|\s+u\s+/).map(a => a.replace(/^(licenciatura|ingenieria|lic\.?|ing\.?)\s+(en\s+)?/, "").replace(/\b(a ?fin|afines)\b/g, "").trim()).filter(a => a.length > 2);
-    if (alts.some(a => n.includes(a))) return 1;
-    if (alts.some(a => CARRERA_EQ.some(([pide, cv]) => pide.test(a) && cv.test(n)))) return 1;
+    // Si pide licenciatura, ingeniería o maestría y el CV solo tiene TSU de esa carrera, cuenta a medias (modelo UT: TSU primero)
+    const superior = /^(licenciatura|ingenieria|maestria)$/.test(grado), tieneSup = /\b(licenciatur|licenciad|ingenieri|ingenier[oa]\b|maestri|lic\.|ing\.)/.test(n);
+    const nivel = v => superior && !tieneSup ? Math.min(v, .5) : v;
     const raices = alts.flatMap(a => a.split(/\s+/).filter(w => w.length >= 6).map(w => w.slice(0, 6)));
-    if (raices.some(w => n.includes(w))) return 1;
+    if (alts.some(a => n.includes(a)) || alts.some(a => CARRERA_EQ.some(([pide, cv]) => pide.test(a) && cv.test(n))) || raices.some(w => n.includes(w))) return nivel(1);
     if (/a ?fin|afines/.test(q) && (!grado || n.includes(grado.split(" ")[0]))) return .5;
     return grado === "bachillerato" || grado === "preparatoria" ? (/(licenciatura|ingenieria|tsu|tecnico superior)/.test(n) ? 1 : 0) : 0;
   }

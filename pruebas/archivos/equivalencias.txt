@@ -38,7 +38,7 @@ Licenciatura en Turismo o afín | EDUCACIÓN\nLicenciatura en Gestión y Desarro
 Ingeniería en Sistemas o afín | EDUCACIÓN\nIngeniería en Tecnología de la Información e Innovación Digital | 1
 Carrera en Gastronomía | EDUCACIÓN\nTécnico Superior Universitario en Gastronomía | 1
 Licenciatura en Contabilidad | EDUCACIÓN\nLicenciatura en Contaduría | 1
-Licenciatura en Recursos Humanos o afín | EDUCACIÓN\nTécnico Superior Universitario en Administración, Área Capital Humano | 1
+Licenciatura en Recursos Humanos o afín | EDUCACIÓN\nTécnico Superior Universitario en Administración, Área Capital Humano | 0.5
 Licenciatura en Psicología | EDUCACIÓN\nLicenciatura en Gastronomía | 0
 Inglés intermedio | IDIOMAS\nInglés B1 | 1
 Manejo de terminal punto de venta | EXPERIENCIA\nCajero\nCobré con terminal bancaria y TPV | 1
@@ -83,3 +83,12 @@ Manejo de grupos | EXPERIENCIA\nMesero\nAtendí grupos de turistas en el restaur
 Manejo de paquetería Office | HABILIDADES\nOfimática: Word, Excel, PowerPoint | 1
 Dominio de software de ofimática | HABILIDADES\nExcel, Word | 1
 Excel intermedio e inglés deseable | HABILIDADES\nExcel\nIDIOMAS\nInglés B1 | 1
+# Vacante real Grupo Sergran · Auxiliar contable (21-12-2026)
+Licenciatura en contabilidad | EDUCACIÓN\nLicenciatura en Contaduría · UT Cancún | 1
+Licenciatura en contabilidad | EDUCACIÓN\nTSU en Contaduría · UT Cancún | 0.5
+Experiencia en despacho contable | EXPERIENCIA\nAuxiliar contable · Despacho Pérez y Asociados | 1
+Experiencia en despacho contable | EXPERIENCIA\nEstadía profesional · Hotel Riu, área de contabilidad | 0
+Conocimiento en facturación | EXPERIENCIA\nAuxiliar contable\nEmití 200 facturas electrónicas al mes | 1
+Conocimiento en facturación | EXPERIENCIA\nAuxiliar\nApoyé en el archivo de facturas de proveedores | 0
+Manejo en sistemas contables | HABILIDADES\nCONTPAQi, Excel | 1
+Manejo en sistemas contables | EXPERIENCIA\nEstadía en el área de contabilidad\nCapturé pólizas en Excel | 0

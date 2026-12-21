@@ -89,6 +89,26 @@ const P = {
     skills: ['Word', 'PowerPoint'], idioma: ['Inglés', '__cert', 'TOEFL ITP 560'], tel: ['998 987 6543'], correo: 'mariana.pech.canul@gmail.com', link: 'linkedin.com/in/marianapech', req: 'si', donde: 'En Hotel Brisas del Caribe, 3 años', cert: ['Diplomado en Gestión del Talento Humano', 'UT Cancún', '2024'],
     file: 'p7_cv.docx', vac: 3
   }
+  ,p9: { // Grupo Sergran · Auxiliar contable: licenciada en Contaduría con despacho y facturación (debe cumplir)
+    nombre: 'María', completo: ['María Fernanda López Canul'], sit: 'Con experiencia laboral', obj: ['Auxiliar contable'],
+    prog: 'Licenciatura en Contaduría', nivel: 'Licenciatura', egreso: [['8', '2024']],
+    exps: [{ tipo: 'Experiencia laboral', puesto: 'Auxiliar contable', empresa: 'Despacho Pérez y Asociados', ciudad: 'Cancún, Q. Roo', ini: ['3', '2024'], actual: true,
+      acts: 'Emití 200 facturas electrónicas al mes en CONTPAQi\nElaboré las conciliaciones bancarias de 4 cuentas cada mes\nPresenté las declaraciones mensuales de 10 clientes ante el SAT', tools: ['CONTPAQi', 'Excel'] }],
+    proyecto: null, blandas: ['Organización y manejo del tiempo'],
+    ej: ['En el despacho organicé las declaraciones de 15 clientes en un calendario y ninguna se presentó tarde'],
+    skills: [], idioma: ['Inglés', 'A2'], tel: ['998 555 0101'], correo: 'maria.lopez.c@gmail.com', link: '', req: 'si', donde: 'En el despacho, desde 2024',
+    file: 'p5_cv.docx', vacId: 'auxiliar-contable-e1diq'
+  }
+  ,p10: { // Grupo Sergran · Auxiliar contable: TSU en Contaduría con estadía en hotel (cumple a medias; no debe pasar como si tuviera licenciatura)
+    nombre: 'Luis', completo: ['Luis Ángel Chan Pech'], sit: 'Egresado(a) reciente', obj: ['Auxiliar contable'],
+    prog: 'Licenciatura en Contaduría', nivel: 'TSU', tsu: 'Contaduría', egreso: [['4', '2025'], ['8', '2027']],
+    exps: [{ tipo: 'Estadía profesional', puesto: 'Auxiliar de contabilidad', empresa: 'Hotel Riu Caribe', ciudad: 'Cancún, Q. Roo', ini: ['1', '2025'], fin: ['4', '2025'],
+      acts: 'Capturé 300 pólizas de ingresos al mes en Excel\nArchivé las facturas de 40 proveedores', tools: ['Excel'] }],
+    proyecto: null, blandas: ['Trabajo en equipo'],
+    ej: ['En mi estadía apoyé a 3 auxiliares a cerrar el mes y entregamos los reportes a tiempo'],
+    skills: [], idioma: ['Inglés', 'A2'], tel: ['998 555 0102'], correo: 'luis.chan.p@gmail.com', link: '', req: 'no', donde: '',
+    file: 'p5_cv.docx', vacId: 'auxiliar-contable-e1diq'
+  }
   ,p8: { // entradas hostiles: HTML, comillas, emojis, textos larguísimos y espacios raros (nada debe ejecutarse ni romperse)
     nombre: '<b>Ana</b>', completo: ['<img src=x onerror="window.__xss=1">', '  ana   sofía   o\'connor  '], sit: 'Egresado(a) reciente', obj: ['<script>window.__xss=1</script>', 'Auxiliar "administrativo" & ventas'],
     prog: 'Licenciatura en Administración', nivel: 'Licenciatura', egreso: [['7', '2025']],
@@ -125,7 +145,10 @@ const P = {
     if (m) { nota(`[${etq}] aviso/error: ${m}`); if (await arreglaAcentos()) { await sig(); m = await err(); if (m) nota(`[${etq}] luego: ${m}`); } if (m && !/^Escribe|^Elige|acentos|cortada/.test(m)) await sig(); } };
   let i = 0, repet = {}, cnt = { exp: 0, bl: 0 }, mesFecha = 0, eg = 0, tel = 0, idi = 0;
   await p.goto('http://localhost:8810/#bolsa'); await W(900);
-  if (MODO === 'vacante') { await p.locator('.cv-vac-btn').nth(P.vac).click(); } else await p.click('#cvFab');
+  // vac: posición en la lista original de vacantes; se elige por id para que agregar vacantes nuevas no cambie la prueba
+  const VAC_ID = ['circle-k-asesor-de-expansion', 'chlor-king-ingeniero-de-servicio-tecnico', 'boston-s-pizza-cocinero', 'aguakan-analista-de-capacitacion-y-desarrollo-organizacional',
+    'aguakan-analista-de-capacitacion', 'vanderlande-tecnico-electromecanico', 'aguakan-analista-capacitacion', 'aguakan-tecnico-administrativo', 'avasa-customer-experience'];
+  if (MODO === 'vacante') { await p.locator(`.cv-vac-btn[data-cv-vac="${process.env.CV_VAC_ID || P.vacId || VAC_ID[P.vac]}"]`).first().click(); } else await p.click('#cvFab');
   await W(1500);
   const fin = { crear: ['cierre'], revisar: ['rev_res'], vacante: ['post_ok'] }[MODO];
   while (i++ < 140) {

@@ -71,6 +71,14 @@ Javier levantó el congelamiento solo para esto: muchas empresas filtran los CV 
 - Notas para revisar y carreras que menciona el flyer se muestran en amarillo y no se publican. Cartel, divisiones, fecha, sueldo y ofrecemos siguen a mano.
 - Si el flyer trae varias vacantes, se elige cuál cargar. El lector (`panel/lector-vacantes.js`) acepta el bloque aunque llegue con viñetas o sin las marcas ===. 11 pruebas nuevas (867 en total).
 
+## Prueba con vacante real · Grupo Sergran, Auxiliar contable (21-12-2026)
+Cargada desde el panel con Gemini y llevada al repositorio de prueba. Se probó con 3 CV subidos y 2 recorridos completos (p9 licenciada con despacho, p10 TSU con estadía).
+- 🔴 Al revisar un CV subido, Carlos nunca comprobaba el grado: un TSU en Contaduría cumplía «Licenciatura en Contabilidad». Ahora la carrera correcta solo con TSU cuenta a medias (modelo UT).
+- 🔴 «Experiencia en despacho contable» y «Manejo en sistemas contables» se daban por cumplidos con cualquier mención de contabilidad. Ahora piden despacho o firma, y CONTPAQi, Aspel, SAP u otro sistema contable.
+- 🟡 «Apoyé en el archivo de facturas» contaba como conocimiento de facturación; ahora se necesita emitir, elaborar o facturar.
+- Los recorridos eligen la vacante por su id (antes por posición, y una vacante nueva al inicio cambiaba la prueba).
+- Resultado: licenciada con despacho 100 % de requisitos; TSU con estadía 13 % (licenciatura a medias); Gastronomía 0 %.
+
 ## Pendientes
 - Faltan los nombres oficiales de algunos TSU (Contaduría y TI) en `CV_CONFIG.tsu`: no se inventan; hay que tomarlos de la UT.
 - Carteles de vacantes (Outlook): cuando estén, sumar sus requisitos al banco de equivalencias.
