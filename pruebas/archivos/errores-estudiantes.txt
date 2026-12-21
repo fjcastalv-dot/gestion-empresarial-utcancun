@@ -142,3 +142,34 @@ ATENCION AL CLIENTE | ATENCIÓN AL CLIENTE
 EXPERIENCIA EN ADMINISTRACION | EXPERIENCIA EN ADMINISTRACIÓN
 ORGANICE EL INVENTARIO SEMANAL | ORGANICÉ EL INVENTARIO SEMANAL
 CANCUN, QUINTANA ROO | CANCÚN, QUINTANA ROO
+# Tercera ronda (21-12-2026): errores nunca vistos
+Realize el inventario de fin de mes | Realicé el inventario de fin de mes
+Atendi a los clientes con amabilidad | Atendí a los clientes con amabilidad
+Me encargue del area de cajas | Me encargué del área de cajas
+Ayude al chef en la preparacion de alimentos | Ayudé al chef en la preparación de alimentos
+Revise las ordenes de servicio | Revisé las órdenes de servicio
+Programe citas con los pacientes | Programé citas con los pacientes
+Aplique encuestas de satisfaccion | Apliqué encuestas de satisfacción
+Instale camaras en el estacionamiento | Instalé cámaras en el estacionamiento
+Supervice al personal de limpieza | Supervisé al personal de limpieza
+Gestion de cobranza | Gestión de cobranza
+Atencion personalisada | Atención personalizada
+Analisis financiero | Análisis financiero
+Elaboracion de presupuestos | Elaboración de presupuestos
+Manejo de almacen y logistica | Manejo de almacén y logística
+Conocimiento en electronica | Conocimiento en electrónica
+Mantenimiento de equipos de computo | Mantenimiento de equipos de cómputo
+Trabajo bajo precion | Trabajo bajo presión
+Facilidad de palabra y liderasgo | Facilidad de palabra y liderazgo
+Responsable y puntúal | Responsable y puntual
+Capacidad de analisis | Capacidad de análisis
+Exelente trato con el cliente | Excelente trato con el cliente
+Desarolle una pagina web | Desarrollé una página web
+Hise el cierre de caja | Hice el cierre de caja
+Tube a mi cargo a 4 personas | Tuve a mi cargo a 4 personas
+Obtube el primer lugar | Obtuve el primer lugar
+Particip en la feria de empleo | Participé en la feria de empleo
+Ingles avanzado y frances basico | Inglés avanzado y francés básico
+Tecnico en mantenimiento industrial | Técnico en mantenimiento industrial
+Licenciatura en Gestion y Desarrollo Turistico | Licenciatura en Gestión y Desarrollo Turístico
+Ingenieria en Mantenimiento Industrial | Ingeniería en Mantenimiento Industrial

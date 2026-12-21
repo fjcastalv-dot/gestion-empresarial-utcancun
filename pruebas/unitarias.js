@@ -245,6 +245,26 @@ caso("palabras-clave", "las palabras capturadas en el panel mandan", R.clavesVac
   caso("panel-gemini", "texto que no es un bloque", LV.leerVacantes("hola, esto no es una vacante").length, 0);
   caso("panel-gemini", "Carlos lee los requisitos pegados", R.tipoReq(c.obligatorios[2]), "condicion"); }
 
+/* ---------- 19. Revisión exhaustiva (21-12-2026): requisitos personales, ruido, fechas cortas, niveles de inglés, palabras clave limpias ---------- */
+[["Sexo masculino.", "personal"], ["Edad: 20 a 26 años", "personal"], ["✓ 20 a 35 años de edad", "personal"], ["BUENA PRESENTACIÓN.", "personal"], ["Estado civil: soltero", "personal"],
+ ["Contar con tarjeta de salud vigente", "condicion"], ["Cartilla militar con hoja de liberación", "condicion"], ["Documentación en regla", "condicion"], ["Jornada completa de lunes a sábado", "condicion"],
+ ["Buscamos tu Talento", "ignorar"], ["Prestaciones: Prestaciones + capacitación técnica", "ignorar"], ["(55) 53872400 ext. 32407", "ignorar"], ["INDISPENSABLE", "ignorar"],
+ ["Competencias: capacidad para dirigir y controlar grupos", "habilidad"], ["Experiencia 1 a 2 años", "experiencia"], ["Experiencia mínimo 1 año en cocina caliente", "experiencia"], ["6 meses de experiencia", "experiencia"]]
+  .forEach(([r, t]) => caso("exhaustiva", `tipo de «${r}» = ${t}`, R.tipoReq(r), t));
+caso("exhaustiva", "Carlos no pregunta sexo ni edad", R.matchVacante({ obligatorios: ["Sexo masculino", "Edad: 20 a 26 años", "Excel"] }, { texto: "Excel" }).items.map(i => i.req), ["Excel"]);
+[["Cocinero A*", ["Cocinero A"]], ["Deseable experiencia en docencia", ["docencia"]], ["Conocimientos básicos de programas de diseño.", ["programas de diseño"]],
+ ["Conocimientos intermedios de otros paqueterías de Office (Word, PowerPoint)", ["otros paqueterías de Office", "Word", "PowerPoint"]], ["Excelente comunicación y negociación.", ["comunicación", "negociación"]],
+ ["Manejo y elaboración de bases de datos.", ["elaboración de bases de datos"]], ["Buscamos tu Talento", []]]
+  .forEach(([r, esp]) => caso("exhaustiva", `palabras clave de «${r}»`, R.claveDe(r), esp));
+[["Mesero\n08/22 - 07/24", 24], ["Mesero\nAgo. 22 – Jul. 24", 24], ["Mesero (6 meses)", 6], ["Mesero\nMarzo – Agosto 2024", 6], ["Licenciatura · Desde 2022", 0], ["Teléfono 998 123 4567", 0]]
+  .forEach(([t, m]) => caso("exhaustiva", `meses de «${t.replace(/\n/g, " / ")}» = ${m}`, R.mesesExperiencia(t), m));
+caso("exhaustiva", "«Desde 2022» cumple 1 año", R.cubreReq("Mesero\nDesde 2022", "Experiencia mínima de 1 año"), 1);
+caso("exhaustiva", "«6 meses» cumple «mínima de 6 meses»", R.cubreReq("Mesero (6 meses)", "Experiencia mínima de 6 meses"), 1);
+caso("exhaustiva", "un año suelto cuenta a medias", R.cubreReq("Mesero\n2024", "Experiencia mínima de 1 año"), .5);
+[["IDIOMAS\nInglés 80%", "Inglés avanzado", 1], ["IDIOMAS\nInglés 40%", "Inglés intermedio", .5], ["IDIOMAS\nInglés técnico", "Inglés técnico", 1], ["IDIOMAS\nBilingüe español-inglés", "Inglés avanzado", 1],
+ ["IDIOMAS\nInglés nivel medio", "Inglés intermedio", 1], ["Certificación TOEIC 750", "Inglés intermedio", 1], ["IDIOMAS\nInglés básico", "Inglés 80%", .5]]
+  .forEach(([t, r, e]) => caso("exhaustiva", `«${t.replace(/\n/g, " / ")}» con «${r}» → ${e}`, R.cubreReq(t, r), e));
+
 /* ---------- Resumen ---------- */
 fallas.forEach(f => console.log(f));
 console.log(`\n${mal ? "❌" : "✅"} ${ok} de ${ok + mal} pruebas pasaron${mal ? `; ${mal} fallaron` : ""}.`);

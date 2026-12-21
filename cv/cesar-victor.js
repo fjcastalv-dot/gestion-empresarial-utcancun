@@ -36,7 +36,8 @@ function vacantes() {
   return all.filter(v => v.activa !== false);
 }
 const vac = () => S.vacId ? vacantes().find(v => idDe(v) === S.vacId) || null : null;
-const reqsDe = v => v ? [...(v.obligatorios || []).map(r => ({ r, tipo: "obligatorio" })), ...(v.deseables || []).map(r => ({ r, tipo: "deseable" }))] : [];
+// Sexo, edad, estado civil o apariencia no son requisitos de un CV: Carlos no los pregunta ni los cuenta
+const reqsDe = v => v ? [...(v.obligatorios || []).map(r => ({ r, tipo: "obligatorio" })), ...(v.deseables || []).map(r => ({ r, tipo: "deseable" }))].filter(x => !["personal", "ignorar"].includes(R.tipoReq(x.r))) : [];
 const imgDe = v => v.imagen || v.flyer || "";
 const postular = v => typeof window.postularHref === "function" ? window.postularHref(v) : "#bolsa";
 function elegirVacante(v) { S.vacId = idDe(v); S.cv.objetivo = puestoVac(v); S.req = {}; S.donde = {}; }

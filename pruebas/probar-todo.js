@@ -6,8 +6,8 @@ const AQUI = __dirname, RAIZ = path.join(AQUI, "..");
 // Calificación esperada en la vista previa (crear / vacante) o en la revisión del archivo (revisar).
 // Si un cambio la mueve, hay que entender por qué antes de actualizar el número.
 const ESPERADO = [
-  ["p1", "crear", 53], ["p2", "crear", 100], ["p3", "crear", 86], ["p5", "vacante", 90], ["p6", "vacante", 68], ["p7", "vacante", 94],
-  ["p2", "revisar", 100], ["p1", "revisar", 41], ["p3", "revisar", 75], ["p5", "revisar", 93], ["p8", "crear", null], ["p9", "vacante", 79], ["p10", "vacante", 73]
+  ["p1", "crear", 53], ["p2", "crear", 100], ["p3", "crear", 86], ["p5", "vacante", 91], ["p6", "vacante", 68], ["p7", "vacante", 95],
+  ["p2", "revisar", 100], ["p1", "revisar", 41], ["p3", "revisar", 75], ["p5", "revisar", 94], ["p8", "crear", null], ["p9", "vacante", 79], ["p10", "vacante", 73]
 ];
 const vivo = () => new Promise(r => http.get("http://localhost:8810/", res => { res.resume(); r(true); }).on("error", () => r(false)));
 (async () => {

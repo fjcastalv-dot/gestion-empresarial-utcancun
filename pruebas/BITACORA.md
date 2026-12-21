@@ -83,6 +83,18 @@ Cargada desde el panel con Gemini y llevada al repositorio de prueba. Se probó 
 - 🔴 Con una pestaña del panel abierta antes de la actualización, «SUELDO:», «OFRECEMOS:» y las prestaciones se guardaron como requisitos obligatorios de la vacante de Grupo Sergran. Se corrigieron los datos (sueldo y ofrecemos en su campo, 4 requisitos reales).
 - El lector ya no mete en requisitos ningún título en MAYÚSCULAS que no conozca («HORARIO:», «SALARIO:»…): lo avisa en amarillo para acomodarlo a mano.
 
+## Revisión exhaustiva (21-12-2026) — 11 errores corregidos
+Con 710 requisitos reales de los flyers y ~200 casos nunca vistos. Funciones nuevas en pausa: solo pruebas y correcciones.
+- 🔴 Sexo, edad, estado civil y apariencia se trataban como habilidad y Carlos los preguntaría. Ahora son «personales»: no se preguntan, no se muestran ni cuentan. Tarjeta de salud, cartilla, documentos, jornada y residencia van como condición de entrevista.
+- 🔴 Acentos equivocados tras «de/los/las»: «animales» → «anímales», «generales» → «genérales», «videos» → «vídeos». Ya no se proponen.
+- 🔴 Fechas de CV subidos que contaban 0 meses: «08/22 - 07/24», «Ago. 22 – Jul. 24», «Desde 2022», «(6 meses)», «Marzo – Agosto 2024». «Experiencia mínima de 6 meses» y «1 a 2 años» se leen bien; algo de experiencia sin fechas claras cuenta a medias.
+- 🟡 Niveles de inglés: «Inglés 80 %», «nivel medio», «técnico», «Bilingüe», TOEIC.
+- 🟡 Palabras clave limpias: sin asteriscos ni viñetas, sin «Deseable», «Excelente», «Contar con», paréntesis bien leídos; lemas, prestaciones y teléfonos ya no son requisitos.
+- 🟡 «precion» → «presión»; «Supervice», «Desarolle», «Particip» salen ya en pasado con acento; «coctelería» y «Cobá» ya no se marcan.
+- 🟢 «Hise», «Tube» y otros pretéritos irregulares mal escritos; resultados como «nos recomendaron» o «la mayoría la siguió»; contexto implícito en ejemplos completos.
+- Efecto en calificaciones: p5 y p7 suben 1 punto (un ejemplo de habilidad blanda completo ya no pide «¿dónde pasó?»).
+- Pruebas: de 877 a 1020 reglas.
+
 ## Pendientes
 - Faltan los nombres oficiales de algunos TSU (Contaduría y TI) en `CV_CONFIG.tsu`: no se inventan; hay que tomarlos de la UT.
 - Carteles de vacantes (Outlook): cuando estén, sumar sus requisitos al banco de equivalencias.

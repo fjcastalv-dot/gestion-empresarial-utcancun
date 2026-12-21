@@ -104,7 +104,10 @@
     // 2) Confusiones frecuentes del diccionario (s/c/z, b/v, ll/y, h…)
     for (const [a, b] of D.aff.rep) { let i = w.indexOf(a); while (i >= 0) { add(w.slice(0, i) + b + w.slice(i + a.length)); i = w.indexOf(a, i + 1); } }
     for (const [a, b] of [["s", "c"], ["c", "s"], ["z", "s"], ["s", "z"], ["c", "z"], ["z", "c"], ["b", "v"], ["v", "b"], ["y", "ll"], ["ll", "y"], ["g", "j"], ["j", "g"]]) {
-      let i = w.indexOf(a); while (i >= 0) { add(w.slice(0, i) + b + w.slice(i + a.length)); i = w.indexOf(a, i + 1); }
+      let i = w.indexOf(a); while (i >= 0) { const x = w.slice(0, i) + b + w.slice(i + a.length); add(x);
+        // …y además con acento («precion» → «presion» → «presión»)
+        for (let j = 0; j < x.length; j++) if (ac[x[j]]) add(x.slice(0, j) + ac[x[j]] + x.slice(j + 1));
+        i = w.indexOf(a, i + 1); }
     }
     // 3) Errores de dedo: una letra de más, de menos, cambiada o dos letras volteadas
     const abc = "abcdefghijklmnopqrstuvwxyzáéíóúñü";
@@ -119,7 +122,9 @@
     const sub = (corta, larga) => { let j = 0; for (const ch of quita(larga)) if (ch === quita(corta)[j]) j++; return j === quita(corta).length; };
     // Dos letras volteadas («ventsa» → «ventas») es el error de dedo más común: va antes que una letra de más o de menos
     const volteada = c => c.length === w.length && [...quita(c)].sort().join("") === [...quita(w)].sort().join("");
-    const rango = c => quita(c) === quita(w) ? 0 : volteada(c) ? .5 : c.length === w.length + 1 && sub(w, c) ? 1 : c.length === w.length ? 2 : c.length > w.length ? 3 : 4;
+    // Misma pronunciación con s/c/z, b/v, h o ll/y («precion» → «presión») va justo después de los acentos
+    const suena = x => quita(x.toLowerCase()).replace(/h/g, "").replace(/[cz](?=[ei])|z/g, "s").replace(/v/g, "b").replace(/ll/g, "y");
+    const rango = c => quita(c) === quita(w) ? 0 : suena(c) === suena(w) ? .3 : volteada(c) ? .5 : c.length === w.length + 1 && sub(w, c) ? 1 : c.length === w.length ? 2 : c.length > w.length ? 3 : 4;
     const lista = [...out].sort((a, b) => rango(a) - rango(b));
     return { lista, tipo: lista.length && quita(lista[0]) === quita(w) ? "acento" : "dedo" };
   }
@@ -139,6 +144,7 @@
     "webinar webinars bootcamp workshop coworking home office remote part time full time freelancer branding storytelling copywriting copy community-manager " +
     // Monosílabos que la RAE escribe sin acento desde 2010
     "guie guio guion guiones hui huis lie lio fie fio crie crio frie truhan " +
+    "coctelería cocteleria coctelero coctelera mixología mixologia mixólogo barismo cobá chichén itzá ek balam " +
     "subgerente subgerentes subgerencia subdirector subdirectora subjefe subcontador sommelier sommeliers garrotero garrotera camarista camaristas monitorista cantinero " +
     // Hotelería y restaurantes en Cancún
     "minibar minibares frigobar audit auditor night mise place amenities hostess runner busser houseman laundry overbooking upgrade upgrades late early walk-in no-show " +
@@ -183,8 +189,10 @@
       // Solo confusiones de sonido (s/c/z, b/v, h, ll/y) o, en palabras largas, letras volteadas; nunca verbos en -ze (los corrige otra regla)
       // ni palabras con k o w (marcas y nombres mayas: «Aguakan»)
       const fon = x => quita(x.toLocaleLowerCase("es")).replace(/h/g, "").replace(/[cz](?=[ei])|z/g, "s").replace(/v/g, "b").replace(/ll/g, "y");
-      const segura = inicio && w.length >= 6 && !NOMBRES.has(k) && !/[kw]/i.test(w) && !/ze$/i.test(w) && existeExacta(s.lista[0].toLocaleLowerCase("es"))
-        && (fon(s.lista[0]) === fon(w) || w.length >= 9);
+      // Palabras cortas («Hise», «Tube») solo por sonido; palabras cortadas («Particip») si la corrección solo las completa
+      const sug = s.lista[0].toLocaleLowerCase("es");
+      const segura = inicio && w.length >= 4 && !NOMBRES.has(k) && !/[kw]/i.test(w) && !/ze$/i.test(w) && existeExacta(sug)
+        && (fon(sug) === fon(w) || (w.length >= 9) || (w.length >= 6 && quita(sug).startsWith(quita(k)) && sug.length - k.length <= 2));
       if (mayus && s.tipo !== "acento" && !segura) continue;
       if (s.tipo === "dedo" && w.length < 5) continue;   // palabras cortas («expo», «cuatri»): demasiado ambiguas para cambiar letras
       let bien = s.lista[0];

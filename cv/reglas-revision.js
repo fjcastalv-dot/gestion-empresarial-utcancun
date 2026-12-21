@@ -124,7 +124,7 @@ const BLANDAS_GUIA = {
     resultado: "¿Se resolvió? ¿En cuánto tiempo, o qué se evitó?", pistas: ["problema", "queja", "falla", "error", "resolv", "perdi", "encontr", "busq", "cambi", "reemplac", "repar", "cuadr", "diferencia", "averi", "soluc", "incidenc", "imprevist", "reclam", "conflicto", "retraso", "detect", "correg", "arregl"],
     foco: "cuál era el problema y cómo lo resolviste", entrevista: "Cuéntame de un problema difícil que hayas resuelto." },
   "Servicio al cliente": { icono: "😊", pregunta: "¿A quiénes atendías (clientes, huéspedes, usuarios), cuántos y qué pasó gracias a tu atención?", verbos: ["Atendí", "Asesoré", "Orienté", "Resolví"],
-    resultado: "¿Te felicitaron, regresaron, compraron o quedaron satisfechos?", pistas: ["client", "huesped", "usuario", "visitante", "pacient", "comensal", "turista", "atend", "asesor", "orient", "venta", "mostrador", "recepcion", "publico"],
+    resultado: "¿Te felicitaron, regresaron, compraron o quedaron satisfechos?", pistas: ["client", "huesped", "usuario", "visitante", "pacient", "comensal", "turista", "atend", "asesor", "orient", "venta", "mostrador", "recepcion", "publico", "ayud", "familia", "pasajer", "viajer", "recomend", "reservacion", "vuelo"],
     foco: "a quién atendiste y cómo quedó", entrevista: "¿Qué haces cuando un cliente llega molesto?" },
   "Organización y manejo del tiempo": { icono: "🗓️", pregunta: "¿Qué actividades combinaste o planeaste, y cómo cumpliste los plazos?", verbos: ["Organicé", "Planeé", "Prioricé", "Programé"],
     resultado: "¿Entregaste a tiempo? ¿Qué se logró gracias a tu organización?", pistas: ["agenda", "calendario", "plazo", "a tiempo", "horario", "planific", "plane", "prioriz", "organic", "combin", "cronograma", "entreg", "fecha"],
@@ -263,7 +263,8 @@ const ERRORES_COMUNES = { avilidad: "habilidad", abilidad: "habilidad", havilida
   cotisación: "cotización", revice: "revisé", revicé: "revisé", analise: "analicé", inisiativa: "iniciativa", ofisina: "oficina",
   adminsitracion: "administración", adminsitración: "administración", administarcion: "administración", mantenimeinto: "mantenimiento", matenimiento: "mantenimiento",
   manteniento: "mantenimiento", proveedroes: "proveedores", experencia: "experiencia", esperiencia: "experiencia", expreiencia: "experiencia", resivir: "recibir", resibí: "recibí",
-  resibi: "recibí", acesoria: "asesoría", asesoria: "asesoría", asecoria: "asesoría", dezarrollo: "desarrollo", desarroyo: "desarrollo", ejecusion: "ejecución", contavilidad: "contabilidad" };
+  resibi: "recibí", hise: "hice", hize: "hice", hiso: "hizo", tube: "tuve", obtube: "obtuve", mantube: "mantuve", estube: "estuve", contube: "contuve", detube: "detuve",
+  tubimos: "tuvimos", obtubimos: "obtuvimos", hisimos: "hicimos", acesoria: "asesoría", asesoria: "asesoría", asecoria: "asesoría", dezarrollo: "desarrollo", desarroyo: "desarrollo", ejecusion: "ejecución", contavilidad: "contabilidad" };
 /* Verbos en pasado sin acento: solo se marcan al inicio de una actividad (sin acento también son subjuntivo). */
 const ORTO_VERBOS = { atendi: "Atendí", elabore: "Elaboré", coordine: "Coordiné", gestione: "Gestioné", organice: "Organicé",
   analice: "Analicé", implemente: "Implementé", capacite: "Capacité", negocie: "Negocié", aumente: "Aumenté", disene: "Diseñé",
@@ -449,7 +450,10 @@ const ORTO = () => typeof window !== "undefined" && window.CV_ORTO && window.CV_
 function esdrujula(k) {
   const O = ORTO(); if (!O || !/[aeo]s?$/.test(k)) return "";
   const T = { a: "á", e: "é", i: "í", o: "ó", u: "ú" };
-  const alt = [...k].map((c, j) => T[c] ? k.slice(0, j) + T[c] + k.slice(j + 1) : "").filter(x => x && /[áéíóú][^aeiouáéíóú]*[aeiou][^aeiou]*[aeiou]s?$/.test(x) && O.existe(x));
+  // Fuera los verbos con pronombre pegado («anímales», «genérales»): «animales» y «generales» ya están bien escritas
+  if (/^(videos?|animales|generales|materiales|personales|manuales|finales|iniciales|especiales|anuales|mensuales|semanales)$/.test(k)) return "";
+  const alt = [...k].map((c, j) => T[c] ? k.slice(0, j) + T[c] + k.slice(j + 1) : "").filter(x => x && /[áéíóú][^aeiouáéíóú]*[aeiou][^aeiou]*[aeiou]s?$/.test(x) && O.existe(x)
+    && !/[áéíóú][^aeiouáéíóú]*[aeiou][^aeiouáéíóú]*[aeiou](les|los|las|nos|selo|sela|melo|tela)$/.test(x));
   return alt.length === 1 ? alt[0] : "";
 }
 function acentos(texto, opciones = {}) {
@@ -479,7 +483,13 @@ function acentos(texto, opciones = {}) {
   }
   const O = ORTO();
   if (O) {
-    O.revisar(t, { siglas: new Set(SIGLAS) }).forEach(x => { const k = x.mal.toLowerCase(); if (!vistos.has(k) && !(opciones.soloAcentos && x.tipo !== "acento")) { vistos.add(k); out.push(x); } });
+    O.revisar(t, { siglas: new Set(SIGLAS) }).forEach(x => { const k = x.mal.toLowerCase(); if (!vistos.has(k) && !(opciones.soloAcentos && x.tipo !== "acento")) {
+      // Si la palabra corregida abre el renglón y es un verbo en pasado sin acento («Supervice» → «Supervise» → «Supervisé»), se entrega ya con acento
+      const b = x.bien.toLowerCase(), alInicio = new RegExp("(^|\\n)\\s*[-•·*]?\\s*" + x.mal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(t);
+      // Palabra cortada al inicio («Particip») → pasado en primera persona si existe («Participé»)
+      const cortada = alInicio && b.startsWith(k) && O.existe(k + "é") ? k + "é" : "";
+      const pas = cortada || alInicio && (VERBOS_CV[b] || ORTO_VERBOS[b] || (/e$/.test(b) && O.existe(b.replace(/e$/, "é")) && !/(je|ge|ce|que|gue)$/.test(b) && O.existe(b.slice(0, -1) + "ar") ? b.replace(/e$/, "é") : ""));
+      vistos.add(k); out.push(pas ? { ...x, bien: capi(x.mal, pas) } : x); } });
     // A media frase, tras «se / le / les / nos / me»: «se quejo» → «se quejó», «le busque» → «le busqué» (no después de «que»: «para que le busque»)
     for (const m of t.matchAll(/(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ])(que\s+)?(se|le|les|nos|me)\s+([A-Za-zñÑ]{3,}[eo])(?![A-Za-zÁÉÍÓÚÜÑáéíóúüñ])/gi)) {
       if (m[2]) continue;
@@ -566,7 +576,10 @@ function analizarSTAR(texto) {
   // El presente cuenta como acción (trabajo actual), salvo en una autodescripción («Soy…, siempre cumplo…»)
   const accion = pasado.some(w => !SOLO_RESULTADO.includes(norm(w))) || (!autodesc && toks.some(w => PRESENTE[norm(w)]));
   const plural = !accion && toks.some(w => /(amos|imos)$/.test(norm(w)) && w.length > 5);
-  return { situacion: CONTEXTO_RX.test(n) || lugarPropio, accion, resultado: RESULTADO_RX.test(n), dato: tieneDato(t), plural };
+  const resultado = RESULTADO_RX.test(n) || /\b(la siguio|lo siguieron|la siguieron|nos recomend\w*|me recomend\w*|lo usan|la usan|los usan|se usa (en|desde|hoy)|repitieron|volvieron|me felicit\w*|nos felicit\w*|reconocieron|eligieron|adoptaron)\b/.test(n);
+  // Si la acción y el resultado ya están y el ejemplo es largo, el contexto está implícito («Negocié con el proveedor de pescado y bajamos 15 %»)
+  const implicita = accion && resultado && words(t).length >= 11 && (tieneDato(t) || /\b(proveedor|client|huesped|pacient|quejas|del mes|equipo|jefe|gerente|compañer)/.test(n));
+  return { situacion: CONTEXTO_RX.test(n) || lugarPropio || implicita, accion, resultado, dato: tieneDato(t), plural };
 }
 
 /* Consejos para el ejemplo de una habilidad blanda.
@@ -1256,11 +1269,18 @@ function importarCV(m, carreras = []) {
 /* ---------- Match con la vacante ----------
    modo crear: respuestas { req: "si"|"poco"|"no" }; modo PDF: busca en el texto */
 /* Tipo de requisito: formación (carrera), experiencia (años o puesto previo), condición (disponibilidad, residencia, licencia…) o habilidad */
+/* Características personales que no son requisitos de un CV (y no deben preguntarse): sexo, edad, estado civil, apariencia */
+const PERSONAL_RX = /^(sexo|genero|edad|estado civil)\b|\b(sexo (masculino|femenino|indistinto|indiferente)|\d{2} (a|-) \d{2} anos( de edad)?|anos de edad|edad (de|entre|minima|maxima)|soltero|casad[oa]|sin hijos|complexion|estatura|buena presentacion|excelente presentacion|apariencia)\b/;
+/* Líneas del anuncio que no son requisitos (lema, prestaciones, contacto, instrucciones): no se preguntan ni cuentan */
+const RUIDO_RX = /^(buscamos|se busca|solicitamos|estamos contratando|unete|te estamos buscando|prestaciones|ofrecemos|beneficios|sueldo|salario|bonos?|vacante|requisitos|calendario|envio de|recepcion de documentos|informes|contacto|interesados)\b|@|https?:|www\.|\d{3}[\s.-]?\d{3}[\s.-]?\d{4}|\(\d{2,3}\)\s*\d{4}/;
+const noEsReq = r => ["personal", "ignorar"].includes(tipoReq(r));
 function tipoReq(r) {
   const n = norm(limpiaReq(r));
+  if (PERSONAL_RX.test(n)) return "personal";
+  if (RUIDO_RX.test(n) || !/[a-z]{3}/.test(n) || /^(indispensable|deseable|obligatorio)$/.test(n)) return "ignorar";
   if (/^(licenciatura|ingenieria|carrera|tsu\b|tecnico (en|superior)|bachillerato|preparatoria|secundaria|maestria|titulo|estudiante|egresad|recien egresad)/.test(n) || /^(\w+ )?(concluid[ao]|trunc[ao]) en /.test(n)) return "formacion";
-  if (/experiencia (minima|comprobable|previa|de \d|en el puesto)|\d+ anos? de experiencia|experiencia de \d/.test(n) || /^\d+ anos?\b/.test(n)) return "experiencia";
-  if (/disponib|rolar|turnos?\b|horario|radicar|residir|vivir en|viajar|licencia|vehiculo|camioneta|motocicleta|automovil|manejo de auto|mayor de edad|transmision estandar|pasaporte|visa\b/.test(n)) return "condicion";
+  if (/experiencia (minima|minimo|comprobable|previa|de \d|en el puesto)|\d+ (a \d+ )?(anos?|meses) de experiencia|experiencia (laboral )?(de |minima de )?\d+ (a \d+ )?(anos?|meses)/.test(n) || /^\d+ (a \d+ )?(anos?|meses)\b/.test(n)) return "experiencia";
+  if (/disponib|\brolar|turnos?\b|horario|radicar|residir|vivir en|viajar|licencia|vehiculo|camioneta|motocicleta|automovil|manejo de auto|mayor de edad|transmision estandar|pasaporte|visa\b|tarjeta de salud|cartilla|documentacion|documentos|papeleria|constancias?|cv (o solicitud )?impres|solicitud (elaborada|impresa)|presentarse con|residencia|jornada|lunes a (viernes|sabado|domingo)|fines de semana/.test(n)) return "condicion";
   return "habilidad";
 }
 /* ¿El requisito es un idioma? Devuelve el idioma («Inglés intermedio-avanzado» → «Inglés») o "" */
@@ -1287,8 +1307,23 @@ function puntoFecha(t, fin) {
   if (m[4]) return +m[4] * 12 + (MES_TXT[norm(m[3]).slice(0, 3)] || 1) - 1;
   return +m[5] * 12 + (fin ? 5 : 6);   // solo el año: de julio a junio
 }
+/* Lleva al formato completo las fechas abreviadas de un renglón: «08/22 - 07/24», «Ago. 22 – Jul. 24», «Marzo – Agosto 2024», «Desde 2022» */
+const MES_SOLO = MES_RX.replace(/\\\.\?$/, "");
+function fechasCompletas(l) {
+  let t = String(l);
+  // mm/aa – mm/aa (año de dos dígitos solo dentro de un rango)
+  t = t.replace(/\b(\d{1,2})\s*\/\s*(\d{2})\s*([–—-]+|\ba\b|\bal\b)\s*(\d{1,2})\s*\/\s*(\d{2})(?![\d\/])/g, (m, a, b, sep, c, d) => `${a}/20${b} – ${c}/20${d}`);
+  t = t.replace(/\b(\d{1,2})\s*\/\s*(\d{2})\s*([–—-]+|\ba\b|\bal\b)\s*(actual\w*|presente|a la fecha|la fecha|hoy)/gi, (m, a, b, sep, f) => `${a}/20${b} – ${f}`);
+  // «Ago. 22» → «Ago. 2022»
+  t = t.replace(new RegExp(`\\b${MES_RX}\\s+(\\d{2})(?![\\d/])`, "gi"), (m, mes, a) => `${mes} 20${a}`);
+  // «Marzo – Agosto 2024»: el primer mes toma el año del segundo
+  t = t.replace(new RegExp(`\\b${MES_RX}\\s*([–—-]+|\\ba\\b|\\bal\\b)\\s*${MES_RX}\\s*(?:de |del )?((?:19|20)\\d{2})`, "gi"), (m, m1, sep, m2, a) => `${m1} ${a} – ${m2} ${a}`);
+  // «Desde 2022», «Desde marzo de 2022» → hasta hoy
+  t = t.replace(new RegExp(`\\bdesde\\s+((?:${MES_RX}\\s*(?:de |del )?)?(?:19|20)\\d{2})`, "gi"), (m, f) => `${f} – actualidad`);
+  return t;
+}
 function rangosFechas(texto) {
-  const ls = String(texto || "").split("\n"), hoy = new Date(), ahora = hoy.getFullYear() * 12 + hoy.getMonth(), out = [];
+  const ls = String(texto || "").split("\n").map(fechasCompletas), hoy = new Date(), ahora = hoy.getFullYear() * 12 + hoy.getMonth(), out = [];
   let seccion = "";
   ls.forEach((l, i) => {
     const tt = tituloPdf(l); if (tt) { seccion = tt; return; }
@@ -1313,7 +1348,17 @@ function mesesExperiencia(texto) {
     if (/estad[ií]a|pr[aá]cticas? profesional/i.test(ctx)) continue;
     for (let k = r.a; k <= r.b; k++) meses.add(k);
   }
-  return meses.size;
+  // Renglones de trabajo sin rango: duración escrita («Mesero (6 meses)», «Cajero · 2 años») o un año suelto («Mesero · 2024», cuenta como poco tiempo)
+  let extra = 0, seccion = "";
+  const conRango = new Set(rangosFechas(texto).map(r => r.i));
+  ls.forEach((l, i) => {
+    const tt = tituloPdf(l); if (tt) { seccion = tt; return; }
+    if (conRango.has(i) || ["educacion", "certs", "proyectos", "idiomas"].includes(seccion) || ESCOLAR_RX.test(norm(l)) || /estad[ií]a|pr[aá]cticas? profesional|de experiencia/i.test(l)) return;
+    const d = norm(l).match(/(?:\(|[·|,–—-]\s*)(\d{1,2})\s*(meses|mes|anos|ano)\)?\s*$/);
+    if (d) extra += +d[1] * (/^ano/.test(d[2]) ? 12 : 1);
+    else if (/(^|[·|,–—-]\s*|\s)(19|20)\d{2}\s*$/.test(l.trim()) && !/(19|20)\d{2}\D+(19|20)\d{2}/.test(l)) extra += 1;
+  });
+  return meses.size + extra;
 }
 /* Periodos de más de un año sin actividad entre experiencias (incluye estadías). Devuelve [{ desde, hasta }] en «mm/aaaa» */
 function huecos(texto) {
@@ -1383,14 +1428,24 @@ const CARRERA_EQ = [[/contab|contadur|contador/, /contadur|contab/], [/turism|tu
 /* Nivel de idioma en una escala de 1 (A1) a 6 (C2); 7 = nativo */
 const NIVEL_TXT = [[/nativ|lengua materna/, 7], [/intermedio[- ]avanzado|intermedio alto|upper/, 4], [/\bc2\b|bilingue|dominio total/, 6], [/\bc1\b|avanzad|fluid|fluent|advanced/, 5], [/\bb2\b|intermedio[- ]avanzado|intermedio alto|upper/, 4],
   [/\bb1\b|intermedi|conversacional|intermediate/, 3], [/\ba2\b|basico[- ]intermedio/, 2], [/\ba1\b|basic|elemental|principiante/, 1]];
-const nivelDe = t => { const n = norm(t); for (const [rx, v] of NIVEL_TXT) if (rx.test(n)) return v; const toefl = (n.match(/toefl\D{0,10}(\d{3})/) || [])[1]; return toefl ? (+toefl >= 627 ? 6 : +toefl >= 543 ? 5 : +toefl >= 460 ? 3 : 2) : 0; };
+const nivelDe = t => {
+  const n = norm(t); for (const [rx, v] of NIVEL_TXT) if (rx.test(n)) return v;
+  const toefl = (n.match(/toefl\D{0,10}(\d{3})/) || [])[1]; if (toefl) return +toefl >= 627 ? 6 : +toefl >= 543 ? 5 : +toefl >= 460 ? 3 : 2;
+  const toeic = (n.match(/toeic\D{0,10}(\d{3})/) || [])[1]; if (toeic) return +toeic >= 945 ? 6 : +toeic >= 785 ? 5 : +toeic >= 550 ? 4 : +toeic >= 400 ? 3 : 2;
+  const pct = (n.match(/(\d{2,3})\s*%/) || [])[1]; if (pct) return +pct >= 80 ? 5 : +pct >= 70 ? 4 : +pct >= 50 ? 3 : +pct >= 30 ? 2 : 1;   // «Inglés 80 %»
+  if (/\b(nivel )?medio\b|\btecnico\b/.test(n)) return 3;
+  return 0;
+};
 function cubreIdioma(texto, r) {
   const id = idiomaReq(r); if (!id) return null;
-  const k = norm(id).split(" ")[0], ls = String(texto || "").split("\n").filter(l => norm(l).includes(k));
+  // Las certificaciones de inglés cuentan como renglón de inglés aunque no digan «inglés» («TOEIC 750», «Cambridge B2 First»)
+  const k = norm(id).split(" ")[0], ls = String(texto || "").split("\n").filter(l => norm(l).includes(k) || (k === "ingles" && /\b(toeic|toefl|ielts|cambridge|first certificate|fce|cae)\b/.test(norm(l))));
   if (!ls.length) return 0;
   const pide = nivelDe(limpiaReq(r).replace(/ingles|frances|aleman|italiano|portugues/gi, "")) || 1;
   // El nivel puede venir en el mismo renglón («Inglés B1») o junto al nombre del idioma en una lista («Idiomas: Inglés (B2), Francés (A2)»)
-  const tiene = Math.max(...ls.map(l => { const n = norm(l), i = n.indexOf(k); return nivelDe(n.slice(i, i + 40)); }));
+  const tiene = Math.max(...ls.map(l => { const n = norm(l), i = Math.max(0, n.indexOf(k));
+    if (/bilingue/.test(n) && k !== "espanol") return 6;                     // «Bilingüe español-inglés»
+    return nivelDe(n.slice(i, i + 40)) || (n.indexOf(k) < 0 ? nivelDe(n) : 0); }));
   return !tiene ? .5 : tiene >= pide ? 1 : .5;
 }
 function cubreConcepto(n, r) {
@@ -1412,7 +1467,7 @@ function cubreOffice(n, r) {
 /* ¿Qué tanto cubre el CV un requisito? 1, .5, 0, o null si no se puede saber leyendo un CV */
 function cubreReq(texto, r, m = {}) {
   const tipo = tipoReq(r), n = norm(texto);
-  if (tipo === "condicion") return null;
+  if (["condicion", "personal", "ignorar"].includes(tipo)) return null;
   if (tipo === "formacion") {
     const q = norm(limpiaReq(r)).replace(/\b(concluid[ao]|trunc[ao]|titulad[ao]|indispensable|deseable)\b/g, " ");
     const grado = (q.match(/^(licenciatura|ingenieria|tsu|tecnico superior universitario|tecnico|carrera tecnica|bachillerato|preparatoria|maestria)/) || [])[1] || "";
@@ -1427,10 +1482,13 @@ function cubreReq(texto, r, m = {}) {
     return grado === "bachillerato" || grado === "preparatoria" ? (/(licenciatura|ingenieria|tsu|tecnico superior)/.test(n) ? 1 : 0) : 0;
   }
   if (tipo === "experiencia") {
-    const pide = +((norm(r).match(/(\d+)\s*anos?/) || [])[1] || 1) * 12;
+    // Lo que pide: «2 años», «1 a 2 años» (se toma el mínimo) o «6 meses»
+    const q = norm(r), mPide = q.match(/(\d+)\s*(?:a \d+\s*)?(anos?|meses|mes)\b/);
+    const pide = mPide ? +mPide[1] * (/^mes/.test(mPide[2]) ? 1 : 12) : 12;
     const dice = +((n.match(/(\d+)\s*anos? de experiencia/) || [])[1] || 0) * 12;
     const tiene = Math.max(mesesExperiencia(texto), dice);
-    return tiene >= pide ? 1 : tiene >= pide / 2 ? .5 : 0;
+    // Con algo de experiencia, aunque sea poca o sin fechas claras, cuenta a medias
+    return tiene >= pide ? 1 : tiene > 0 ? .5 : 0;
   }
   // Idioma con nivel («Inglés intermedio» ↔ «Inglés B1»)
   const ci = cubreIdioma(texto, r); if (ci !== null) return ci;
@@ -1465,7 +1523,8 @@ function cubreReq(texto, r, m = {}) {
 }
 /* Quita etiquetas HTML y signos < > pegados por error, sin tocar el resto del texto */
 const sinEtiquetas = t => String(t == null ? "" : t).replace(/<(script|style)\b[^]*?(<\/\1\s*>|$)/gi, " ").replace(/<\/?[a-z!][^<>]{0,300}>/gi, " ").replace(/[<>]/g, "").replace(/[ \t]{2,}/g, " ").replace(/ *\n */g, "\n").replace(/^ +| +$/g, "");
-const limpiaReq = r => String(r || "").replace(/\s*\((indispensable|deseable|obligatorio|obligatoria)\)\s*/gi, " ").replace(/\s+/g, " ").trim();
+const limpiaReq = r => String(r || "").replace(/^[\s✓✔►▶•·*\-–—>]+/, "").replace(/^[a-zA-Z0-9]{1,3}[.)]\s+/, "").replace(/\*+/g, "")
+  .replace(/\s*\((indispensable|deseable|obligatorio|obligatoria)\)\s*/gi, " ").replace(/\s+/g, " ").trim();
 /* Qué tanto aparece un requisito en el texto: 1 completo, 0.5 en parte, 0 no aparece */
 const VACIAS = ["manejo", "conocimiento", "conocimientos", "experiencia", "nivel", "minimo", "deseable", "indispensable", "concluida", "concluido", "para", "como", "entre", "sobre", "desde"];
 function cobertura(texto, termino) {
@@ -1486,10 +1545,16 @@ const PREFIJO_CLAVE = /^(buen|excelente|amplio|solido)?\s*(manejo|uso|dominio|co
 const NIVEL_CLAVE = /\s+(basico|intermedio|avanzado|intermedio[- ]avanzado|indispensable|deseable|comprobable)$/i;
 const NIVEL_PALABRA = { A1: "básico", A2: "básico", B1: "intermedio", B2: "intermedio-avanzado", C1: "avanzado", C2: "avanzado" };
 function claveDe(r) {
-  const t = tipoReq(r); if (t === "condicion" || t === "experiencia" || t === "formacion") return [];
+  const t = tipoReq(r); if (["condicion", "experiencia", "formacion", "personal", "ignorar"].includes(t)) return [];
   let q = limpiaReq(r).replace(/[.;]+$/, "").trim(), prev;
   q = q.replace(/^[^:]{2,40}:\s*/, m => words(m).length <= 5 ? "" : m);          // «Habilidades:», «Conocimientos básicos en:»
-  do { prev = q; q = q.replace(PREFIJO_CLAVE, "").trim(); } while (q !== prev);
+  q = q.replace(/^(deseable|indispensable|preferente(mente)?|obligatorio)\s*:?\s+/i, "").replace(/\s+(deseable|indispensable|preferente)$/i, "");
+  // El prefijo se busca sin acentos («Conocimientos básicos de…») y se corta del texto original
+  do { prev = q; const mm = norm(q).match(PREFIJO_CLAVE) || norm(q).match(/^((excelente|buen[ao]?|alt[oa]|gran|solid[oa]|ampli[oa])\s+(sentido de\s+)?|(contar con|tener|ser|saber)\s+|(y|e)\s+)/);
+    if (mm) q = q.slice(mm[0].length).trim(); } while (q !== prev);
+  // Lo que va entre paréntesis se lee aparte: «otras paqueterías de Office (Word, PowerPoint)» → Word, PowerPoint
+  const dentro = [...q.matchAll(/\(([^)]*)\)/g)].map(m => m[1]).join(", ");
+  q = q.replace(/\([^)]*\)?/g, " ").replace(/\s+/g, " ").trim();
   const id = idiomaReq(r), out = [];
   const nuevo = x => { x = x.replace(/[.;:]+$/, "").trim(); if (x && !out.some(y => norm(y) === norm(x) || norm(y).includes(norm(x)))) out.push(x); };
   if (id) { const nv = (norm(q).match(/(basico|intermedio[- ]avanzado|intermedio|avanzado)/) || [])[1]; nuevo(id.toLowerCase() + (nv ? " " + nv.replace("basico", "básico") : "")); }
@@ -1497,14 +1562,15 @@ function claveDe(r) {
   const trozos = q.split(/\s*,\s*|\s+[-–—•·|]\s+|\s+y\s+/).map(x => x.replace(NIVEL_CLAVE, "").trim()).filter(Boolean);
   // Si al partir queda una palabra suelta sin sentido («Control», «correctivo»), la frase va completa
   const partir = trozos.length > 1 && !trozos.some(x => (words(x).length === 1 && GENERICA.test(norm(x)) && !herramientasEn(x).length) || /^(preventivos?|correctivos?|basicos?|avanzados?|tecnicos?)\b/.test(norm(x)));
-  (partir ? trozos : [q.replace(NIVEL_CLAVE, "")]).forEach(x => {
+  (partir ? trozos : [q.replace(NIVEL_CLAVE, "")]).map(x => x.replace(/^(excelente|buen[ao]?|alt[oa]|gran|solid[oa]|ampli[oa])\s+(sentido de\s+)?/i, "").replace(/^(deseable|indispensable)\s+(como|en|de)\s+/i, "")).forEach(x => {
     if (id && norm(x).includes(norm(id))) return;
     if (/^\d|\b(anos?|meses)$/.test(norm(x)) || /^(otros?|etc|afines?)$/i.test(x)) return;
     if (!partir && words(x).length > 6) x = x.split(/\s+(?:en|para|de los|de las|con)\s+/)[0];   // «mantenimiento preventivo y correctivo en unidades acuáticas»
     if (words(x).length <= (partir ? 4 : 6)) nuevo(x);
   });
-  herramientasEn(q).forEach(h => { if (!id || norm(h) !== norm(id)) nuevo(h); });
-  return out;
+  if (dentro && !/^(indispensable|deseable|obligatori[oa]|no indispensable)$/i.test(dentro.trim())) dentro.split(/\s*,\s*|\s+y\s+|\s+o\s+/).map(x => x.replace(/^(etc\.?|entre otros)$/i, "").trim()).filter(x => x && words(x) <= 4 && !/^\d/.test(x)).forEach(nuevo);
+  herramientasEn(q + " " + dentro).forEach(h => { if (!id || norm(h) !== norm(id)) nuevo(h); });
+  return out.filter(x => !/^(buscamos|se busca|unete|prestaciones)\b/i.test(norm(x)));
 }
 function clavesVacante(v) {
   if ((v.palabrasClave || []).length) return v.palabrasClave;
@@ -1513,7 +1579,7 @@ function clavesVacante(v) {
   return out;
 }
 function matchVacante(v, { texto = "", respuestas = null, modelo = null } = {}) {
-  const reqs = [...(v.obligatorios || []).map(r => ({ r, tipo: "obligatorio" })), ...(v.deseables || []).map(r => ({ r, tipo: "deseable" }))];
+  const reqs = [...(v.obligatorios || []).map(r => ({ r, tipo: "obligatorio" })), ...(v.deseables || []).map(r => ({ r, tipo: "deseable" }))].filter(x => !noEsReq(x.r));
   const items = reqs.map(({ r, tipo }) => {
     let estado;
     if (respuestas) { const a = respuestas[r]; estado = a === "si" ? "si" : a === "poco" ? "poco" : "no"; }
