@@ -95,6 +95,14 @@ Con 710 requisitos reales de los flyers y ~200 casos nunca vistos. Funciones nue
 - Efecto en calificaciones: p5 y p7 suben 1 punto (un ejemplo de habilidad blanda completo ya no pide «¿dónde pasó?»).
 - Pruebas: de 877 a 1020 reglas.
 
+## Flujo ágil (21-12-2026) — propuestas 1, 2 y 3 aprobadas por Javier
+- Requisitos al final: después de experiencia, habilidades y extras, Carlos revisa el CV contra la vacante y marca solo (✅) lo que ya demuestra, con las mismas equivalencias del match. Solo pregunta lo que falta; las condiciones siempre se preguntan.
+- Al escribir la experiencia, Carlos muestra lo que busca la vacante para que lo mencionen y no se los pregunte después.
+- Una sola ficha de «Extras» (idiomas, cursos y otros estudios), todo opcional y plegable.
+- Sin la pantalla «¿Tienes otra experiencia?»: el botón «＋ Agregar otra experiencia» está en la pantalla de proyectos.
+- Pasos por recorrido (antes → ahora): p1 20→17, p2 29→26, p3 23→20, p5 36→29, p6 22→20, p7 32→29, p8 22→19, p9 27→18, p10 24→22. Calificaciones sin cambios.
+- Pruebas: recorrido crítico nuevo (requisitos automáticos) y pantallas de celular «extras» y «requisitos-auto».
+
 ## Pendientes
 - Faltan los nombres oficiales de algunos TSU (Contaduría y TI) en `CV_CONFIG.tsu`: no se inventan; hay que tomarlos de la UT.
 - Carteles de vacantes (Outlook): cuando estén, sumar sus requisitos al banco de equivalencias.

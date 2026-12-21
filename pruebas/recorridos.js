@@ -235,7 +235,17 @@ const P = {
           await sigCon('actividades'); break; }
         case 'b3_tools': { const lbl0 = await p.textContent('#cvDock [data-nav=sig]'); if (P.exps[k].tools.length) { await fill('[data-new]', P.exps[k].tools[0]); await p.click('#cvCtl [data-add]'); await W(200); nota(`[botón herramientas] antes: ${lbl0} → después de agregar: ${await p.textContent('#cvDock [data-nav=sig]')}`); P.exps[k].tools = P.exps[k].tools.slice(1); } } for (const t of P.exps[k].tools) { await fill('[data-new]', t); await p.click('#cvCtl [data-add]'); await W(150); } await sig(); break;
         case 'b3_otra': { cnt.exp++; await btn(cnt.exp < P.exps.length ? 'Sí' : 'No'); break; }
-        case 'b4_si': nota(`[proyectos] ${await p.$eval('#cvMsgs', x => [...x.querySelectorAll('.cv-msg')].pop().innerText.replace(/\s+/g, ' ')).catch(() => '')}`); await btn(P.proyecto && !cnt.pr ? 'Sí' : (P.proyecto ? 'Continuar' : 'No')); break;
+        case 'req_auto': nota(`[req_auto] ${await p.$eval('#cvMsgs', x => [...x.querySelectorAll('.cv-msg')].pop().innerText.replace(/\s+/g, ' ')).catch(() => '')}`); await btn('Continuar'); break;
+        case 'f_extras': {
+          const abre = () => p.evaluate(() => document.querySelectorAll('#cvCtl details').forEach(d => d.open = true));
+          if (P.idioma && !cnt.id) { cnt.id = 1; await abre(); await fill('[name=id]', P.idioma[0]); await p.selectOption('#cvCtl [name=niv]', P.idioma[1]); if (P.idioma[1] === '__cert') await fill('[name=cert]', P.idioma[2]);
+            await p.click('#cvCtl [data-addid]'); await W(500); const m = await err(); if (m) { nota(`[idioma] ${m}`); if (P.idioma[2] && P.idioma[1] !== '__cert') { await abre(); await p.selectOption('#cvCtl [name=niv]', P.idioma[2]); await p.click('#cvCtl [data-addid]'); } } await W(900); }
+          else if (P.cert && !cnt.cert) { cnt.cert = 1; await abre(); await fill('[name=n]', P.cert[0]); await fill('[name=i]', P.cert[1]); await fill('[name=a]', P.cert[2]); await p.click('#cvCtl [data-addc]'); await W(900); }
+          else await sig(); break; }
+        case 'b4_si': {
+          const nExp = await p.evaluate(() => JSON.parse(localStorage.cesarVictorCV).cv.experiencias.filter(x => x.puesto).length).catch(() => 0);
+          if (P.exps && nExp < P.exps.length && await p.$('#cvCtl button:has-text("Agregar otra experiencia")')) { await btn('Agregar otra experiencia'); break; } }
+          nota(`[proyectos] ${await p.$eval('#cvMsgs', x => [...x.querySelectorAll('.cv-msg')].pop().innerText.replace(/\s+/g, ' ')).catch(() => '')}`); await btn(P.proyecto && !cnt.pr ? 'Sí' : (P.proyecto ? 'Continuar' : 'No')); break;
         case 'b4_nombre': case 'b4_desc': case 'b4_logro': { const f = { b4_nombre: 'nombre', b4_desc: 'desc', b4_logro: 'logro' }[base]; await p.fill('#cvCtl [name=v]', P.proyecto[f]); await W(400); await sig(); const m = await err(); if (m) { nota(`[${f}] ${m}`); if (P.proyecto[f + '2']) { await p.fill('#cvCtl [name=v]', P.proyecto[f + '2']); await W(300); await sig(); } else await sig(); } break; }
         case 'b4_otro': cnt.pr = 1; await btn('No'); break;
         case 'bl_elige': nota(`[estrellas] ${await p.$eval('#cvMsgs', x => [...x.querySelectorAll('.cv-msg')].map(m => m.innerText).filter(t => /vacante busca/.test(t)).pop() || 'ninguna').catch(() => '')}`); for (const h of P.blandas) await p.click(`#cvCtl [data-b="${h}"]`); await sig(); break;

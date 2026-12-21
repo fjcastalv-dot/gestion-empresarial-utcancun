@@ -166,6 +166,18 @@ async function prueba(nombre, fn) {
       nota: `agregó «${k}» · habilidades: ${S.cv.skills.join(", ")}` };
   });
 
+  await prueba("Requisitos al final: lo que el CV ya demuestra no se pregunta", async () => {
+    await estado(base({ modo: "vacante", vacId: "auxiliar-contable-e1diq", step: "f_extras", terminado: false, req: {},
+      cv: { ...base().cv, carrera: "Contaduría", nivel: "Licenciatura", programa: "Licenciatura en Contaduría",
+        experiencias: [{ puesto: "Auxiliar contable", empresa: "Despacho Pérez y Asociados", ciudad: "Cancún, Q. Roo", ini: { m: 3, a: 2024 }, fin: null, actual: true,
+          acts: ["Emití 200 facturas electrónicas al mes en CONTPAQi"], tools: ["CONTPAQi"] }] } }));
+    await abrir(); if (await paso() === "reanudar") await btn("Seguir"); await W(1500);
+    await p.click("#cvDock [data-nav=sig]").catch(() => {}); await W(1800);
+    const st = await paso(), m = (await msgs()).slice(-400), S = await St();
+    const auto = Object.keys(S.reqAuto || {});
+    return { ok: st === "req_auto" && /ya demuestra/.test(m) && auto.length >= 3, nota: `paso ${st} · automáticos: ${auto.join(" | ")}` };
+  });
+
   await b.close();
   let malas = 0;
   for (const [ok, n, nota, e] of res) { if (!ok) malas++; console.log(`${ok ? "✓" : "✗"} ${n}${nota ? "\n     " + nota : ""}${e ? "\n     errores JS: " + e : ""}`); }
