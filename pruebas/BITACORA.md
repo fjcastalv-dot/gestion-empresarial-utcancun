@@ -54,7 +54,7 @@ Sin funciones nuevas: más conocimiento medido con bancos de casos y errores enc
 - 🟢 Una herramienta que quedaba solo en signos («"») ya no se agrega.
 - 🟢 La prueba del PDF escaneado dependía de un archivo que ya no existía y pasaba sin probar; ahora usa uno propio, más pruebas de Word dañado y Word casi vacío.
 
-## Fase 4 · palabras clave para los filtros (21-12-2026) — rama `palabras-clave`, pendiente de aprobar
+## Fase 4 · palabras clave para los filtros (21-12-2026) — aprobada por Javier y publicada
 Javier levantó el congelamiento solo para esto: muchas empresas filtran los CV con apps o IA que buscan las palabras exactas de la vacante.
 - Análisis de 150 flyers de 2026 en `pruebas/analisis-flyers-2026.md` (sin datos de contacto).
 - El match separa «Cumples el requisito» (equivalencias) de «Palabras clave para los filtros» (texto exacto).
