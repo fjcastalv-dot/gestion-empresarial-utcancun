@@ -395,7 +395,7 @@ const VAC_FIELDS = () => [
 const GEMINI_INTRO = () => `<div class="gem-box">
   <div class="gem-top"><b>⚡ Llenado rápido con Gemini</b>
     ${PANEL_CONFIG.geminiVacantes ? `<a class="btn sm green" href="${esc(PANEL_CONFIG.geminiVacantes)}" target="_blank" rel="noopener">Copiar contenido con Gemini ↗</a>` : ""}</div>
-  <small>Sube el flyer en Gemini, copia el bloque que te entrega y pégalo aquí. Después revisa los campos antes de guardar.</small>
+  <small>Se abre un chat nuevo de Gemini: sube el flyer y escribe <b>«lee esta vacante»</b>. Copia el bloque que te entrega (botón Copiar del recuadro) y pégalo aquí.</small>
   <textarea id="gemTxt" placeholder="Pega aquí el bloque ===VACANTE=== … ===FIN==="></textarea>
   <div class="gem-acts"><button type="button" class="btn sm" id="gemLlenar">Llenar campos</button><span id="gemVarias"></span></div>
   <div id="gemNota"></div>
