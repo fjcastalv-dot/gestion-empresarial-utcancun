@@ -42,6 +42,7 @@
  "panel/archivos.json",
  "panel/config.js",
  "panel/index.html",
+ "panel/lector-vacantes.js",
  "panel/panel.css",
  "panel/panel.js",
  "panel/zip.js",

@@ -224,3 +224,11 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1180px;width:100%}
 .preview-bar .btn.ghost{color:var(--ink)}
 .preview-bar select{color:var(--ink);background:#fff}
 @media (max-width:1400px){.preview-bar .hint{display:none}}
+/* Llenado rápido con Gemini */
+.gem-box{border:1px dashed var(--green);border-radius:12px;padding:12px 14px;margin-bottom:16px;background:rgba(57,190,163,.06);display:grid;gap:8px}
+.gem-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.gem-box small{color:var(--muted);font-size:.8rem}
+.gem-box textarea{min-height:70px;resize:vertical;width:100%;font:inherit;font-size:.85rem;padding:8px;border:1px solid var(--line, #ddd);border-radius:8px}
+.gem-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.84rem}
+.gem-nota{background:#fff7d6;border:1px solid #f0d77a;border-radius:8px;padding:8px 10px;font-size:.85rem}
+.gem-nota p{margin:2px 0}

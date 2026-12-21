@@ -223,6 +223,24 @@ caso("fechas", "periodo sin actividad con fechas en palabras", R.huecos("Mesero\
   caso("palabras-clave", "con la palabra exacta ya cuenta literal", R.matchVacante(v, { texto: t + "\nPaquetería Office" }).palabras[0].ok, true); }
 caso("palabras-clave", "las palabras capturadas en el panel mandan", R.clavesVacante({ palabrasClave: ["cocina", "cocinero"], obligatorios: ["Manejo de Excel"] }), ["cocina", "cocinero"]);
 
+/* ---------- 18. Panel: lector del bloque de la habilidad de Gemini ---------- */
+{ const LV = require(path.join(RAIZ, "panel/lector-vacantes.js"));
+  const B = ["===VACANTE===", "PUESTO: Auxiliar contable", "EMPRESA: Grupo Sergran", "UBICACION: [No indicado]", "DIRIGIDA A: [No indicado]", "CARRERAS MENCIONADAS: Licenciatura en contabilidad",
+    "FUNCIONES:", "- [No indicado]", "OBLIGATORIOS:", "- Licenciatura en contabilidad", "- Experiencia en despacho contable", "DESEABLES:", "- Inglés básico", "CONDICIONES:", "- Disponibilidad de horario",
+    "PALABRAS CLAVE: Auxiliar contable; Contabilidad; Facturación", "NOTAS PARA REVISAR: El flyer pide 20 a 35 años de edad; no se copió como requisito.", "===FIN==="].join("\n");
+  const c = LV.aCampos(LV.leerVacantes(B)[0]);
+  caso("panel-gemini", "puesto y empresa", [c.puesto, c.empresa], ["Auxiliar contable", "Grupo Sergran"]);
+  caso("panel-gemini", "[No indicado] queda vacío", [c.ubicacion, c.dirigida, c.funciones.length], ["", "", 0]);
+  caso("panel-gemini", "condiciones al final de obligatorios", c.obligatorios, ["Licenciatura en contabilidad", "Experiencia en despacho contable", "Disponibilidad de horario"]);
+  caso("panel-gemini", "requisitos públicos = obligatorios + deseables", c.requisitos.length, 4);
+  caso("panel-gemini", "palabras clave", c.palabrasClave, ["Auxiliar contable", "Contabilidad", "Facturación"]);
+  caso("panel-gemini", "notas para revisar", LV.leerVacantes(B)[0].notas, "El flyer pide 20 a 35 años de edad; no se copió como requisito.");
+  caso("panel-gemini", "dentro de bloque de código", LV.leerVacantes("```text\n" + B + "\n```").length, 1);
+  caso("panel-gemini", "copiado ya formateado (viñetas ○ y = VACANTE =)", LV.aCampos(LV.leerVacantes(B.replace(/===(\w+)===/g, "= $1 =").replace(/^- /gm, "○ "))[0]).obligatorios.length, 3);
+  caso("panel-gemini", "varias vacantes", LV.leerVacantes(B + "\n" + B.replace("Auxiliar contable", "Cajero")).map(v => v.puesto), ["Auxiliar contable", "Cajero"]);
+  caso("panel-gemini", "texto que no es un bloque", LV.leerVacantes("hola, esto no es una vacante").length, 0);
+  caso("panel-gemini", "Carlos lee los requisitos pegados", R.tipoReq(c.obligatorios[2]), "condicion"); }
+
 /* ---------- Resumen ---------- */
 fallas.forEach(f => console.log(f));
 console.log(`\n${mal ? "❌" : "✅"} ${ok} de ${ok + mal} pruebas pasaron${mal ? `; ${mal} fallaron` : ""}.`);

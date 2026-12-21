@@ -275,7 +275,7 @@ function fieldHTML(f, v) {
     default: return `<label class="field"${half}><span>${f.label}${req}</span><input type="${f.type || "text"}" id="${id}" value="${esc(v ?? "")}" placeholder="${esc(f.ph || "")}" ${f.list ? `list="${id}_l"` : ""}>${f.list ? `<datalist id="${id}_l">${f.list.map(o => `<option value="${esc(o)}">`).join("")}</datalist>` : ""}${help}</label>`;
   }
 }
-function openForm({ title, fields, values = {}, okText = "Guardar", onSave }) {
+function openForm({ title, fields, values = {}, okText = "Guardar", onSave, intro = "", onOpen }) {
   const dlg = $("#formDlg"), body = $("#formBody"), files = {};
   $("#formTitle").textContent = title; $("#formOk").textContent = okText;
   // Agrupa campos de media anchura en dos columnas
@@ -283,7 +283,8 @@ function openForm({ title, fields, values = {}, okText = "Guardar", onSave }) {
   const flush = () => { if (buf.length) { html += `<div class="grid2">${buf.join("")}</div>`; buf = []; } };
   for (const f of fields) { const h = fieldHTML(f, values[f.k]); if (f.half) buf.push(h); else { flush(); html += h; } }
   flush(); html += `<p class="msg err" id="formErr"></p>`;
-  body.innerHTML = html;
+  body.innerHTML = intro + html;
+  if (onOpen) onOpen(body);
   for (const f of fields.filter(f => f.type === "image" || f.type === "file")) {
     const zone = $("#f_" + f.k), input = $("input", zone);
     const take = async file => {
@@ -388,6 +389,44 @@ const VAC_FIELDS = () => [
   { k: "requisitos", type: "lines", label: "Requisitos", help: "Una por renglón. Opcional." },
   { k: "ofrecemos", type: "lines", label: "Ofrecemos", help: "Una por renglón. Opcional." }
 ];
+/* ---------- Llenado rápido con la habilidad de Gemini «lector-de-vacantes-utcancun» ----------
+   1) «Copiar contenido con Gemini» abre la habilidad; ahí se sube el flyer. 2) Se pega aquí el bloque que entrega.
+   3) «Llenar campos» acomoda puesto, empresa, requisitos, condiciones y palabras clave. Cartel, divisiones, fecha y sueldo siguen siendo a mano. */
+const GEMINI_INTRO = () => `<div class="gem-box">
+  <div class="gem-top"><b>⚡ Llenado rápido con Gemini</b>
+    ${PANEL_CONFIG.geminiVacantes ? `<a class="btn sm green" href="${esc(PANEL_CONFIG.geminiVacantes)}" target="_blank" rel="noopener">Copiar contenido con Gemini ↗</a>` : ""}</div>
+  <small>Sube el flyer en Gemini, copia el bloque que te entrega y pégalo aquí. Después revisa los campos antes de guardar.</small>
+  <textarea id="gemTxt" placeholder="Pega aquí el bloque ===VACANTE=== … ===FIN==="></textarea>
+  <div class="gem-acts"><button type="button" class="btn sm" id="gemLlenar">Llenar campos</button><span id="gemVarias"></span></div>
+  <div id="gemNota"></div>
+</div>`;
+function conectarGemini(body) {
+  const txt = $("#gemTxt", body), nota = $("#gemNota", body), varias = $("#gemVarias", body);
+  const poner = (k, v) => { const el = $("#f_" + k, body); if (el) el.value = Array.isArray(v) ? v.join("\n") : (v || ""); };
+  const cargar = v => {
+    const c = LECTOR_VACANTES.aCampos(v);
+    ["puesto", "empresa", "ubicacion", "dirigida"].forEach(k => { if (c[k]) poner(k, c[k]); });
+    ["obligatorios", "deseables", "palabrasClave", "funciones", "requisitos"].forEach(k => poner(k, c[k]));
+    const avisos = [];
+    if (v.notas) avisos.push(`<b>Notas para revisar:</b> ${esc(v.notas)}`);
+    if (v.carreras) avisos.push(`<b>Carreras que menciona el flyer:</b> ${esc(v.carreras)}. Marca abajo las divisiones afines.`);
+    if (!c.empresa) avisos.push("El flyer no dice la empresa: escríbela a mano.");
+    avisos.push("Faltan a mano: <b>cartel</b>, <b>divisiones</b>, <b>fecha</b> y, si aplica, <b>sueldo</b> y <b>ofrecemos</b>.");
+    nota.innerHTML = `<div class="gem-nota">${avisos.map(a => `<p>${a}</p>`).join("")}</div>`;
+    toast(`Campos llenados: ${c.puesto || "vacante"}. Revísalos antes de guardar.`);
+  };
+  $("#gemLlenar", body).onclick = () => {
+    const vs = LECTOR_VACANTES.leerVacantes(txt.value);
+    varias.innerHTML = ""; nota.innerHTML = "";
+    if (!vs.length) { nota.innerHTML = `<p class="msg err">No reconocí el bloque. Pega la respuesta completa de Gemini, desde ===VACANTE=== hasta ===FIN===.</p>`; return; }
+    cargar(vs[0]);
+    if (vs.length > 1) {
+      varias.innerHTML = `El flyer trae ${vs.length} vacantes. Guarda esta y vuelve a pegar el bloque para cargar otra: ` +
+        vs.map((v, k) => `<button type="button" class="btn sm ghost" data-gem="${k}">${k + 1}. ${esc(v.puesto || "Vacante")}</button>`).join(" ");
+      varias.querySelectorAll("[data-gem]").forEach(b => b.onclick = () => cargar(vs[+b.dataset.gem]));
+    }
+  };
+}
 function saveItem({ list, i, out, files, folder, file, what, name }) {
   const prev = i == null ? null : list[i];
   if (files.flyer) {
@@ -410,7 +449,7 @@ RENDER.vacantes = el => {
       <div class="acts"><button class="btn sm ghost" data-a="edit" data-i="${i}">${ICON.edit}Editar</button><button class="btn sm ghost" data-a="up" data-i="${i}" title="Subir">${ICON.up}</button><button class="btn sm ghost" data-a="down" data-i="${i}" title="Bajar">${ICON.down}</button><button class="btn sm ghost" data-a="del" data-i="${i}" style="color:var(--danger)">${ICON.del}Eliminar</button></div>
     </article>`).join("")}</div>` : `<div class="empty">No hay vacantes. La página mostrará un aviso de que pronto habrá nuevas.</div>`);
   const form = i => openForm({
-    title: i == null ? "Nueva vacante" : "Editar vacante", fields: VAC_FIELDS(),
+    title: i == null ? "Nueva vacante" : "Editar vacante", fields: VAC_FIELDS(), intro: GEMINI_INTRO(), onOpen: conectarGemini,
     values: i == null ? { fecha: todayISO(), activa: true } : { ...L[i], activa: L[i].activa !== false },
     onSave: (out, files) => {
       const activa = !!out.activa;

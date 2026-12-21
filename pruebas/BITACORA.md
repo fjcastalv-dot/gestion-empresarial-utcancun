@@ -65,6 +65,12 @@ Javier levantó el congelamiento solo para esto: muchas empresas filtran los CV 
 - Puestos de hotelería (steward, garrotero, camarista, sommelier, subgerente…) ya no se marcan como faltas.
 - Pruebas: 856 reglas, 24 críticos (nuevo: botón de palabra clave) y pantalla de celular de palabras clave.
 
+## Panel · llenado rápido con Gemini (21-12-2026)
+- Botón «Copiar contenido con Gemini» en Nueva/Editar vacante: abre la habilidad «lector-de-vacantes-utcancun» (enlace en `panel/config.js`, `geminiVacantes`).
+- Se pega el bloque ===VACANTE=== … ===FIN=== y «Llenar campos» acomoda puesto, empresa, ubicación, dirigida a, funciones, obligatorios (con las condiciones al final), deseables, requisitos públicos y palabras clave.
+- Notas para revisar y carreras que menciona el flyer se muestran en amarillo y no se publican. Cartel, divisiones, fecha, sueldo y ofrecemos siguen a mano.
+- Si el flyer trae varias vacantes, se elige cuál cargar. El lector (`panel/lector-vacantes.js`) acepta el bloque aunque llegue con viñetas o sin las marcas ===. 11 pruebas nuevas (867 en total).
+
 ## Pendientes
 - Faltan los nombres oficiales de algunos TSU (Contaduría y TI) en `CV_CONFIG.tsu`: no se inventan; hay que tomarlos de la UT.
 - Carteles de vacantes (Outlook): cuando estén, sumar sus requisitos al banco de equivalencias.
