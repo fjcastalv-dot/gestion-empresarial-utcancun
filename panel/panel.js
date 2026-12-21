@@ -403,22 +403,43 @@ const GEMINI_INTRO = () => `<div class="gem-box">
 function conectarGemini(body) {
   const txt = $("#gemTxt", body), nota = $("#gemNota", body), varias = $("#gemVarias", body);
   const poner = (k, v) => { const el = $("#f_" + k, body); if (el) el.value = Array.isArray(v) ? v.join("\n") : (v || ""); };
+  const campo = k => $("#f_" + k, body)?.closest(".field");
+  let carreras = "", notas = "", activo = false;
+  // Lo que Gemini no puede llenar: se marca en el formulario y se palomea solo conforme se completa
+  const PEND = () => [
+    { k: "flyer", t: "Sube el cartel de la vacante", ok: /^(Nuevo|Actual):/.test($("#f_flyer [data-name]", body)?.textContent || ""), obl: true },
+    { k: "empresa", t: "Escribe la empresa (el flyer no la dice)", ok: !!$("#f_empresa", body)?.value.trim(), obl: true, solo: !$("#f_empresa", body)?.value.trim() || undefined },
+    { k: "div", t: "Marca las divisiones afines" + (carreras ? ` · el flyer menciona: ${esc(carreras)}` : ""), ok: !!$$("#f_div input:checked", body).length, obl: true },
+    { k: "fecha", t: "Revisa la fecha de publicación", ok: !!$("#f_fecha", body)?.value, obl: true },
+    { k: "sueldo", t: "Sueldo, si el flyer lo dice", ok: !!$("#f_sueldo", body)?.value.trim(), obl: false },
+    { k: "ofrecemos", t: "Prestaciones («Ofrecemos»), si el flyer las dice", ok: !!$("#f_ofrecemos", body)?.value.trim(), obl: false }
+  ].filter(x => x.k !== "empresa" || x.solo || !x.ok);
+  const pintar = () => {
+    if (!activo) return;
+    const ps = PEND(), faltan = ps.filter(x => x.obl && !x.ok).length;
+    ps.forEach(x => campo(x.k)?.classList.toggle("gem-pend", !x.ok && x.obl));
+    nota.innerHTML = `<div class="gem-falta ${faltan ? "" : "listo"}">
+        <p class="gem-falta-tit">${faltan ? `✋ Te falta completar a mano (${faltan})` : "✅ Todo listo: revisa y guarda"}</p>
+        <ul>${ps.map(x => `<li class="${x.ok ? "ok" : x.obl ? "falta" : "opc"}"><span>${x.ok ? "✔" : x.obl ? "●" : "○"}</span><em>${x.t}${x.obl || x.ok ? "" : " <i>(opcional)</i>"}</em>
+          ${x.ok ? "" : `<button type="button" class="btn sm ghost" data-ir="${x.k}">Ir</button>`}</li>`).join("")}</ul></div>
+      ${notas ? `<div class="gem-nota"><b>📝 Gemini avisa:</b> ${esc(notas)}</div>` : ""}`;
+    nota.querySelectorAll("[data-ir]").forEach(b => b.onclick = () => { const c = campo(b.dataset.ir); if (!c) return;
+      c.scrollIntoView({ behavior: "smooth", block: "center" }); $("input:not([type=file]),textarea,select", c)?.focus({ preventScroll: true }); c.classList.add("gem-flash"); setTimeout(() => c.classList.remove("gem-flash"), 1200); });
+  };
   const cargar = v => {
     const c = LECTOR_VACANTES.aCampos(v);
     ["puesto", "empresa", "ubicacion", "dirigida"].forEach(k => { if (c[k]) poner(k, c[k]); });
     ["obligatorios", "deseables", "palabrasClave", "funciones", "requisitos"].forEach(k => poner(k, c[k]));
-    const avisos = [];
-    if (v.notas) avisos.push(`<b>Notas para revisar:</b> ${esc(v.notas)}`);
-    if (v.carreras) avisos.push(`<b>Carreras que menciona el flyer:</b> ${esc(v.carreras)}. Marca abajo las divisiones afines.`);
-    if (!c.empresa) avisos.push("El flyer no dice la empresa: escríbela a mano.");
-    avisos.push("Faltan a mano: <b>cartel</b>, <b>divisiones</b>, <b>fecha</b> y, si aplica, <b>sueldo</b> y <b>ofrecemos</b>.");
-    nota.innerHTML = `<div class="gem-nota">${avisos.map(a => `<p>${a}</p>`).join("")}</div>`;
-    toast(`Campos llenados: ${c.puesto || "vacante"}. Revísalos antes de guardar.`);
+    carreras = v.carreras; notas = v.notas; activo = true; pintar();
+    nota.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    toast(`Campos llenados: ${c.puesto || "vacante"}. Completa lo marcado y guarda.`);
   };
+  body.addEventListener("input", pintar); body.addEventListener("change", () => setTimeout(pintar, 50));
+  new MutationObserver(pintar).observe($("#f_flyer", body) || body, { subtree: true, characterData: true, childList: true });
   $("#gemLlenar", body).onclick = () => {
     const vs = LECTOR_VACANTES.leerVacantes(txt.value);
     varias.innerHTML = ""; nota.innerHTML = "";
-    if (!vs.length) { nota.innerHTML = `<p class="msg err">No reconocí el bloque. Pega la respuesta completa de Gemini, desde ===VACANTE=== hasta ===FIN===.</p>`; return; }
+    if (!vs.length) { activo = false; nota.innerHTML = `<p class="msg err">No reconocí el bloque. Pega la respuesta completa de Gemini, desde ===VACANTE=== hasta ===FIN===.</p>`; return; }
     cargar(vs[0]);
     if (vs.length > 1) {
       varias.innerHTML = `El flyer trae ${vs.length} vacantes. Guarda esta y vuelve a pegar el bloque para cargar otra: ` +

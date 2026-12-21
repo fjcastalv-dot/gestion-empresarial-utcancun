@@ -232,3 +232,21 @@ main{padding:28px clamp(16px,3vw,40px) 60px;max-width:1180px;width:100%}
 .gem-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.84rem}
 .gem-nota{background:#fff7d6;border:1px solid #f0d77a;border-radius:8px;padding:8px 10px;font-size:.85rem}
 .gem-nota p{margin:2px 0}
+/* Lo que falta llenar a mano tras usar Gemini */
+.gem-falta{border:2px solid #e8590c;background:#fff4e6;border-radius:10px;padding:10px 12px}
+.gem-falta.listo{border-color:var(--green);background:rgba(57,190,163,.1)}
+.gem-falta-tit{margin:0 0 6px;font-weight:800;font-size:1rem;color:#c2410c}
+.gem-falta.listo .gem-falta-tit{color:var(--green-ink, #0f766e)}
+.gem-falta ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.gem-falta li{display:flex;align-items:center;gap:8px;font-size:.88rem}
+.gem-falta li em{flex:1;font-style:normal;min-width:0}
+.gem-falta li>span{width:16px;text-align:center;font-weight:800}
+.gem-falta li.falta{font-weight:600}.gem-falta li.falta>span{color:#e8590c}
+.gem-falta li.ok{color:var(--muted);text-decoration:line-through}.gem-falta li.ok>span{color:var(--green);text-decoration:none}
+.gem-falta li.opc{color:var(--muted)}
+.gem-falta li .btn{margin-left:auto;padding:2px 10px}
+.gem-nota{margin-top:8px}
+.field.gem-pend{position:relative;outline:2px dashed #e8590c;outline-offset:6px;border-radius:6px}
+.field.gem-pend::after{content:"Llenar a mano";position:absolute;top:-4px;right:0;background:#e8590c;color:#fff;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:99px}
+.field.gem-flash{animation:gemFlash 1.2s}
+@keyframes gemFlash{0%,60%{background:#ffe8cc}100%{background:transparent}}
