@@ -393,7 +393,10 @@ function formulario(html, { onSig, textoSig, ejemplo, extra } = {}) {
   const f = document.createElement("form"); f.className = "cv-form"; f.noValidate = true;
   f.innerHTML = `<div class="cv-fields">${html}<p class="cv-err" role="alert" data-err></p></div>`;
   f.appendChild(navegacion({ siguiente: !!onSig, textoSig, ejemplo, extra }));
-  f.addEventListener("submit", ev => { ev.preventDefault(); const pe = f.querySelector("[data-err]"); pe.textContent = ""; f.querySelector(".cv-fields").appendChild(pe); f.querySelectorAll(".cv-bad").forEach(x => x.classList.remove("cv-bad")); if (onSig && pedirFormal(f)) return; onSig && onSig(f); });
+  f.addEventListener("submit", ev => { ev.preventDefault(); const pe = f.querySelector("[data-err]"); pe.textContent = ""; f.querySelector(".cv-fields").appendChild(pe); f.querySelectorAll(".cv-bad").forEach(x => x.classList.remove("cv-bad"));
+    // Código pegado por error («<b>», «<img …>») no va en un CV: se quita antes de revisar
+    f.querySelectorAll("input,textarea").forEach(el => { if (!["checkbox", "radio", "hidden", "number", "file"].includes(el.type)) { const l = R.sinEtiquetas(el.value); if (l !== el.value) { el.value = l; el.dispatchEvent(new Event("input")); } } });
+    if (onSig && pedirFormal(f)) return; onSig && onSig(f); });
   ctl.appendChild(f);
   f.querySelectorAll("input,textarea").forEach(el => vigilarSensibles(el, f));
   f.addEventListener("input", () => { const p = f.querySelector("[data-err]"); if (p.textContent) p.textContent = ""; });
@@ -579,7 +582,7 @@ function etiquetas(arr, { label = "Agrega una herramienta", extra = null, alCamb
       ${todas ? "" : `<button type="button" class="cv-link" data-todas>Ver más categorías (${cats.length - 3})</button>`}`;
     nuevo = "";
   };
-  const agregar = (v, enfocar) => { v = R.marca(String(v || "").trim().replace(/,$/, "")); if (v && !tiene(v)) { arr.push(v); nuevo = v; sonar("tick"); } pintarTags(); alCambiar && alCambiar(); const tg = d.querySelector(".cv-tags"); if (tg && matchMedia("(max-width:560px)").matches) tg.scrollIntoView({ block: "nearest", behavior: reduce() ? "auto" : "smooth" }); if (enfocar) d.querySelector("[data-new]").focus({ preventScroll: true }); };
+  const agregar = (v, enfocar) => { v = R.marca(R.sinEtiquetas(v).trim().replace(/,$/, "")); if (!/[a-záéíóúñü0-9]/i.test(v)) v = ""; if (v && !tiene(v)) { arr.push(v); nuevo = v; sonar("tick"); } pintarTags(); alCambiar && alCambiar(); const tg = d.querySelector(".cv-tags"); if (tg && matchMedia("(max-width:560px)").matches) tg.scrollIntoView({ block: "nearest", behavior: reduce() ? "auto" : "smooth" }); if (enfocar) d.querySelector("[data-new]").focus({ preventScroll: true }); };
   d.addEventListener("click", ev => {
     const x = ev.target.closest("[data-del]"), s = ev.target.closest("[data-s]"), a = ev.target.closest("[data-add]");
     if (ev.target.closest("[data-todas]")) { todas = true; pintarTags(); return; }

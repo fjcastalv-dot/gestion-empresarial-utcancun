@@ -7,7 +7,7 @@ const AQUI = __dirname, RAIZ = path.join(AQUI, "..");
 // Si un cambio la mueve, hay que entender por qué antes de actualizar el número.
 const ESPERADO = [
   ["p1", "crear", 53], ["p2", "crear", 100], ["p3", "crear", 86], ["p5", "vacante", 90], ["p6", "vacante", 68], ["p7", "vacante", 94],
-  ["p2", "revisar", 100], ["p1", "revisar", 41], ["p3", "revisar", 75], ["p5", "revisar", 93]
+  ["p2", "revisar", 100], ["p1", "revisar", 41], ["p3", "revisar", 75], ["p5", "revisar", 93], ["p8", "crear", null]
 ];
 const vivo = () => new Promise(r => http.get("http://localhost:8810/", res => { res.resume(); r(true); }).on("error", () => r(false)));
 (async () => {

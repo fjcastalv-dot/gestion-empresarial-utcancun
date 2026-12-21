@@ -135,10 +135,23 @@ async function prueba(nombre, fn) {
   });
   await prueba("Subir un PDF escaneado (sin texto) da un mensaje claro", async () => {
     await estado(base({ terminado: false, step: "menu" })); await abrir(); await btn("Revisar el CV"); await p.locator("#cvCtl button").first().click(); await W(1300);
-    const f = "/root/cvtest/cv_scan.pdf"; if (!fs.existsSync(f)) return { ok: true, nota: "(sin archivo de prueba)" };
+    const f = path.join(__dirname, "archivos", "cv_escaneado.pdf");
     await p.setInputFiles("#cvCtl input[type=file]", f); await W(5000);
     const m = (await msgs()).slice(-260);
     return { ok: /imagen|escane|no tiene texto|casi no tiene/i.test(m), nota: m.slice(-160) };
+  });
+
+  await prueba("Subir un Word dañado da un mensaje claro", async () => {
+    await estado(base({ terminado: false, step: "menu" })); await abrir(); await btn("Revisar el CV"); await p.locator("#cvCtl button").first().click(); await W(1300);
+    await p.setInputFiles("#cvCtl input[type=file]", path.join(__dirname, "archivos", "cv_danado.docx")); await W(4000);
+    const m = (await msgs()).slice(-260);
+    return { ok: /No pude abrir|dañado|no tiene texto|protegido/i.test(m), nota: m.slice(-160) };
+  });
+  await prueba("Subir un Word casi vacío no da una calificación engañosa", async () => {
+    await estado(base({ terminado: false, step: "menu" })); await abrir(); await btn("Revisar el CV"); await p.locator("#cvCtl button").first().click(); await W(1300);
+    await p.setInputFiles("#cvCtl input[type=file]", path.join(__dirname, "archivos", "cv_casi_vacio.docx")); await W(5000);
+    const m = (await msgs()).slice(-400), n = +((await p.$eval(".cv-score b, .cv-qa b", x => x.innerText).catch(() => "")).match(/\d+/) || [0])[0];
+    return { ok: (/casi no tiene|muy poco|no tiene texto|parece incompleto/i.test(m) || (n > 0 && n < 50)), nota: `calificación ${n || "—"} · ${m.slice(-160)}` };
   });
 
   await b.close();

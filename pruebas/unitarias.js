@@ -156,6 +156,26 @@ caso("calificación", "referencias con teléfono dan aviso sin restar", califica
 caso("calificación", "títulos en mayúsculas no cuentan como informal", rB.mejoras.some(m => m.clave === "informal"), false);
 caso("calificación", "el recorte avisa con mensaje de varios ajustes", (califica(BUENO + "\nCURP: GOPV990101MQRRRL09\nEstado civil: soltera\nEdad: 23 años").recorte || ""), x => !/un solo ajuste/i.test(x));
 
+/* ---------- 11. Robustez (fase 3): código pegado y frases que terminan en infinitivo ---------- */
+caso("robustez", "quita etiquetas HTML", R.sinEtiquetas('Atendí a 50 clientes <img src=x onerror="a()"> en caja'), "Atendí a 50 clientes en caja");
+caso("robustez", "quita <script> con todo su contenido", R.sinEtiquetas("<script>window.x=1</script>Auxiliar"), "Auxiliar");
+caso("robustez", "quita < > sueltos", R.sinEtiquetas('"><b>Excel'), '" Excel');
+caso("robustez", "respeta renglones", R.sinEtiquetas("uno <b>dos</b>\ntres"), "uno dos\ntres");
+caso("robustez", "no toca texto normal con signos", R.sinEtiquetas("Ventas +20 % & 3/4 del equipo"), "Ventas +20 % & 3/4 del equipo");
+for (const t of ["varios clientes regresaron a comprar", "los huéspedes volvieron a reservar", "aprendí a programar", "me contrataron para trabajar", "logré que dejaran de faltar", "Atendí clientes y vendimos más"])
+  caso("robustez", `completa: «${t}»`, R.incompleta(t), false);
+for (const t of ["aprendí a usar", "me encargué de elaborar", "Diseñé el menú para", "Organicé el inventario y"])
+  caso("robustez", `incompleta: «${t}»`, R.incompleta(t), true);
+caso("robustez", "ejemplo STAR con «regresaron a comprar» llega a nivel 3", R.coachBlanda("En la tienda atendí a 50 clientes al día y varios regresaron a comprar", "Servicio al cliente").nivel, 3);
+
+{ eval(fs.readFileSync(path.join(RAIZ, "cv/generar-docx.js"), "utf8")); const NA = window.CV_DOCX.nombreArchivo;
+  caso("robustez", "archivo: apellido con apóstrofo y dos nombres", NA({ nombreCompleto: "Ana Sofía O'Connor" }), "CV-Ana-Oconnor.docx");
+  caso("robustez", "archivo: nombre y dos apellidos", NA({ nombreCompleto: "Ana Pérez López" }), "CV-Ana-Perez.docx");
+  caso("robustez", "archivo: dos nombres y dos apellidos", NA({ nombreCompleto: "Francisco Javier Castillo Alvarez" }), "CV-Francisco-Castillo.docx"); }
+
+caso("robustez", "nombre con apóstrofo", R.nombrePropio("ana sofía o'connor"), "Ana Sofía O'Connor");
+caso("robustez", "apellido compuesto con guion", R.nombrePropio("LUIS PEREZ-CANUL"), "Luis Perez-Canul");
+
 /* ---------- Resumen ---------- */
 fallas.forEach(f => console.log(f));
 console.log(`\n${mal ? "❌" : "✅"} ${ok} de ${ok + mal} pruebas pasaron${mal ? `; ${mal} fallaron` : ""}.`);

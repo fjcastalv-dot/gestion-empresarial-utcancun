@@ -89,6 +89,16 @@ const P = {
     skills: ['Word', 'PowerPoint'], idioma: ['Inglés', '__cert', 'TOEFL ITP 560'], tel: ['998 987 6543'], correo: 'mariana.pech.canul@gmail.com', link: 'linkedin.com/in/marianapech', req: 'si', donde: 'En Hotel Brisas del Caribe, 3 años', cert: ['Diplomado en Gestión del Talento Humano', 'UT Cancún', '2024'],
     file: 'p7_cv.docx', vac: 3
   }
+  ,p8: { // entradas hostiles: HTML, comillas, emojis, textos larguísimos y espacios raros (nada debe ejecutarse ni romperse)
+    nombre: '<b>Ana</b>', completo: ['<img src=x onerror="window.__xss=1">', '  ana   sofía   o\'connor  '], sit: 'Egresado(a) reciente', obj: ['<script>window.__xss=1</script>', 'Auxiliar "administrativo" & ventas'],
+    prog: 'Licenciatura en Administración', nivel: 'Licenciatura', egreso: [['7', '2025']],
+    exps: [{ tipo: 'Experiencia laboral', puesto: 'Cajera 🛒💸 <i>senior</i>', empresa: 'O\'Reilly & <Co> "Tiendas"', ciudad: '   cancún   ', ini: ['2', '2024'], fin: ['6', '2025'],
+      acts: 'Atendí a 50 clientes al día en caja <img src=x onerror=window.__xss=1>\n' + 'Organicé el inventario semanal de la tienda y redujimos las mermas un 10 % '.repeat(12).trim() + '\n\n\n   \nCobré con terminal 💳 sin errores en el corte', tools: ['<svg onload=window.__xss=1>'] }],
+    proyecto: { nombre: 'Expo ${alert(1)} {{7*7}}', desc: 'Venta de "postres" & café ☕ en la UT', logro: 'Diseñé el menú y vendimos 200 piezas en 1 día' },
+    blandas: ['Servicio al cliente'], ej: ['En la tienda atendí a 50 clientes al día 😊 y varios regresaron <b>a comprar</b>'],
+    skills: ['Excel', '"><img src=x onerror=window.__xss=1>'], idioma: ['Inglés', 'B1'], tel: ['998 555 0199'], correo: 'ana.oconnor@gmail.com', link: '', req: 'si', donde: 'En la tienda <b>OK</b>',
+    file: 'p3_cv.docx', vac: 1
+  }
 }[PER];
 
 (async () => {
@@ -110,7 +120,7 @@ const P = {
   const fill = async (sel, v) => p.locator('#cvCtl ' + sel).first().fill(v);
   const paso = async () => (await p.evaluate(() => JSON.parse(localStorage.getItem('cesarVictorCV') || '{}').step)) || '';
   const nota = (t) => { log.push(t); };
-  const arreglaAcentos = async () => { const b = await p.$('#cvCtl [data-acc-fix]'); if (b) { await b.click(); await W(300); nota('   → usó «Corregir acentos»'); return true; } return false; };
+  const arreglaAcentos = async () => { const t = await p.$('#cvCtl [data-formal]'); if (t && PER === 'p8') { await t.click(); await W(300); nota('   → usó «Corregir el tono»'); return true; } const b = await p.$('#cvCtl [data-acc-fix]'); if (b) { await b.click(); await W(300); nota('   → usó «Corregir acentos»'); return true; } return false; };
   const sigCon = async (etq) => { await sig(); let m = await err(); if (m && await p.$('#cvCtl [data-p1]')) { nota(`[${etq}] tercera persona: ${m}`); await p.click('#cvCtl [data-p1]'); await W(300); nota(`[${etq}] tras corregir: ${(await p.inputValue('#cvCtl [name=v]')).replace(/\n/g, ' / ')}`); await sig(); m = await err(); }
     if (m) { nota(`[${etq}] aviso/error: ${m}`); if (await arreglaAcentos()) { await sig(); m = await err(); if (m) nota(`[${etq}] luego: ${m}`); } if (m && !/^Escribe|^Elige|acentos|cortada/.test(m)) await sig(); } };
   let i = 0, repet = {}, cnt = { exp: 0, bl: 0 }, mesFecha = 0, eg = 0, tel = 0, idi = 0;
@@ -247,6 +257,8 @@ const P = {
   if (MODO === 'revisar') { await W(4500); nota(`[RESULTADO] ${await p.$eval('#cvMsgs', x => x.innerText.replace(/\n+/g, ' | ').slice(0, 1600)).catch(() => 'sin resultado')}`); }
   if (MODO === 'crear') { nota(`[CIERRE] ${await p.$eval('#cvMsgs', x => x.innerText.replace(/\n+/g, ' | ').slice(0, 300))}`); }
   nota(`[ánimos] ${await p.$$eval('#cvMsgs .cheer', xs => xs.map(x => x.innerText.trim()).join(' | ')).catch(() => '')}`);
+  if (await p.evaluate(() => window.__xss).catch(() => 0)) errs.push('XSS: se ejecutó HTML inyectado');
+  if (PER === 'p8') { const inj = await p.evaluate(() => [...document.querySelectorAll('#cvMsgs img:not([src*="img/"]):not([src^="data:"]), #cvMsgs script, #cvLiveDoc img, #cvLiveDoc script, a[href^="javascript:"]')].map(n => n.outerHTML.slice(0, 80))).catch(() => []); if (inj.length) errs.push('Etiquetas inyectadas en la página: ' + inj.join(' · ')); }
   await p.screenshot({ path: `${OUT}/${PER}_${MODO}_fin.png` });
   if (process.env.CV_DIALOGO) { const d = await p.evaluate(() => sessionStorage.getItem('dlg') || '[]').catch(() => '[]'); require('fs').writeFileSync(`${OUT}/${PER}_${MODO}_dialogo.txt`, JSON.parse(d).map(x => `## ${x.st}\n` + x.ms.map(m => '  ' + m).join('\n')).join('\n')); }
   console.log(`===== ${PER} · ${MODO} · pasos ${i}`); log.forEach(l => console.log('· ' + l)); console.log('JS errors:', errs);

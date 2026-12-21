@@ -490,10 +490,20 @@ function corregirAcentos(texto, opciones = {}) {
 }
 /* ¿La frase quedó cortada? (termina en preposición, artículo, conjunción o verbo en infinitivo) */
 const CORTE = ["de", "del", "la", "el", "los", "las", "un", "una", "unos", "unas", "y", "e", "o", "a", "al", "en", "con", "para", "por", "que", "mi", "mis", "su", "sus", "tu", "como", "entre", "sobre", "hacia", "muy", "mas", "pero", "lo", "le", "les", "se"];
+/* Infinitivos que cierran bien una frase sin decir «qué» («regresaron a comprar», «aprendí a programar», «dejaron de faltar») */
+const INF_COMPLETO = ["comprar", "reservar", "regresar", "volver", "programar", "cocinar", "trabajar", "participar", "vender", "faltar", "mejorar", "crecer", "nadar", "leer",
+  "escribir", "hablar", "viajar", "estudiar", "colaborar", "cooperar", "asistir", "convivir", "emprender", "ahorrar", "invertir", "manejar", "conducir", "competir", "opinar",
+  "votar", "sonreir", "caminar", "correr", "llegar", "salir", "entrar", "aprender", "ayudar", "consumir", "dialogar", "negociar", "decidir", "innovar", "ganar", "funcionar",
+  "operar", "egresar", "titularse", "graduarse", "integrarse", "adaptarse", "mejorarse", "repetir", "recomendar", "regresar", "renovar", "cotizar", "invertir", "descansar",
+  "convivir", "cantar", "bailar", "dibujar", "investigar", "exponer", "liderar", "atender", "servir", "facturar", "cobrar", "respirar", "votar", "pagar", "donar", "volar", "hospedarse", "quedarse"];
 function incompleta(texto) {
   const t = String(texto || "").trim().replace(/[,;:\-–]+$/, "");
   if (!t || /[.!?)»"]$/.test(String(texto).trim()) && !/[,;:]$/.test(String(texto).trim())) return /[,;:\-–]$/.test(String(texto).trim());
   const ult = norm(t.split(/\s+/).pop());
+  // «más» al final cierra bien la frase («vendimos más»)
+  if (/m[aá]s$/i.test(t) && /\b\w+(amos|imos|aron|ieron|[eéií])\s+m[aá]s$/i.test(t)) return /[,;:\-–]$/.test(String(texto).trim());
+  const prev = norm(t.split(/\s+/).slice(-2, -1)[0] || "");
+  if (INF_COMPLETO.includes(ult) && /^(a|de|para|por|sin)$/.test(prev)) return /[,;:\-–]$/.test(String(texto).trim());
   return /[,;:\-–]$/.test(String(texto).trim()) || CORTE.includes(ult) || (!!conjugar(ult) && words(t).length >= 3 && !/^(ser|estar|ir)$/.test(ult) && !NO_INF.includes(ult));
 }
 
@@ -726,7 +736,8 @@ function nombrePropio(s) {
     if (i && ["de", "del", "la", "las", "los", "y", "e", "da", "van", "von"].includes(l)) return l;
     // Respeta mayúsculas intermedias escritas a propósito («McDonald», «DeLeón»); corrige todo-minúsculas y todo-mayúsculas
     if (w !== l && w !== w.toLocaleUpperCase("es") && w.charAt(0) === w.charAt(0).toLocaleUpperCase("es")) return w;
-    return l.charAt(0).toLocaleUpperCase("es") + l.slice(1);
+    // Partes unidas por guion o apóstrofo también llevan mayúscula («O'Connor», «Pérez-Canul»)
+    return l.replace(/(^|['’-])(\p{L})/gu, (m, a, b) => a + b.toLocaleUpperCase("es"));
   }).join(" ");
 }
 const IDIOMAS_ACENTO = { ingles: "Inglés", frances: "Francés", aleman: "Alemán", portugues: "Portugués", japones: "Japonés", italiano: "Italiano", chino: "Chino", mandarin: "Mandarín", coreano: "Coreano", maya: "Maya", ruso: "Ruso", arabe: "Árabe", espanol: "Español", "lengua de senas mexicana": "Lengua de Señas Mexicana", lsm: "Lengua de Señas Mexicana" };
@@ -1276,6 +1287,8 @@ function cubreReq(texto, r, m = {}) {
   const par = (limpiaReq(r).match(/\(([^)]+)\)/) || [])[1], c = cobertura(texto, r);
   return par && n.includes(norm(par)) ? Math.max(.5, c) : c;
 }
+/* Quita etiquetas HTML y signos < > pegados por error, sin tocar el resto del texto */
+const sinEtiquetas = t => String(t == null ? "" : t).replace(/<(script|style)\b[^]*?(<\/\1\s*>|$)/gi, " ").replace(/<\/?[a-z!][^<>]{0,300}>/gi, " ").replace(/[<>]/g, "").replace(/[ \t]{2,}/g, " ").replace(/ *\n */g, "\n").replace(/^ +| +$/g, "");
 const limpiaReq = r => String(r || "").replace(/\s*\((indispensable|deseable|obligatorio|obligatoria)\)\s*/gi, " ").replace(/\s+/g, " ").trim();
 /* Qué tanto aparece un requisito en el texto: 1 completo, 0.5 en parte, 0 no aparece */
 const VACIAS = ["manejo", "conocimiento", "conocimientos", "experiencia", "nivel", "minimo", "deseable", "indispensable", "concluida", "concluido", "para", "como", "entre", "sobre", "desde"];
@@ -1305,5 +1318,5 @@ function matchVacante(v, { texto = "", respuestas = null, modelo = null } = {}) 
 
 window.CV_REGLAS = { recorta, nombrePropio, idiomaPropio, objetivoVago, evaluarCV, modeloDesdePDF, bandaCV, BLANDAS_SINONIMOS, acentos, corregirAcentos, incompleta, BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
   norm, words, datosSensibles, pareceDireccion, correoPocoProfesional, alertasLinea, cambiarInicio,
-  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca, herramientasEn, primeraPersona, ciudadEstado, ortoTitulo, ortoLista, sinVineta, lineas, idiomaReq, huecos, MARCA_CARLOS, esDeCarlos, sinMarca, importarCV };
+  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca, herramientasEn, primeraPersona, ciudadEstado, ortoTitulo, ortoLista, sinVineta, lineas, idiomaReq, huecos, MARCA_CARLOS, esDeCarlos, sinMarca, importarCV, sinEtiquetas };
 })();

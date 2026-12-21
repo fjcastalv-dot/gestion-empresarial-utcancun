@@ -147,9 +147,11 @@ async function generarDocx(cv, vacante) {
 
 /* CV-Nombre-Apellido(-Puesto).docx, sin acentos ni caracteres especiales */
 function nombreArchivo(cv, vacante) {
-  const limpio = s => window.CV_REGLAS.norm(s).replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join("-");
+  const limpio = s => window.CV_REGLAS.norm(s).replace(/['’`´]/g, "").replace(/[^a-z0-9]+/g, " ").trim().split(" ").filter(Boolean).map(w => w[0].toUpperCase() + w.slice(1)).join("-");
   const ps = limpio(cv.nombreCompleto || "Mi CV").split("-");
-  const base = "CV-" + (ps.length > 2 ? [ps[0], ps[ps.length - 2]] : ps).join("-");
+  // Con 3 palabras, si la segunda es un nombre de pila («Ana Sofía O'Connor»), el apellido es la tercera
+  const SEGUNDO = /^(maria|jose|sofia|fernanda|guadalupe|alejandra|alejandro|isabel|elena|daniela|gabriela|carolina|valeria|antonio|manuel|luis|angel|eduardo|francisco|javier|alberto|enrique|ivan|david|miguel|carlos|andres|fernando|jesus|ricardo|armando|adrian|paola|monserrat|montserrat|yamileth|guillermo|ernesto|alonso|emiliano|ximena|camila|paulina|abigail|lizbeth|rodrigo|joaquin|sebastian|mariana|natalia|jazmin|itzel|del|de)$/i;
+  const base = "CV-" + (ps.length > 2 ? [ps[0], ps.length === 3 && SEGUNDO.test(ps[1]) ? ps[2] : ps[ps.length - 2]] : ps).join("-");
   return (vacante ? `${base}-${limpio(vacante.puesto).split("-").slice(0, 4).join("-")}` : base) + ".docx";
 }
 
