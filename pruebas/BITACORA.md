@@ -30,7 +30,7 @@ Gravedad: 🔴 se pierde información, no se puede avanzar o la calificación sa
 - (21) «¿qué hacías?» en el trabajo actual ya estaba corregido en las fichas.
 
 ## Fase 3 · más conocimiento y cacería de errores (20-12-2026) — corregidos
-Sin funciones nuevas: más conocimiento medido con bancos de casos y errores encontrados con entradas extremas. Red de pruebas: de 311 a 777 reglas, 11 recorridos, 23 críticos y 38 pantallas de celular.
+Sin funciones nuevas: más conocimiento medido con bancos de casos y errores encontrados con entradas extremas. Red de pruebas: de 311 a 792 reglas, 11 recorridos, 23 críticos y 38 pantallas de celular.
 
 **Bancos nuevos (pruebas/archivos)**
 - `errores-estudiantes.txt`: 135 renglones con errores típicos (acentos, s/c/z, b/v, h, verbos en pasado, errores de dedo, MAYÚSCULAS). Antes corregía 72 de 89; ahora 135 de 135.
@@ -46,6 +46,7 @@ Sin funciones nuevas: más conocimiento medido con bancos de casos y errores enc
 - 🔴 El match solo buscaba las mismas palabras: «Excel, Word» no cumplía «paquetería Office», «Atendí a 40 huéspedes» no cumplía «atención a huéspedes», Contaduría no equivalía a Contabilidad, «Inglés B1» no cumplía «inglés intermedio». Ahora conoce 28 equivalencias, carreras equivalentes y niveles de idioma (A1–C2, básico/intermedio/avanzado, TOEFL). Una actitud («trato amable») sin ejemplo cuenta a medias, y un requisito de dos partes necesita las dos.
 - 🟡 El ejemplo de Adaptabilidad que Carlos mismo sugiere se marcaba como «frase incompleta» («…de cada una»). Los 24 ejemplos sugeridos ahora pasan su propia revisión.
 - 🟡 «Regresaron a comprar», «aprendí a programar», «dejaron de faltar», «costeo estándar», «rolar turnos y viajar» se marcaban como frases cortadas.
+- 🔴 En los CV subidos, fechas como «Enero 2021 – Febrero 2023», «ene. 2021 – feb. 2023», «2021 - 2023» o «Enero 2024 – Actualidad» contaban 0 meses de experiencia: un CV con 2 años reales no cumplía «Experiencia mínima de 1 año». Ahora lee todos esos formatos, sin contar como experiencia las fechas de Educación ni las estadías.
 - 🟡 «guie» se corregía a «guié»; la RAE lo escribe sin tilde desde 2010.
 - 🟡 Código pegado por error («<b>», «<img…>», «<script>») entraba al CV y al perfil. Nunca se ejecutó (el sitio ya estaba protegido), pero ahora se quita al continuar.
 - 🟡 En celular, un correo, enlace o nombre de empresa larguísimo se salía de la pantalla en la vista previa y en el CV en tiempo real (solo celular; escritorio sin cambios).

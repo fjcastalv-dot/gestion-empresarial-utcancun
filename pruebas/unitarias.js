@@ -197,6 +197,16 @@ for (const [h, t] of [...Object.entries(R.CV_CONFIG.blandas), ...Object.entries(
 /* ---------- 15. Actividades bien escritas de todas las carreras: sin peros ---------- */
 banco("actividades-buenas.txt").forEach(l => caso("actividades-buenas", `«${R.recorta(l, 60)}»`, [...R.coachLinea(l, {}).filter(x => !x.opcional).map(x => x.clave), ...R.acentos(l).map(x => x.mal)], []));
 
+/* ---------- 16. Años de experiencia con fechas en cualquier formato (CV subidos) ---------- */
+{ const hoy = new Date(), mesesHasta = (y, m) => (hoy.getFullYear() * 12 + hoy.getMonth()) - (y * 12 + m - 1) + 1;
+[["Recepcionista · Hotel Riu\n03/2021 – 02/2023", 24], ["Recepcionista\nEnero 2021 – Febrero 2023", 26], ["Recepcionista\nEne 2021 - Feb 2023", 26], ["Recepcionista\nmar. 2021 – feb. 2023", 24],
+ ["Recepcionista\nMarzo de 2021 a febrero de 2023", 24], ["Recepcionista\n01/03/2021 - 15/02/2023", 24], ["Recepcionista (2021-2023)", 24], ["Recepcionista\n2021 - 2023", 24],
+ ["Recepcionista\nEnero 2024 – Actualidad", mesesHasta(2024, 1)], ["EDUCACIÓN\nLicenciatura en Turismo\n2019 – 2023", 0], ["Licenciatura en Turismo · UT Cancún · 2019 - 2023", 0],
+ ["EXPERIENCIA\nMesero · 2020 - 2021\nEDUCACIÓN\nTSU · 2018 - 2020", 12], ["Estadía en Hotel Riu\n01/2023 – 04/2023", 0]]
+  .forEach(([t, m]) => caso("fechas", `«${t.replace(/\n/g, " / ")}» = ${m} meses`, R.mesesExperiencia(t), m));
+caso("fechas", "«Enero 2021 – Febrero 2023» cumple «Experiencia mínima de 1 año»", R.cubreReq("Recepcionista\nEnero 2021 – Febrero 2023", "Experiencia mínima de 1 año"), 1);
+caso("fechas", "periodo sin actividad con fechas en palabras", R.huecos("Mesero\nEnero 2019 – Marzo 2020\nCajero\nJunio 2022 – Actualidad").length, 1); }
+
 /* ---------- Resumen ---------- */
 fallas.forEach(f => console.log(f));
 console.log(`\n${mal ? "❌" : "✅"} ${ok} de ${ok + mal} pruebas pasaron${mal ? `; ${mal} fallaron` : ""}.`);

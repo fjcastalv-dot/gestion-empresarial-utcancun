@@ -1273,25 +1273,52 @@ function idiomaReq(r) {
 }
 /* ¿Esta experiencia es una estadía? Usa la casilla del asistente; con datos viejos, solo si el puesto empieza con «Estadía» o «Prácticas» */
 const esEstadia = x => !!x && (x.tipo ? x.tipo === "estadia" : /^(estad[ií]as?|pr[aá]cticas?)\b/i.test(String(x.puesto || "").trim()));
-/* Meses trabajados según los rangos de fechas del CV («09/2023 – Actualidad»), sin contar estadías ni prácticas y sin duplicar traslapes */
-function mesesExperiencia(texto) {
-  const ls = String(texto || "").split("\n"), hoy = new Date(), meses = new Set();
-  const RX = /(\d{1,2})\/((?:19|20)\d{2})\s*[–—-]\s*(?:(\d{1,2})\/((?:19|20)\d{2})|actual(?:idad)?|presente|a la fecha)/gi;
+/* Rangos de fechas de un CV en cualquier formato común: «03/2021 – 02/2023», «Enero 2021 – Febrero 2023», «ene. 2021 - feb. 2023»,
+   «Marzo de 2021 a febrero de 2023», «01/03/2021 - 15/02/2023», «2021 - 2023», «2022 – presente». Devuelve [{ a, b, i, seccion }] en meses (año*12 + mes-1).
+   Con solo el año se toma la mitad del año (julio a junio) para no inflar ni quitar meses. Las fechas de Educación, Cursos o Proyectos se marcan con su sección. */
+const MES_RX = "(ene(?:ro)?|feb(?:rero)?|mar(?:zo)?|abr(?:il)?|may(?:o)?|jun(?:io)?|jul(?:io)?|ago(?:sto)?|sep(?:t(?:iembre)?)?|oct(?:ubre)?|nov(?:iembre)?|dic(?:iembre)?)\\.?";
+const PUNTO_RX = `(?:(?:\\d{1,2}\\s*[\\/\\-.]\\s*)?(\\d{1,2})\\s*[\\/\\-.]\\s*((?:19|20)\\d{2})|\\b${MES_RX}\\s*(?:de |del |, ?)?((?:19|20)\\d{2})|\\b((?:19|20)\\d{2}))`;
+const RANGO_RX = new RegExp(`${PUNTO_RX}\\s*(?:[–—-]+|\\ba\\b|\\bal\\b|\\bhasta\\b)\\s*(?:${PUNTO_RX.replace(/\((?!\?)/g, "(?:")}|(actual(?:idad|mente)?|presente|a la fecha|la fecha|hoy)\\b)`, "gi");
+const PUNTO1 = new RegExp(PUNTO_RX, "i");
+const ESCOLAR_RX = /licenciatura|ingenieria|tsu\b|tecnico superior|universidad|preparatoria|bachillerato|secundaria|escuela|colegio|instituto|maestria|diplomado|curso\b|conalep|cecyte|cbtis|uqroo/;
+function puntoFecha(t, fin) {
+  const m = String(t).match(PUNTO1); if (!m) return null;
+  if (m[2]) return +m[2] * 12 + Math.min(11, Math.max(0, +m[1] - 1));
+  if (m[4]) return +m[4] * 12 + (MES_TXT[norm(m[3]).slice(0, 3)] || 1) - 1;
+  return +m[5] * 12 + (fin ? 5 : 6);   // solo el año: de julio a junio
+}
+function rangosFechas(texto) {
+  const ls = String(texto || "").split("\n"), hoy = new Date(), ahora = hoy.getFullYear() * 12 + hoy.getMonth(), out = [];
+  let seccion = "";
   ls.forEach((l, i) => {
-    const ctx = [ls[i - 1], l, ls[i + 1]].join(" ");
-    for (const m of l.matchAll(RX)) {
-      if (/estad[ií]a|pr[aá]cticas? profesional/i.test(ctx)) continue;
-      const a = +m[2] * 12 + (+m[1] - 1), b = m[4] ? +m[4] * 12 + (+m[3] - 1) : hoy.getFullYear() * 12 + hoy.getMonth();
-      for (let k = a; k <= b && k - a < 600; k++) meses.add(k);
+    const tt = tituloPdf(l); if (tt) { seccion = tt; return; }
+    for (const m of l.matchAll(RANGO_RX)) {
+      const txt = m[0], partes = txt.split(/\s*(?:[–—]+|\s-+\s|(?<=\d)-(?=\d)|(?<=[a-z.])\s*-\s*(?=\d|[a-z])|\ba\b|\bal\b|\bhasta\b)\s*/i).filter(Boolean);
+      const a = puntoFecha(partes[0], false), esAct = /actual|presente|la fecha|hoy/i.test(partes[partes.length - 1]);
+      const b = esAct ? ahora : puntoFecha(partes.slice(1).join(" ") || "", true);
+      if (a === null || b === null || b < a || b - a > 600) continue;
+      out.push({ a, b: Math.min(b, ahora), i, seccion });
     }
   });
+  return out;
+}
+/* ¿El rango es de estudios y no de trabajo? Por su sección o, sin secciones, porque el renglón o el anterior hablan de una escuela */
+const esDeEstudios = (r, ls) => ["educacion", "certs", "proyectos", "idiomas"].includes(r.seccion) || (!r.seccion && ESCOLAR_RX.test(norm([ls[r.i - 1], ls[r.i]].join(" "))));
+/* Meses trabajados según los rangos de fechas del CV, sin contar estadías, prácticas ni estudios, y sin duplicar traslapes */
+function mesesExperiencia(texto) {
+  const ls = String(texto || "").split("\n"), meses = new Set();
+  for (const r of rangosFechas(texto)) {
+    if (esDeEstudios(r, ls)) continue;
+    const ctx = [ls[r.i - 1], ls[r.i], ls[r.i + 1]].join(" ");
+    if (/estad[ií]a|pr[aá]cticas? profesional/i.test(ctx)) continue;
+    for (let k = r.a; k <= r.b; k++) meses.add(k);
+  }
   return meses.size;
 }
 /* Periodos de más de un año sin actividad entre experiencias (incluye estadías). Devuelve [{ desde, hasta }] en «mm/aaaa» */
 function huecos(texto) {
-  const RX = /(\d{1,2})\/((?:19|20)\d{2})\s*[–—-]\s*(?:(\d{1,2})\/((?:19|20)\d{2})|actual(?:idad)?|presente|a la fecha)/gi, hoy = new Date(), rs = [];
-  for (const m of String(texto || "").matchAll(RX)) rs.push([+m[2] * 12 + (+m[1] - 1), m[4] ? +m[4] * 12 + (+m[3] - 1) : hoy.getFullYear() * 12 + hoy.getMonth()]);
-  rs.sort((x, y) => x[0] - y[0]);
+  const ls = String(texto || "").split("\n");
+  const rs = rangosFechas(texto).filter(r => !esDeEstudios(r, ls)).map(r => [r.a, r.b]).sort((x, y) => x[0] - y[0]);
   const out = [], f = k => `${String(k % 12 + 1).padStart(2, "0")}/${Math.floor(k / 12)}`;
   let fin = rs.length ? rs[0][1] : 0;
   for (const [a, b] of rs.slice(1)) { if (a - fin > 12) out.push({ desde: f(fin), hasta: f(a) }); fin = Math.max(fin, b); }
@@ -1453,5 +1480,5 @@ function matchVacante(v, { texto = "", respuestas = null, modelo = null } = {}) 
 
 window.CV_REGLAS = { recorta, nombrePropio, idiomaPropio, objetivoVago, evaluarCV, modeloDesdePDF, bandaCV, BLANDAS_SINONIMOS, acentos, corregirAcentos, incompleta, BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
   norm, words, datosSensibles, pareceDireccion, correoPocoProfesional, alertasLinea, cambiarInicio,
-  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca, herramientasEn, primeraPersona, ciudadEstado, ortoTitulo, ortoLista, sinVineta, lineas, idiomaReq, huecos, MARCA_CARLOS, esDeCarlos, sinMarca, importarCV, sinEtiquetas, nivelDe, EQUIVALENCIAS };
+  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca, herramientasEn, primeraPersona, ciudadEstado, ortoTitulo, ortoLista, sinVineta, lineas, idiomaReq, huecos, MARCA_CARLOS, esDeCarlos, sinMarca, importarCV, sinEtiquetas, nivelDe, EQUIVALENCIAS, rangosFechas };
 })();
