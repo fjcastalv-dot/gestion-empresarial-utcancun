@@ -79,6 +79,10 @@ Cargada desde el panel con Gemini y llevada al repositorio de prueba. Se probó 
 - Los recorridos eligen la vacante por su id (antes por posición, y una vacante nueva al inicio cambiaba la prueba).
 - Resultado: licenciada con despacho 100 % de requisitos; TSU con estadía 13 % (licenciatura a medias); Gastronomía 0 %.
 
+## Panel · sueldo y ofrecemos en requisitos (21-12-2026)
+- 🔴 Con una pestaña del panel abierta antes de la actualización, «SUELDO:», «OFRECEMOS:» y las prestaciones se guardaron como requisitos obligatorios de la vacante de Grupo Sergran. Se corrigieron los datos (sueldo y ofrecemos en su campo, 4 requisitos reales).
+- El lector ya no mete en requisitos ningún título en MAYÚSCULAS que no conozca («HORARIO:», «SALARIO:»…): lo avisa en amarillo para acomodarlo a mano.
+
 ## Pendientes
 - Faltan los nombres oficiales de algunos TSU (Contaduría y TI) en `CV_CONFIG.tsu`: no se inventan; hay que tomarlos de la UT.
 - Carteles de vacantes (Outlook): cuando estén, sumar sus requisitos al banco de equivalencias.

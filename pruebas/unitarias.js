@@ -240,6 +240,8 @@ caso("palabras-clave", "las palabras capturadas en el panel mandan", R.clavesVac
   caso("panel-gemini", "varias vacantes", LV.leerVacantes(B + "\n" + B.replace("Auxiliar contable", "Cajero")).map(v => v.puesto), ["Auxiliar contable", "Cajero"]);
   { const o = LV.aCampos(LV.leerVacantes(B.replace("PALABRAS CLAVE:", "SUELDO: $12,000 mensuales\nOFRECEMOS:\n- Prestaciones de ley\n- Capacitación constante\nPALABRAS CLAVE:"))[0]);
     caso("panel-gemini", "sueldo y ofrecemos", [o.sueldo, o.ofrecemos, o.requisitos.length], ["$12,000 mensuales", ["Prestaciones de ley", "Capacitación constante"], 4]); }
+  { const x = LV.leerVacantes(B.replace("PALABRAS CLAVE:", "HORARIO: Lunes a viernes\nPALABRAS CLAVE:"))[0];
+    caso("panel-gemini", "un título desconocido no se cuela en los requisitos", [x.condiciones, /HORARIO/.test(x.notas)], [["Disponibilidad de horario"], true]); }
   caso("panel-gemini", "texto que no es un bloque", LV.leerVacantes("hola, esto no es una vacante").length, 0);
   caso("panel-gemini", "Carlos lee los requisitos pegados", R.tipoReq(c.obligatorios[2]), "condicion"); }
 

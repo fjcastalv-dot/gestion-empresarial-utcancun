@@ -32,6 +32,7 @@
         lista = null;
         const val = m[2].trim();
         if (k === "PALABRAS CLAVE") v.palabrasClave = vacio(val) ? [] : val.split(/\s*[;|]\s*/).map(sinPunto).filter(x => x && !vacio(x));
+        else if (k === "NOTAS PARA REVISAR") v.notas = [vacio(val) ? "" : val, v.notas].filter(Boolean).join(" ");
         else v[ESCALARES[k]] = vacio(val) ? "" : val;
         continue;
       }
@@ -40,6 +41,8 @@
         if (m[2] && !vacio(m[2])) v[lista].push(mayus(sinPunto(m[2])));
         continue;
       }
+      // Un título en MAYÚSCULAS que no se conoce («SALARIO:», «HORARIO:») cierra la lista: nunca se cuela como requisito
+      if (/^[A-ZÁÉÍÓÚÑ ]{4,30}:/.test(l)) { lista = null; v.notas = (v.notas ? v.notas + " " : "") + `Sin acomodar: «${l}».`; continue; }
       if (lista && !vacio(l)) v[lista].push(mayus(sinPunto(l)));
       else if (!lista && v.notas && !m) v.notas += " " + l;   // notas que siguen en otro renglón
     }
