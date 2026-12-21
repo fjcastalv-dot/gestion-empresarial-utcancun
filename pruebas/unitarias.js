@@ -238,6 +238,8 @@ caso("palabras-clave", "las palabras capturadas en el panel mandan", R.clavesVac
   caso("panel-gemini", "dentro de bloque de código", LV.leerVacantes("```text\n" + B + "\n```").length, 1);
   caso("panel-gemini", "copiado ya formateado (viñetas ○ y = VACANTE =)", LV.aCampos(LV.leerVacantes(B.replace(/===(\w+)===/g, "= $1 =").replace(/^- /gm, "○ "))[0]).obligatorios.length, 3);
   caso("panel-gemini", "varias vacantes", LV.leerVacantes(B + "\n" + B.replace("Auxiliar contable", "Cajero")).map(v => v.puesto), ["Auxiliar contable", "Cajero"]);
+  { const o = LV.aCampos(LV.leerVacantes(B.replace("PALABRAS CLAVE:", "SUELDO: $12,000 mensuales\nOFRECEMOS:\n- Prestaciones de ley\n- Capacitación constante\nPALABRAS CLAVE:"))[0]);
+    caso("panel-gemini", "sueldo y ofrecemos", [o.sueldo, o.ofrecemos, o.requisitos.length], ["$12,000 mensuales", ["Prestaciones de ley", "Capacitación constante"], 4]); }
   caso("panel-gemini", "texto que no es un bloque", LV.leerVacantes("hola, esto no es una vacante").length, 0);
   caso("panel-gemini", "Carlos lee los requisitos pegados", R.tipoReq(c.obligatorios[2]), "condicion"); }
 

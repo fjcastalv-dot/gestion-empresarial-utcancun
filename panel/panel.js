@@ -428,8 +428,9 @@ function conectarGemini(body) {
   };
   const cargar = v => {
     const c = LECTOR_VACANTES.aCampos(v);
-    ["puesto", "empresa", "ubicacion", "dirigida"].forEach(k => { if (c[k]) poner(k, c[k]); });
+    ["puesto", "empresa", "ubicacion", "dirigida", "sueldo"].forEach(k => { if (c[k]) poner(k, c[k]); });
     ["obligatorios", "deseables", "palabrasClave", "funciones", "requisitos"].forEach(k => poner(k, c[k]));
+    if (c.ofrecemos.length) poner("ofrecemos", c.ofrecemos);
     carreras = v.carreras; notas = v.notas; activo = true; pintar();
     nota.scrollIntoView({ behavior: "smooth", block: "nearest" });
     toast(`Campos llenados: ${c.puesto || "vacante"}. Completa lo marcado y guarda.`);
