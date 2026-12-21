@@ -263,7 +263,7 @@ const ERRORES_COMUNES = { avilidad: "habilidad", abilidad: "habilidad", havilida
   cotisación: "cotización", revice: "revisé", revicé: "revisé", analise: "analicé", inisiativa: "iniciativa", ofisina: "oficina",
   adminsitracion: "administración", adminsitración: "administración", administarcion: "administración", mantenimeinto: "mantenimiento", matenimiento: "mantenimiento",
   manteniento: "mantenimiento", proveedroes: "proveedores", experencia: "experiencia", esperiencia: "experiencia", expreiencia: "experiencia", resivir: "recibir", resibí: "recibí",
-  resibi: "recibí", hise: "hice", hize: "hice", hiso: "hizo", tube: "tuve", obtube: "obtuve", mantube: "mantuve", estube: "estuve", contube: "contuve", detube: "detuve",
+  resibi: "recibí", exel: "Excel", exell: "Excel", excell: "Excel", powerpoin: "PowerPoint", hise: "hice", hize: "hice", hiso: "hizo", tube: "tuve", obtube: "obtuve", mantube: "mantuve", estube: "estuve", contube: "contuve", detube: "detuve",
   tubimos: "tuvimos", obtubimos: "obtuvimos", hisimos: "hicimos", acesoria: "asesoría", asesoria: "asesoría", asecoria: "asesoría", dezarrollo: "desarrollo", desarroyo: "desarrollo", ejecusion: "ejecución", contavilidad: "contabilidad" };
 /* Verbos en pasado sin acento: solo se marcan al inicio de una actividad (sin acento también son subjuntivo). */
 const ORTO_VERBOS = { atendi: "Atendí", elabore: "Elaboré", coordine: "Coordiné", gestione: "Gestioné", organice: "Organicé",
@@ -473,7 +473,8 @@ function acentos(texto, opciones = {}) {
     const ok = ORTOGRAFIA[k] || verbo || lugar || SUSTANTIVOS_CV[k];
     if (ok) { vistos.add(k); out.push({ mal: w, bien: capi(w, ok), tipo: "acento" }); return; }
     const ec = ERRORES_COMUNES[k] || ERRORES_COMUNES[norm(k)];
-    if (ec && !opciones.soloAcentos) { vistos.add(k); out.push({ mal: w, bien: capi(w, ec), tipo: "dedo" }); }
+    // Marcas («Excel», «PowerPoint») conservan su mayúscula
+    if (ec && !opciones.soloAcentos) { vistos.add(k); out.push({ mal: w, bien: /^[A-Z]/.test(ec) ? ec : capi(w, ec), tipo: "dedo" }); }
   });
   // Palabra pegada a un número: «un80%» → «un 80%», «de3 personas» → «de 3 personas»
   for (const m of t.matchAll(/(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9])((?:un|una|unos|el|la|los|las|de|del|en|al|con|por|a|y|mas|más|casi|hasta|cada|solo|sólo)(\d[\d.,]*%?))(?![A-Za-z])/gi)) {
@@ -1469,15 +1470,21 @@ function cubreReq(texto, r, m = {}) {
   const tipo = tipoReq(r), n = norm(texto);
   if (["condicion", "personal", "ignorar"].includes(tipo)) return null;
   if (tipo === "formacion") {
-    const q = norm(limpiaReq(r)).replace(/\b(concluid[ao]|trunc[ao]|titulad[ao]|indispensable|deseable)\b/g, " ");
+    // Quita introducciones («Recién egresado de», «Estudiante de últimos semestres o recién egresado(a) de:») para encontrar el grado
+    const q = norm(limpiaReq(r)).replace(/\b(concluid[ao]|trunc[ao]|titulad[ao]|indispensable|deseable)\b/g, " ")
+      .replace(/^(estudiante( de (los )?ultimos (semestres|cuatrimestres))?( o)?\s*)?(recien )?(egresad[oa](\(a\))?|estudiante)?\s*(de|en)?\s*:?\s*/, "").replace(/\s+/g, " ").trim();
     const grado = (q.match(/^(licenciatura|ingenieria|tsu|tecnico superior universitario|tecnico|carrera tecnica|bachillerato|preparatoria|maestria)/) || [])[1] || "";
     const alts = q.replace(/^(licenciatura|ingenieria|tsu|tecnico superior universitario|carrera tecnica|tecnico|bachillerato|preparatoria|maestria)\s*(en\s+)?/, "")
       .split(/,|\s+y\/o\s+|\s+o\s+|\/|\s+u\s+/).map(a => a.replace(/^(licenciatura|ingenieria|lic\.?|ing\.?)\s+(en\s+)?/, "").replace(/\b(a ?fin|afines)\b/g, "").trim()).filter(a => a.length > 2);
     // Si pide licenciatura, ingeniería o maestría y el CV solo tiene TSU de esa carrera, cuenta a medias (modelo UT: TSU primero)
     const superior = /^(licenciatura|ingenieria|maestria)$/.test(grado), tieneSup = /\b(licenciatur|licenciad|ingenieri|ingenier[oa]\b|maestri|lic\.|ing\.)/.test(n);
     const nivel = v => superior && !tieneSup ? Math.min(v, .5) : v;
-    const raices = alts.flatMap(a => a.split(/\s+/).filter(w => w.length >= 6).map(w => w.slice(0, 6)));
-    if (alts.some(a => n.includes(a)) || alts.some(a => CARRERA_EQ.some(([pide, cv]) => pide.test(a) && cv.test(n))) || raices.some(w => n.includes(w))) return nivel(1);
+    // Cada carrera se compara por sus palabras distintivas («talento», «administracion»), nunca por las genéricas
+    // («gestion», «desarrollo», «licenciatura», «egresado»): todas deben aparecer en el CV
+    const GENERICAS = /^(licenciatura|ingenieria|tecnico|tecnica|superior|universitario|carrera|carreras|egresado|egresada|estudiante|semestres|cuatrimestres|ultimos|terminada|concluida|recien|gestion|desarrollo|ciencias|estudios|area|areas|relacionadas?|similar|similares|afin|afines|otras?|cualquier|profesional|nivel)$/;
+    const distintivas = a => a.split(/\s+/).filter(w => w.length >= 5 && !GENERICAS.test(w));
+    const coincide = a => { const ws = distintivas(a); return ws.length > 0 && ws.every(w => n.includes(w.slice(0, Math.max(5, w.length - 2)))); };
+    if (alts.some(a => n.includes(a) && distintivas(a).length) || alts.some(a => CARRERA_EQ.some(([pide, cv]) => pide.test(a) && cv.test(n))) || alts.some(coincide)) return nivel(1);
     if (/a ?fin|afines/.test(q) && (!grado || n.includes(grado.split(" ")[0]))) return .5;
     return grado === "bachillerato" || grado === "preparatoria" ? (/(licenciatura|ingenieria|tsu|tecnico superior)/.test(n) ? 1 : 0) : 0;
   }
@@ -1582,7 +1589,8 @@ function matchVacante(v, { texto = "", respuestas = null, modelo = null } = {}) 
   const reqs = [...(v.obligatorios || []).map(r => ({ r, tipo: "obligatorio" })), ...(v.deseables || []).map(r => ({ r, tipo: "deseable" }))].filter(x => !noEsReq(x.r));
   const items = reqs.map(({ r, tipo }) => {
     let estado;
-    if (respuestas) { const a = respuestas[r]; estado = a === "si" ? "si" : a === "poco" ? "poco" : "no"; }
+    // Con respuestas del estudiante manda su respuesta; un requisito sin responder se mide por lo que dice el CV
+    if (respuestas && respuestas[r] !== undefined) { const a = respuestas[r]; estado = a === "si" ? "si" : a === "poco" ? "poco" : "no"; }
     // En un archivo se mide igual que en la calificación (según el tipo de requisito); las condiciones (horario, residencia…) se confirman en la entrevista
     else { const c = cubreReq(texto, r, modelo || {}); estado = c === null ? "entrevista" : c >= 1 ? "si" : c > 0 ? "poco" : "no"; }
     return { req: limpiaReq(r), tipo, estado };

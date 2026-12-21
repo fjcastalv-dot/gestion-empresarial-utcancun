@@ -103,6 +103,25 @@ Con 710 requisitos reales de los flyers y ~200 casos nunca vistos. Funciones nue
 - Pasos por recorrido (antes → ahora): p1 20→17, p2 29→26, p3 23→20, p5 36→29, p6 22→20, p7 32→29, p8 22→19, p9 27→18, p10 24→22. Calificaciones sin cambios.
 - Pruebas: recorrido crítico nuevo (requisitos automáticos) y pantallas de celular «extras» y «requisitos-auto».
 
+## Revisión exhaustiva del flujo ágil (21-12-2026) — 11 hallazgos corregidos
+- 🔴 Carreras mal emparejadas («Turismo» contaba para «Psicología, Gestión del Talento»; «Administración o afín» aceptaba cualquier carrera): ahora se comparan solo las palabras distintivas de cada carrera.
+- 🔴 Requisitos marcados solos se quedaban aunque después se borrara la experiencia: se recalculan cada vez, también en la vista previa.
+- 🔴 Sesiones guardadas antes del cambio podían saltarse Experiencia: al terminar requisitos regresan a Experiencia si nunca pasaron por ella.
+- 🟡 TSU con vacante de licenciatura: cuenta a medias (🟡) con explicación, sin «¡Perfecto!».
+- 🟡 Un nivel («Excel intermedio») solo se da por cumplido si el CV lo dice junto a la herramienta; si no, se pregunta.
+- 🟡 Numeración «Pregunta 1 de N» solo sobre lo que falta; textos de la vacante actualizados al flujo nuevo.
+- 🟢 Mensaje de «indispensable» completo solo la primera vez; Extras no pierde lo escrito al quitar algo y el error dice la sección; aviso del botón «＋ Agregar otra experiencia»; «exel» → «Excel»; «con manejo de Manejo de caja» en el perfil.
+- Efecto en calificaciones: p6 (TSU en Administración con vacante de mantenimiento) baja de 68 a 61: antes su carrera contaba por error como «carrera técnica en mantenimiento».
+- Pruebas: 6 casos de carreras y nivel, 7 recorridos críticos nuevos.
+
+## Vacantes «de entrada» (21-12-2026) — aprobado por Javier
+- Casilla «Vacante de entrada» en el panel (campo `deEntrada`); no se muestra en la página. La habilidad de Gemini agrega «DE ENTRADA: Sí/No» y el panel marca la casilla sola. Respaldo de la habilidad en `panel/habilidad-gemini.md`.
+- Carlos, con estas vacantes: explica que casi no piden requisitos, valora la experiencia informal (negocio familiar, ventas, eventos), deja los proyectos como opcionales y sugiere servicio al cliente, trabajo en equipo, tolerancia a la presión y adaptabilidad.
+- Disponibilidad de horario (mañanas, tardes, noches, fines de semana, turnos rotativos, tiempo completo en vacaciones o tiempo completo): una sola línea al final del perfil, sin horas exactas. Se puede omitir y editar desde «✍️ Perfil».
+- Vista previa: bloque «Lo que valoran en estos puestos» sin porcentaje, aclarando que no son requisitos de la empresa.
+- Comprobado: un estudiante sin empleo formal con experiencia en el negocio familiar llega a 84 puntos; sin experiencia ni proyectos queda en 42 y Carlos le pide agregar lo informal.
+- Boston's Pizza (Cocinero) quedó marcada como de entrada.
+
 ## Pendientes
 - Faltan los nombres oficiales de algunos TSU (Contaduría y TI) en `CV_CONFIG.tsu`: no se inventan; hay que tomarlos de la UT.
 - Carteles de vacantes (Outlook): cuando estén, sumar sus requisitos al banco de equivalencias.

@@ -4,10 +4,10 @@
    con los títulos metidos dentro de una viñeta, como pasa al copiar la respuesta ya formateada. */
 (function (raiz) {
   const ESCALARES = { "PUESTO": "puesto", "EMPRESA": "empresa", "UBICACION": "ubicacion", "DIRIGIDA A": "dirigida",
-    "CARRERAS MENCIONADAS": "carreras", "PALABRAS CLAVE": "palabrasClave", "NOTAS PARA REVISAR": "notas", "SUELDO": "sueldo" };
+    "CARRERAS MENCIONADAS": "carreras", "PALABRAS CLAVE": "palabrasClave", "NOTAS PARA REVISAR": "notas", "SUELDO": "sueldo", "DE ENTRADA": "deEntrada" };
   const LISTAS = { "FUNCIONES": "funciones", "OBLIGATORIOS": "obligatorios", "DESEABLES": "deseables", "CONDICIONES": "condiciones", "OFRECEMOS": "ofrecemos" };
   const sinAcentos = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const vacio = s => !s || /^\[?\s*no indicad[oa]\s*\]?\.?$/i.test(s.trim()) || /^ninguna\.?$/i.test(s.trim());
+  const vacio = s => !s || /^\[?\s*no indicad[oa]\s*\]?\.?$/i.test(s.trim()) || /^ning[uú]n[oa]?s?\.?$/i.test(s.trim());
   // Quita viñetas, negritas, comillas de código y espacios sobrantes
   const limpia = l => l.replace(/^\s*(?:[-*•·○●◦▪–—]|\d+[.)])\s+/, "").replace(/\*\*|__|`/g, "").replace(/\s+/g, " ").trim();
   const mayus = s => s ? s.charAt(0).toLocaleUpperCase("es") + s.slice(1) : s;
@@ -22,7 +22,7 @@
   }
 
   function leerBloque(b) {
-    const v = { puesto: "", empresa: "", ubicacion: "", dirigida: "", carreras: "", sueldo: "", funciones: [], obligatorios: [], deseables: [], condiciones: [], ofrecemos: [], palabrasClave: [], notas: "" };
+    const v = { puesto: "", empresa: "", ubicacion: "", dirigida: "", carreras: "", sueldo: "", funciones: [], obligatorios: [], deseables: [], condiciones: [], ofrecemos: [], palabrasClave: [], notas: "", deEntrada: false };
     let lista = null;
     for (const crudo of b.split("\n")) {
       const l = limpia(crudo); if (!l) continue;
@@ -33,6 +33,7 @@
         const val = m[2].trim();
         if (k === "PALABRAS CLAVE") v.palabrasClave = vacio(val) ? [] : val.split(/\s*[;|]\s*/).map(sinPunto).filter(x => x && !vacio(x));
         else if (k === "NOTAS PARA REVISAR") v.notas = [vacio(val) ? "" : val, v.notas].filter(Boolean).join(" ");
+        else if (k === "DE ENTRADA") v.deEntrada = /^s[ií](?![a-z])/i.test(val);
         else v[ESCALARES[k]] = vacio(val) ? "" : val;
         continue;
       }
@@ -55,7 +56,7 @@
   function aCampos(v) {
     const obligatorios = [...v.obligatorios, ...v.condiciones];
     return { puesto: mayus(v.puesto), empresa: v.empresa, ubicacion: v.ubicacion, dirigida: v.dirigida, sueldo: v.sueldo, ofrecemos: v.ofrecemos,
-      obligatorios, deseables: v.deseables, palabrasClave: v.palabrasClave, funciones: v.funciones,
+      obligatorios, deseables: v.deseables, palabrasClave: v.palabrasClave, funciones: v.funciones, deEntrada: !!v.deEntrada,
       requisitos: [...obligatorios, ...v.deseables] };
   }
 

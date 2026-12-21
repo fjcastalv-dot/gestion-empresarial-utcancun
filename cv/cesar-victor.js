@@ -666,7 +666,8 @@ function perfilAuto() {
   // Herramientas más usadas (las de la experiencia pesan más) e idioma intermedio o mayor
   const cuenta = {};
   [...exps.flatMap(x => x.tools || []), ...exps.flatMap(x => x.tools || []), ...c.skills].forEach(t => { const k = t.trim(); if (k) cuenta[k] = (cuenta[k] || 0) + 1; });
-  const top = Object.entries(cuenta).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+  // «Manejo de caja» → «caja» para no escribir «con manejo de Manejo de caja»
+  const top = Object.entries(cuenta).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0].replace(/^(manejo|uso|dominio) (de|del) /i, "").replace(/^(el|la|los|las) /i, ""));
   const idi = (c.idiomas || []).find(i => !/^esp/i.test(i.idioma) && !/^A[12]$/.test(i.nivel));
   // «inglés nivel B2», «inglés nativo» o, con certificación, «inglés certificado (TOEFL ITP 560)»
   const idiTxt = !idi ? "" : /^[ABC][12]$/.test(idi.nivel) ? `${idi.idioma.toLowerCase()} nivel ${idi.nivel}` : /^nativo$/i.test(idi.nivel || "") ? `${idi.idioma.toLowerCase()} como lengua materna`
@@ -695,7 +696,7 @@ function perfilAuto() {
   const minus = t => /[A-ZÁÉÍÓÚÑ]/.test(t.slice(1)) ? t : t.charAt(0).toLowerCase() + t.slice(1);
   const meta = v ? `${minus(puestoVac(v))} en ${v.empresa.replace(/\s*\(.*?\)/g, "")}` : (c.objetivo && !R.objetivoVago(c.objetivo) ? minus(c.objetivo) : "");
   if (meta && R.words(p).length < 48) p += ` Busco aportar como ${meta}.`;
-  return p;
+  return ponDispo(p);
 }
 
 /* ---------- Revisión de calidad del CV armado (antes de descargar) ---------- */
@@ -897,21 +898,56 @@ async function descargar(btn) {
    PASOS
    ====================================================== */
 const STEPS = {};
-const trasReqs = () => S.terminado ? "b8_preview" : "b7_perfil";
+// Tras los requisitos va el perfil; si el CV aún no pasó por Experiencia (sesión guardada con el orden anterior, que preguntaba requisitos primero), va a Experiencia
+const pasoPorExp = () => (S.hist || []).some(h => /^(b3_|f_exp|b4_|bl_|b5_|f_extras)/.test(h)) || S.cv.experiencias.some(x => x.puesto) || S.cv.sinExp;
+const trasReqs = () => S.terminado ? "b8_preview" : pasoPorExp() ? "b7_perfil" : "b3_intro";
 /* Requisitos al final: Carlos revisa lo que el estudiante ya escribió y marca solo lo que su CV demuestra (con las mismas equivalencias del match);
    solo pregunta lo que falta. Las condiciones (horario, licencia…) siempre se preguntan. */
 const reqPendiente = r => S.req[r] === undefined;
 const sigDesde = i => { const rs = reqsDe(vac()); for (let j = i; j < rs.length; j++) if (reqPendiente(rs[j].r)) return "req:" + j; return trasReqs(); };
+/* Revisa el CV contra la vacante. Se llama al llegar a los requisitos y cada vez que se muestra la vista previa, para que lo detectado
+   siga al CV si se edita: si ya no lo demuestra, se retira (y se vuelve a preguntar); si ahora sí, se marca, aunque antes dijera «no» o «un poco». */
 function autoReqs() {
   const v = vac(), rs = reqsDe(v); if (!rs.length) return [];
   S.reqAuto ||= {};
   const texto = DX.textoPlano(S.cv, v), m = { blandas: S.cv.blandas || [] }, hechos = [];
   for (const { r } of rs) {
-    if (!reqPendiente(r) || R.tipoReq(r) === "condicion") continue;
-    const c = R.cubreReq(texto, r, m);
-    if (c !== null && c >= 1) { S.req[r] = "si"; S.reqAuto[r] = true; hechos.push(r); }
+    const k = R.tipoReq(r); if (k === "condicion") continue;
+    // Si pide un nivel («Excel intermedio», «avanzado») que el CV no menciona, se pregunta en vez de suponerlo
+    const nivel = !R.idiomaReq(r) && (R.norm(r).match(/\b(basico|intermedio|avanzado|experto|solido)/) || [])[1];
+    // El nivel debe estar junto a la herramienta («Excel intermedio»), no en otro renglón («Inglés intermedio»)
+    const tx = R.norm(texto), hs = R.herramientasEn(r).map(h => R.norm(h).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    const conNivel = !nivel || (hs.length ? hs.some(h => new RegExp(`${h}[^\\n]{0,25}${nivel}|${nivel}[^\\n]{0,15}${h}`).test(tx)) : tx.split("\n").some(l => l.includes(nivel) && !R.idiomaReq(l)));
+    const c = R.cubreReq(texto, r, m), demuestra = c !== null && c >= 1 && conNivel;
+    // Formación de la carrera correcta pero a nivel TSU cuando piden licenciatura o ingeniería: cuenta a medias y no se pregunta
+    if (k === "formacion" && c === .5 && S.cv.nivel === "TSU" && (reqPendiente(r) || S.reqMedio?.[r])) { S.req[r] = "poco"; (S.reqMedio ||= {})[r] = true; continue; }
+    if (S.reqAuto[r] && !demuestra) { delete S.req[r]; delete S.reqAuto[r]; continue; }
+    if (demuestra && S.req[r] !== "si") { S.req[r] = "si"; S.reqAuto[r] = true; }
+    if (S.reqAuto[r]) hechos.push(r);
   }
   return hechos;
+}
+/* ---------- Vacantes «de entrada» (comida rápida, cafetería, tienda, medio tiempo): casi no piden requisitos ----------
+   Se marcan en el panel (campo deEntrada, no visible en la página). Carlos pregunta la disponibilidad, valora la experiencia
+   informal y muestra «Lo que valoran en estos puestos» (sin porcentaje: no son requisitos de la empresa). */
+const deEntrada = () => !!(vac() && vac().deEntrada);
+const BLANDAS_ENTRADA = ["Servicio al cliente", "Trabajo en equipo", "Tolerancia a la presión", "Adaptabilidad"];
+const DISPONIBILIDAD = ["Mañanas", "Tardes", "Noches", "Fines de semana", "Turnos rotativos", "Tiempo completo en vacaciones", "Tiempo completo"];
+const dispoTxt = () => { const d = S.cv.disponibilidad || []; return d.length ? `Disponibilidad: ${lista(d.map((x, i) => i ? x.toLowerCase() : x))}.` : ""; };
+// Una sola línea al final del perfil; si cambia la disponibilidad, se reemplaza (también en un perfil editado a mano)
+const ponDispo = p => { const sin = (p || "").replace(/\s*Disponibilidad:[^.]*\./g, "").trim(), d = dispoTxt(); return d ? `${sin} ${d}`.trim() : sin; };
+const VALORAN = [
+  { t: "Actitud de servicio y trato con clientes", rx: /\b(client|servicio|atend|atenci|huesped|comensal|vend)/, b: "Servicio al cliente", tip: "cuenta una vez que atendiste a alguien: en el negocio familiar, una venta, un evento de la escuela." },
+  { t: "Responsabilidad y puntualidad", rx: /\b(puntual|responsab|asistencia|cumpli)/, tip: "una actividad donde llegabas a tiempo o te encargabas de algo (abrir el negocio, cuidar la caja, entregar a tiempo)." },
+  { t: "Trabajo en equipo", rx: /\b(equipo|companer|coordin)/, b: "Trabajo en equipo", tip: "un ejemplo con compañeros: un proyecto, un torneo, un evento." },
+  { t: "Trabajar bajo presión y aprender rápido", rx: /\b(presion|temporada alta|hora pico|rapid|aprend|adapt)/, b: ["Tolerancia a la presión", "Adaptabilidad"], tip: "un momento con mucha gente o poco tiempo, o algo que aprendiste en pocos días." },
+  { t: "Disponibilidad de horario", dispo: true, tip: "elige tus horarios en «✍️ Perfil → Disponibilidad de horario»." }
+];
+function valoranHTML(v) {
+  const tx = R.norm(DX.textoPlano(S.cv, v)), bl = (S.cv.blandas || []).filter(b => b.ej).map(b => b.h);
+  const items = VALORAN.map(x => ({ ...x, ok: x.dispo ? !!(S.cv.disponibilidad || []).length : [].concat(x.b || []).some(b => bl.includes(b)) || x.rx.test(tx) }));
+  return `<b>🍔 Lo que valoran en estos puestos</b><p class="muted" style="font-size:.84rem;margin:2px 0 6px">No son requisitos de ${e(v.empresa.replace(/\s*\(.*?\)/g, ""))}: es lo que suelen mirar los reclutadores en puestos de entrada.</p>
+    <ul style="margin:0;padding:0;list-style:none;display:grid;gap:4px">${items.map(x => `<li>${x.ok ? "✅" : "⏳"} ${e(x.t)}${x.ok ? "" : `<br><span class="muted" style="font-size:.84rem">Agrégalo: ${e(x.tip)}</span>`}</li>`).join("")}</ul>`;
 }
 const sigReq = () => { if (!reqsDe(vac()).length) return trasReqs(); autoReqs(); return "req_auto"; };
 const exp = i => (S.cv.experiencias[i] ||= { puesto: "", empresa: "", ciudad: "", ini: null, fin: null, actual: false, acts: [], tools: [] });
@@ -1040,9 +1076,14 @@ STEPS.vac_elige = { bloque: "", run() {
 } };
 STEPS.vac_resumen = { bloque: "", run() {
   const v = vac(), ob = (v.obligatorios || []).map(R.limpiaReq), de = (v.deseables || []).map(R.limpiaReq);
+  if (v.deEntrada && !reqsDe(v).length) {
+    bot("📋 Esta vacante es <b>de entrada</b>: casi no pide requisitos. Aquí cuentan tu actitud, tu disponibilidad de horario y lo que ya has hecho, aunque sea informal (negocio familiar, ventas, eventos de la escuela).");
+    bot("Te ayudo a que tu CV lo demuestre. ¡Empecemos! 🚀");
+    return formulario("", { onSig() { go(S.modo === "otra" ? (deEntrada() ? "f_dispo" : sigReq()) : "f_datos"); } });
+  }
   bot(`📋 Esto pide la vacante:<ul>${ob.map(r => `<li><b>${e(r)}</b></li>`).join("")}${de.map(r => `<li>${e(r)} <span class="muted">(deseable)</span></li>`).join("")}</ul>`);
-  bot(S.modo === "otra" ? "Te preguntaré por cada requisito para ajustar tu CV." : "Te preguntaré por cada uno más adelante, con total honestidad: lo que no tengas no se pone en tu CV. ¡Empecemos! 🚀");
-  formulario("", { onSig() { go(S.modo === "otra" ? sigReq() : "f_datos"); } });
+  bot(S.modo === "otra" ? "Reviso tu CV contra cada requisito: lo que ya demuestras lo marco solo y solo te pregunto lo que falte." : "Más adelante reviso tu CV contra cada uno: lo que ya demuestres lo marco solo y solo te pregunto lo que falte, con total honestidad: lo que no tengas no se pone en tu CV. ¡Empecemos! 🚀");
+  formulario("", { onSig() { go(S.modo === "otra" ? (deEntrada() ? "f_dispo" : sigReq()) : "f_datos"); } });
 } };
 
 /* ---- Bloque 1 · Sobre ti ---- */
@@ -1424,8 +1465,9 @@ STEPS.b2_est = { bloque: "Educación", run(i) {
 
 /* ---- Requisitos de la vacante ---- */
 STEPS.req_auto = { bloque: "Requisitos", run() {
-  const rs = reqsDe(vac()), auto = rs.filter(x => S.reqAuto && S.reqAuto[x.r]), falta = rs.filter(x => reqPendiente(x.r));
-  bot(`🔎 Revisé tu CV contra la vacante.${auto.length ? `<br>✅ Tu CV ya demuestra: ${auto.map(x => `<b>${e(R.recorta(R.limpiaReq(x.r), 60))}</b>`).join(", ")}.` : ""}${falta.length
+  const rs = reqsDe(vac()), auto = rs.filter(x => S.reqAuto && S.reqAuto[x.r]), medio = rs.filter(x => S.reqMedio && S.reqMedio[x.r]), falta = rs.filter(x => reqPendiente(x.r));
+  bot(`🔎 Revisé tu CV contra la vacante.${auto.length ? `<br>✅ Tu CV ya demuestra: ${auto.map(x => `<b>${e(R.recorta(R.limpiaReq(x.r), 60))}</b>`).join(", ")}.` : ""}${medio.length
+    ? `<br>🟡 <b>${e(R.recorta(R.limpiaReq(medio[0].r), 60))}</b>: tienes la carrera como TSU y la vacante pide el nivel siguiente. Cuenta a medias; si ya estás cursando la licenciatura o ingeniería, dilo en tu perfil y en la entrevista, con la fecha en que terminas.` : ""}${falta.length
     ? `<br>${auto.length ? "Solo" : "Ahora"} te pregunto por ${falta.length === 1 ? "1 requisito" : falta.length + " requisitos"} que no encontré en lo que escribiste.` : "<br>¡Cumples con todo lo que pide! 🎉"}`, "", auto.length ? "feliz" : "piensa");
   botones([["Continuar", "sig"]], () => go(sigDesde(0)));
   ctl.appendChild(navegacion());
@@ -1433,7 +1475,9 @@ STEPS.req_auto = { bloque: "Requisitos", run() {
 STEPS.req = { bloque: "Requisitos", run(i) {
   const rs = reqsDe(vac()); if (!rs[i]) return go(trasReqs());
   const { r, tipo } = rs[i];
-  bot(`<span class="cv-reqn">Requisito ${i + 1} de ${rs.length}</span>La vacante pide <b>${e(R.recorta(R.limpiaReq(r), 90))}</b>${tipo === "deseable" ? " (deseable)" : ""}. ¿Lo tienes?`, "", "piensa");
+  // Se numeran solo las preguntas reales (sin los requisitos que Carlos ya detectó)
+  const preg = rs.filter(x => !(S.reqAuto || {})[x.r] && !(S.reqMedio || {})[x.r]), pos = Math.max(1, preg.findIndex(x => x.r === r) + 1);
+  bot(`<span class="cv-reqn">${preg.length < rs.length ? `Pregunta ${pos} de ${preg.length}` : `Requisito ${i + 1} de ${rs.length}`}</span>La vacante pide <b>${e(R.recorta(R.limpiaReq(r), 90))}</b>${tipo === "deseable" ? " (deseable)" : ""}. ¿Lo tienes?`, "", "piensa");
   const k = R.tipoReq(r), sig = () => go(sigDesde(i + 1));
   const idi = R.idiomaReq(r);
   const ops = k === "formacion" ? [["✅ Sí, la tengo", "si"], ["📚 La estoy cursando", "cursando"], ["🔁 Tengo una afín", "poco"], ["⏳ No", "no"]]
@@ -1442,14 +1486,14 @@ STEPS.req = { bloque: "Requisitos", run(i) {
   botones(ops, (a, t) => {
     S.eco = t.replace(/^\S+\s/, ""); if (a === "cursando") a = "poco"; S.req[r] = a;
     const prog = programaCV();
-    if (a === "si" && k === "formacion" && prog && R.cubreReq(prog, r) === 0) { S.req[r] = "poco"; S.flash = `Ojo 👀 Registraste <b>${e(prog)}</b> y la vacante pide <b>${e(R.limpiaReq(r))}</b>. Lo tomaré como formación afín: en tu perfil explica cómo se relaciona con el puesto. Si tu carrera es otra, corrígela en Educación.`; S.flashMood = "piensa"; return sig(); }
+    if (a === "si" && k === "formacion" && prog && R.cubreReq(prog, r) < 1) { S.req[r] = "poco"; S.flash = `Ojo 👀 Registraste <b>${e(prog)}</b> y la vacante pide <b>${e(R.limpiaReq(r))}</b>. Lo tomaré como formación afín: en tu perfil explica cómo se relaciona con el puesto. Si tu carrera es otra, corrígela en Educación.`; S.flashMood = "piensa"; return sig(); }
     if (a !== "no" && k === "formacion") { S.flash = a === "si" ? "¡Perfecto! 🎓 Tu formación ya aparece en la sección de Educación de tu CV." : "Va 🙂 Tu formación aparece en Educación; en tu perfil conviene explicar cómo se relaciona con este puesto."; S.flashMood = "feliz"; return sig(); }
     if (a !== "no") R.herramientasEn(r).forEach(h => { if (!S.cv.skills.some(x => R.norm(x) === R.norm(h))) S.cv.skills.push(h); });
     // Idioma: no se pregunta dónde se aprendió; se pide el nivel y va directo a la sección de Idiomas (la certificación se pide más adelante)
     if (a !== "no" && idi) return go("req_idioma:" + i);
     if (a !== "no" && k === "condicion") { S.flash = vez("condicion") ? "Anotado ✅ Si te lo preguntan en la entrevista, confírmalo con seguridad." : "Anotado ✅"; S.flashMood = "feliz"; return sig(); }
     if (a === "no") { leccion("todaviaNo");
-      S.flash = tipo !== "deseable"
+      S.flash = !vez("indispensable") ? `Anotado 🙏 Tampoco lo pondremos en tu CV; al final te doy ideas para prepararte.` : tipo !== "deseable"
         ? `¡Gracias por tu honestidad! 🙏 Ojo: la empresa marca <b>${e(R.recorta(R.limpiaReq(r), 60))}</b> como <b>indispensable</b>. Puedes postularte de todos modos, pero ten presente que es probable que lo pregunten o que lo usen para filtrar. No lo pondremos en tu CV y al final te doy ideas para prepararte.${porQue("todaviaNo")}`
         : `¡Gracias por tu honestidad! No lo pondremos en tu CV, pero al final te doy ideas para prepararte.${porQue("todaviaNo")}`;
       S.flashMood = tipo !== "deseable" ? "piensa" : "feliz"; go(sigDesde(i + 1)); }
@@ -1487,6 +1531,7 @@ STEPS.b3_intro = { bloque: "Experiencia", run() {
   bot("Ahora hablemos de tu experiencia 💼 Las estadías, prácticas, trabajos de temporada, el negocio familiar, emprendimientos y voluntariados <b>sí cuentan</b>. 😉");
   const pistas = reqsDe(vac()).filter(x => ["habilidad", "experiencia"].includes(R.tipoReq(x.r)) && !R.idiomaReq(x.r)).map(x => x.r);
   if (pistas.length && !S.cv.experiencias.some(x => x.puesto)) bot(`🧠 La vacante busca: ${pistas.slice(0, 5).map(r => `<b>${e(R.recorta(R.limpiaReq(r), 50))}</b>`).join(", ")}. Si lo hiciste en un trabajo o estadía, escríbelo en sus actividades: así lo reconozco solo y no te lo pregunto después.`, "", "piensa");
+  if (deEntrada() && !S.cv.experiencias.some(x => x.puesto)) bot("🍔 Para este puesto cuenta todo: ayudar en el negocio familiar, vender por tu cuenta, cuidar niños, eventos o torneos de la escuela, voluntariado. Escribe qué hacías y con cuántas personas o clientes.", "", "guino");
   const xs = S.cv.experiencias.filter(x => x.puesto);
   S.cv.experiencias = xs;
   listaEditable(xs, x => `${R.esEstadia(x) ? "🎓 Estadía · " : ""}${x.puesto} · ${x.empresa}`, i => go("f_exp:" + i), i => { xs.splice(i, 1); pintar(); });
@@ -1594,7 +1639,10 @@ STEPS.b3_otra = { bloque: "Experiencia", run(i) {
 /* ---- Bloque 4 · Proyectos ---- */
 STEPS.b4_si = { bloque: "Proyectos", run() {
   const conExp = S.cv.situacion === "Con experiencia laboral" && S.cv.experiencias.some(x => x.puesto && !R.esEstadia(x));
-  bot(S.cv.sinExp ? "Tus proyectos ahora son tu mejor carta 🏆 ¿Hiciste algún proyecto escolar, integrador, concurso, feria o evento?"
+  const n0 = S.cv.experiencias.filter(x => x.puesto).length;
+  if (!S.cv.sinExp && n0 && n0 < 5) bot("Si tienes otra experiencia, agrégala con el botón «＋ Agregar otra experiencia». Si no, sigamos con los proyectos:");
+  bot(deEntrada() ? "¿Hiciste algún proyecto escolar, feria, evento o torneo? 🏆 Es opcional: para este puesto pesan más tu actitud y tu disponibilidad."
+    : S.cv.sinExp ? "Tus proyectos ahora son tu mejor carta 🏆 ¿Hiciste algún proyecto escolar, integrador, concurso, feria o evento?"
     : conExp ? "¿Tienes algún proyecto relevante que quieras destacar aparte de tus empleos? Por ejemplo, un emprendimiento, una consultoría, un voluntariado o un proyecto que hayas liderado. 🏆 Es opcional: tu experiencia ya es una base sólida."
     : "¿Hiciste algún proyecto escolar, integrador, concurso, feria o evento del que te sientas orgulloso(a)? 🏆");
   const ps = S.cv.proyectos.filter(p => p.nombre); S.cv.proyectos = ps;
@@ -1645,8 +1693,9 @@ function blandasDeVacante() {
 STEPS.bl_elige = { bloque: "Habilidades blandas", run() {
   const sel = (S.cv.blandas || []).map(b => b.h);
   bot(`Ahora, algo que las empresas piden muchísimo: tus <b>habilidades blandas</b> 🤝 Elige hasta ${CFG.maxBlandas} en las que eres bueno(a) de verdad. Después te pediré un ejemplo de cada una.`);
-  const sug = blandasDeVacante();
-  if (sug.length) bot(`🎯 La vacante busca, sobre todo: <b>${e(sug.join(", "))}</b>. Las marqué con una estrella.`, "", "guino");
+  const sug0 = blandasDeVacante(), sug = sug0.length || !deEntrada() ? sug0 : BLANDAS_ENTRADA.filter(b => BLANDAS.includes(b));
+  if (!sug0.length && sug.length) bot(`🎯 En puestos de entrada suelen valorar: <b>${e(sug.join(", "))}</b>. Las marqué con una estrella.`, "", "guino");
+  else if (sug.length) bot(`🎯 La vacante busca, sobre todo: <b>${e(sug.join(", "))}</b>. Las marqué con una estrella.`, "", "guino");
   const d = document.createElement("div"); d.className = "cv-opts cv-bl"; d.setAttribute("role", "group"); d.setAttribute("aria-label", "Habilidades blandas");
   const orden = [...sug, ...BLANDAS.filter(b => !sug.includes(b))];
   d.innerHTML = orden.map((b, i) => `<button class="chip-btn" type="button" style="--i:${i}" aria-pressed="${sel.includes(b)}" data-b="${e(b)}"><span aria-hidden="true">${(GUIA[b] || {}).icono || "⭐"}</span>${e(b)}${sug.includes(b) ? ' <span class="cv-star-ic" title="La pide la vacante">★</span>' : ""}</button>`).join("");
@@ -1765,22 +1814,49 @@ const conectarIdioma = f => { f.elements.niv.addEventListener("change", () => { 
 STEPS.f_extras = { bloque: "Habilidades", run() {
   bot("Ya casi terminamos 🙌 ¿Tienes algo de esto? Todo es opcional: abre solo lo que aplique.");
   const lista = (xs, t) => xs.length ? `<div class="cv-list">${xs.map((x, i) => `<div class="cv-item"><span>${e(t(x))}</span><button type="button" data-q="${i}" aria-label="Quitar">Quitar</button></div>`).join("")}</div>` : "";
-  const sec = (k, tit, xs, t, html, abierta) => `<details class="cv-tools-ficha" data-sec="${k}"${abierta ? " open" : ""}><summary>${tit}${xs.length ? ` (${xs.length})` : ""}</summary>${lista(xs, t)}${html}</details>`;
-  const ab = S.extrasAbierta || "";
+  // Lo que el estudiante iba escribiendo se conserva al agregar o quitar algo en otra sección
+  const B = S.extrasBorrador || {}, CAMPOS = { id: ["id", "niv", "cert"], c: ["n", "i", "a"], e: ["t", "ins", "fin"] };
+  const conTexto = k => CAMPOS[k].some(x => x !== "niv" && (B[x] || "").trim());
+  const ab = new Set([S.extrasAbierta, ...Object.keys(CAMPOS).filter(conTexto)].filter(Boolean));
+  const sec = (k, tit, xs, t, html) => `<details class="cv-tools-ficha" data-sec="${k}"${ab.has(k) ? " open" : ""}><summary>${tit}${xs.length ? ` (${xs.length})` : ""}</summary>${lista(xs, t)}${html}</details>`;
   const f = formulario(
-    sec("id", "🌎 Idiomas", S.cv.idiomas, x => `${x.idioma} (${x.nivel})`, htmlIdioma(), ab === "id") +
-    sec("c", "📜 Cursos y certificaciones", S.cv.certs, x => `${x.nombre}${x.inst ? " · " + x.inst : ""}${x.anio ? " · " + x.anio : ""}`, htmlCurso(), ab === "c") +
-    sec("e", "🎓 Otros estudios (bachillerato técnico, otra carrera…)", S.cv.estudios, x => `${x.titulo}${x.institucion ? " · " + x.institucion : ""}`, htmlEstudio(), ab === "e"),
+    sec("id", "🌎 Idiomas", S.cv.idiomas, x => `${x.idioma} (${x.nivel})`, htmlIdioma()) +
+    sec("c", "📜 Cursos y certificaciones", S.cv.certs, x => `${x.nombre}${x.inst ? " · " + x.inst : ""}${x.anio ? " · " + x.anio : ""}`, htmlCurso()) +
+    sec("e", "🎓 Otros estudios (bachillerato técnico, otra carrera…)", S.cv.estudios, x => `${x.titulo}${x.institucion ? " · " + x.institucion : ""}`, htmlEstudio()),
     { onSig(f) {
-      if (f.elements.id.value.trim() || f.elements.n.value.trim() || f.elements.t.value.trim()) return err(f, "Tienes algo escrito sin agregar: presiona su botón «Agregar» o borra el campo.");
-      S.extrasAbierta = ""; go(sigReq());
+      const NOM = { id: ["Idiomas", "Agregar idioma", "id"], c: ["Cursos y certificaciones", "Agregar curso", "n"], e: ["Otros estudios", "Agregar estudio", "t"] };
+      const k = Object.keys(NOM).find(k => f.elements[NOM[k][2]].value.trim());
+      if (k) { const d = f.querySelector(`[data-sec="${k}"]`), el = f.elements[NOM[k][2]]; d.open = true;
+        err(f, `Escribiste «${R.recorta(el.value.trim(), 30)}» en ${NOM[k][0]} y no lo agregaste: presiona «${NOM[k][1]}» o borra el campo.`);
+        el.scrollIntoView({ block: "center", behavior: "smooth" }); el.focus({ preventScroll: true }); return; }
+      S.extrasAbierta = ""; S.extrasBorrador = null; go(deEntrada() ? "f_dispo" : sigReq());
     } });
+  Object.entries(B).forEach(([k, v]) => { if (f.elements[k] && v != null) f.elements[k].value = v; });
+  if (f.elements.niv.value === "__cert") f.querySelector("[data-cert]").hidden = false;
+  const guardar = (limpia) => { const b = {}; Object.values(CAMPOS).flat().forEach(x => { if (f.elements[x]) b[x] = f.elements[x].value; }); (CAMPOS[limpia] || []).forEach(x => b[x] = ""); S.extrasBorrador = b; };
   const listas = { id: S.cv.idiomas, c: S.cv.certs, e: S.cv.estudios };
-  f.addEventListener("click", ev => { const q = ev.target.closest("[data-q]"); if (!q) return; const k = q.closest("[data-sec]").dataset.sec; listas[k].splice(+q.dataset.q, 1); S.extrasAbierta = k; pintar(); });
+  f.addEventListener("click", ev => { const q = ev.target.closest("[data-q]"); if (!q) return; const k = q.closest("[data-sec]").dataset.sec; guardar(); listas[k].splice(+q.dataset.q, 1); S.extrasAbierta = k; pintar(); });
   f.elements.niv.addEventListener("change", () => { f.querySelector("[data-cert]").hidden = f.elements.niv.value !== "__cert"; });
-  f.querySelector("[data-addid]").addEventListener("click", () => { if (agregarIdioma(f)) { S.extrasAbierta = "id"; pintar(); } });
-  f.querySelector("[data-addc]").addEventListener("click", () => { if (agregarCurso(f)) { S.extrasAbierta = "c"; pintar(); } });
-  f.querySelector("[data-adde]").addEventListener("click", () => { if (agregarEstudio(f)) { S.extrasAbierta = "e"; pintar(); } });
+  f.querySelector("[data-addid]").addEventListener("click", () => { if (agregarIdioma(f)) { guardar("id"); S.extrasAbierta = "id"; pintar(); } });
+  f.querySelector("[data-addc]").addEventListener("click", () => { if (agregarCurso(f)) { guardar("c"); S.extrasAbierta = "c"; pintar(); } });
+  f.querySelector("[data-adde]").addEventListener("click", () => { if (agregarEstudio(f)) { guardar("e"); S.extrasAbierta = "e"; pintar(); } });
+} };
+STEPS.f_dispo = { bloque: "Habilidades", run() {
+  bot("¿Qué horarios puedes cubrir? 🕒 En puestos de entrada y medio tiempo es de lo primero que mira el reclutador. Lo pongo en una sola línea de tu perfil, sin horas exactas: esas se acuerdan en la entrevista.");
+  const sel = new Set(S.cv.disponibilidad || []);
+  const d = document.createElement("div"); d.className = "cv-opts cv-bl"; d.setAttribute("role", "group"); d.setAttribute("aria-label", "Disponibilidad de horario");
+  d.innerHTML = DISPONIBILIDAD.map((x, i) => `<button class="chip-btn" type="button" style="--i:${i}" aria-pressed="${sel.has(x)}" data-d="${e(x)}">${e(x)}</button>`).join("");
+  ctl.appendChild(d);
+  d.addEventListener("click", ev => { const b = ev.target.closest("[data-d]"); if (!b) return; const on = b.getAttribute("aria-pressed") !== "true"; b.setAttribute("aria-pressed", on); });
+  formulario("", { textoSig: "Continuar", onSig(f) {
+    const elegidas = [...d.querySelectorAll('[aria-pressed="true"]')].map(b => b.dataset.d);
+    if (!elegidas.length) return err(f, "Elige al menos un horario. Si de verdad prefieres no ponerla, toca «Prefiero no ponerla».");
+    S.cv.disponibilidad = DISPONIBILIDAD.filter(x => elegidas.includes(x)); S.eco = S.cv.disponibilidad.join(", ");
+    if (S.cv.perfilEditado) S.cv.perfil = ponDispo(S.cv.perfil);
+    go(sigReq());
+  } });
+  const no = document.createElement("button"); no.type = "button"; no.className = "cv-link"; no.textContent = "Prefiero no ponerla"; ctl.appendChild(no);
+  no.addEventListener("click", () => { S.cv.disponibilidad = []; if (S.cv.perfilEditado) S.cv.perfil = ponDispo(S.cv.perfil); S.eco = "Prefiero no ponerla"; go(sigReq()); });
 } };
 STEPS.b5_idioma = { bloque: "Habilidades", run() {
   bot("¿Hablas otro idioma? 🌎 <span class='muted' style='font-size:.84rem'>A1-A2 básico · B1-B2 intermedio · C1-C2 avanzado</span>");
@@ -1871,7 +1947,8 @@ STEPS.b8_preview = { bloque: "Tu CV", run() {
     if (ev.target.closest("[data-acentos]")) { corregirTodo(); if (!S.cv.perfilEditado) S.cv.perfil = perfilAuto(); S.flash = "¡Listo! Corregí los acentos en todo tu CV. ✨"; S.flashMood = "fiesta"; ultimo = ""; pintar(); }
   });
   if (q.score < MIN_POSTULAR || q.faltas.length || q.sensibles.length || (q.informal || []).length) bot(`Puedes descargarlo cuando quieras. Solo te cuento: para postularte desde aquí tu CV necesita <b>al menos ${MIN_POSTULAR} puntos</b>, sin faltas de ortografía, lenguaje informal ni datos personales sensibles. Con los «Corregir» de arriba lo logras rápido. 😉`, "", "guino");
-  if (v && reqsDe(v).length) bot(matchHTML(R.matchVacante(v, { texto: DX.textoPlano(S.cv, v), respuestas: S.req })));
+  if (v && v.deEntrada) bot(valoranHTML(v));
+  if (v && reqsDe(v).length) { autoReqs(); bot(matchHTML(R.matchVacante(v, { texto: DX.textoPlano(S.cv, v), respuestas: S.req, modelo: { blandas: S.cv.blandas || [] } }))); }
   const ap = aprendiste(); if (ap) bloque(ap);
   const ed = document.createElement("p"); ed.className = "cv-sub"; ed.textContent = "¿Quieres editar algo?"; ctl.appendChild(ed);
   botones(SECCIONES.map((x, k) => [x[0], k]), k => { S.editando = ""; S.editSolo = null; go("ed_sec:" + k); });
@@ -1933,7 +2010,7 @@ const SECCIONES = [
   ["🤝 Habilidades blandas", () => [...(S.cv.blandas || []).map((b, i) => [`Ejemplo de ${b.h.toLowerCase()}`, "bl_ej:" + i]), ["Cambiar las habilidades elegidas", "bl_elige", ["bl_ej"]]]],
   ["🧰 Habilidades técnicas", () => [["Herramientas y programas", "b5_tools"], ["Idiomas", "b5_idioma"], ["Cursos y certificaciones", "b5_cert"]]],
   ["📱 Contacto", () => [["Ciudad, teléfono, correo y enlace", "f_datos"]]],
-  ["✍️ Perfil", () => [["Perfil profesional", "b7_perfil"]]]
+  ["✍️ Perfil", () => [["Perfil profesional", "b7_perfil"], ...(deEntrada() || (S.cv.disponibilidad || []).length ? [["Disponibilidad de horario", "f_dispo"]] : [])]]
 ];
 STEPS.ed_sec = { bloque: "Tu CV", run(k) {
   const sec = SECCIONES[k]; if (!sec) return go("b8_preview");

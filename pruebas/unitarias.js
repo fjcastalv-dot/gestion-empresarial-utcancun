@@ -265,6 +265,24 @@ caso("exhaustiva", "un año suelto cuenta a medias", R.cubreReq("Mesero\n2024", 
  ["IDIOMAS\nInglés nivel medio", "Inglés intermedio", 1], ["Certificación TOEIC 750", "Inglés intermedio", 1], ["IDIOMAS\nInglés básico", "Inglés 80%", .5]]
   .forEach(([t, r, e]) => caso("exhaustiva", `«${t.replace(/\n/g, " / ")}» con «${r}» → ${e}`, R.cubreReq(t, r), e));
 
+
+/* ---------- 20. Correcciones del flujo ágil (21-12-2026): carreras por palabras distintivas, nivel TSU, «exel» ---------- */
+[["Licenciatura en Turismo", "Licenciatura en Psicología, Gestión del Talento o afín", 0], ["Licenciatura en Contaduría", "Licenciatura en Administración o afín", 0],
+ ["Licenciatura en Administración", "Licenciatura en Administración o afín", 1], ["Licenciatura en Contaduría", "Licenciatura en contabilidad", 1],
+ ["Estudiante de Licenciatura en Gestión y Desarrollo Turístico", "Estudiante de los últimos cuatrimestres o egresado de Turismo", 1]]
+  .forEach(([t, r, e]) => caso("flujo-agil", `«${t}» con «${r}» → ${e}`, +!!(R.cubreReq(t, r) >= 1), e));
+caso("flujo-agil", "TSU en Contaduría con vacante que pide licenciatura cuenta a medias", R.cubreReq("Técnico Superior Universitario en Contaduría", "Licenciatura en contabilidad", { nivel: "TSU" }) < 1, true);
+caso("flujo-agil", "«exel» se corrige a «Excel»", R.corregirAcentos("Curso de exel"), "Curso de Excel");
+
+{ const LV2 = require(path.join(RAIZ, "panel/lector-vacantes.js")), B2 = "===VACANTE===\nPUESTO: Cajero\nEMPRESA: [No indicado]\nDE ENTRADA: Sí\nOBLIGATORIOS:\n- Ninguno\n===FIN===";
+  caso("de-entrada", "Gemini «DE ENTRADA: Sí» marca la casilla", LV2.aCampos(LV2.leerVacantes(B2)[0]).deEntrada, true);
+  caso("de-entrada", "«DE ENTRADA: No» la deja sin marcar", LV2.aCampos(LV2.leerVacantes(B2.replace("Sí", "No"))[0]).deEntrada, false);
+  caso("de-entrada", "sin el campo, no es de entrada", LV2.aCampos(LV2.leerVacantes(B2.replace("DE ENTRADA: Sí\n", ""))[0]).deEntrada, false); }
+
+{ const LV3 = require(path.join(RAIZ, "panel/lector-vacantes.js")), EJ = fs.readFileSync(path.join(RAIZ, "panel/habilidad-gemini.md"), "utf8").split("EJEMPLO")[1].split("```text\n")[1].split("```")[0];
+  const c = LV3.aCampos(LV3.leerVacantes(EJ)[0]);
+  caso("de-entrada", "el ejemplo de la habilidad se lee completo", [c.puesto, c.deEntrada, c.obligatorios.length, c.deseables.length, c.ofrecemos.length, c.palabrasClave.length], ["Cajero", true, 2, 1, 2, 3]); }
+
 /* ---------- Resumen ---------- */
 fallas.forEach(f => console.log(f));
 console.log(`\n${mal ? "❌" : "✅"} ${ok} de ${ok + mal} pruebas pasaron${mal ? `; ${mal} fallaron` : ""}.`);

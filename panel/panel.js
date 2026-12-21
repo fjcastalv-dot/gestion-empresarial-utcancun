@@ -382,6 +382,7 @@ const VAC_FIELDS = () => [
   { k: "dirigida", label: "Dirigida a", half: true, ph: "Egresados, estudiantes…" },
   { k: "fecha", type: "date", label: "Fecha de publicación", half: true },
   { k: "activa", type: "check", label: "Vacante activa (si la desmarcas, se oculta de la página y de Carlos Veraza sin borrarla)" },
+  { k: "deEntrada", type: "check", label: "Vacante «de entrada» (comida rápida, cafetería, tienda, medio tiempo): casi no pide requisitos. Solo la ve Carlos Veraza; no se muestra en la página." },
   { k: "obligatorios", type: "lines", label: "Requisitos obligatorios (para Carlos Veraza)", help: "Uno por renglón. Carlos Veraza preguntará por cada uno." },
   { k: "deseables", type: "lines", label: "Requisitos deseables (para Carlos Veraza)", help: "Uno por renglón. Opcional." },
   { k: "palabrasClave", type: "lines", label: "Palabras clave", help: "Una por renglón: las palabras del anuncio que Carlos Veraza buscará en el CV." },
@@ -431,6 +432,7 @@ function conectarGemini(body) {
     ["puesto", "empresa", "ubicacion", "dirigida", "sueldo"].forEach(k => { if (c[k]) poner(k, c[k]); });
     ["obligatorios", "deseables", "palabrasClave", "funciones", "requisitos"].forEach(k => poner(k, c[k]));
     if (c.ofrecemos.length) poner("ofrecemos", c.ofrecemos);
+    { const de = $("#f_deEntrada", body); if (de) de.checked = c.deEntrada; }
     carreras = v.carreras; notas = v.notas; activo = true; pintar();
     nota.scrollIntoView({ behavior: "smooth", block: "nearest" });
     toast(`Campos llenados: ${c.puesto || "vacante"}. Completa lo marcado y guarda.`);

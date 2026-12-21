@@ -21,6 +21,8 @@ const PANTALLAS = [
   ["b8_preview", "palabras-clave", async p => { await p.waitForTimeout(2500); await p.evaluate(() => { const b = document.querySelector("#cvMsgs [data-kw-add]"); if (b) b.scrollIntoView({ block: "center" }); }); await p.waitForTimeout(500); }, { ...CV, __vac: "avasa-customer-experience" }],
   ["f_extras", "extras", async p => { await p.evaluate(() => document.querySelectorAll("#cvCtl details").forEach(d => d.open = true)); await p.waitForTimeout(300); }],
   ["req_auto", "requisitos-auto"],
+  ["f_dispo", "disponibilidad", async p => { await p.click("#cvCtl [data-d]:nth-child(2)"); await p.waitForTimeout(300); }, { ...CV, __vac: "boston-s-pizza-cocinero" }],
+  ["b8_preview", "de-entrada", async p => { await p.waitForTimeout(2500); await p.evaluate(() => { const b = [...document.querySelectorAll("#cvMsgs b")].find(x => /Lo que valoran/.test(x.textContent)); if (b) b.scrollIntoView({ block: "start" }); }); await p.waitForTimeout(500); }, { ...CV, disponibilidad: ["Tardes"], __vac: "boston-s-pizza-cocinero" }],
   ["f_datos", "largo-datos", null, LARGO], ["f_exp:0", "largo-experiencia", null, LARGO], ["b8_preview", "largo-vista-previa", null, LARGO],
   ["b3_acts:0", "largo-cv-en-vivo", async p => { await p.click("[data-vivo]:visible"); await p.waitForTimeout(500); }, LARGO]
 ];
@@ -31,7 +33,7 @@ const PANTALLAS = [
     const p = await ctx.newPage(), errs = []; p.on("pageerror", e => errs.push(e.message));
     await p.goto("http://localhost:8810/#bolsa"); await p.waitForTimeout(600);
     for (const [paso, nom, accion, cvx] of PANTALLAS) {
-      await p.evaluate(([cv, paso]) => { localStorage.removeItem("cesarVictorFlotante"); localStorage.setItem("cesarVictorCV", JSON.stringify({ v: 1, nombre: "Valeria", modo: "crear", vacId: "avasa-customer-experience", step: paso, hist: ["menu"], req: {}, donde: {}, cv })); }, [cvx || CV, paso]);
+      await p.evaluate(([cv, paso]) => { localStorage.removeItem("cesarVictorFlotante"); localStorage.setItem("cesarVictorCV", JSON.stringify({ v: 1, nombre: "Valeria", modo: "crear", vacId: cv.__vac || "avasa-customer-experience", step: paso, hist: ["menu"], req: {}, donde: {}, cv })); }, [cvx || CV, paso]);
       await p.reload(); await p.waitForTimeout(500); await p.click("#cvFab"); await p.waitForTimeout(1200);
       if (await p.locator("#cvCtl button", { hasText: "Seguir" }).count()) { await p.locator("#cvCtl button", { hasText: "Seguir" }).first().click(); await p.waitForTimeout(1200); }
       if (accion) await accion(p).catch(e => errs.push(`${nom}: ${e.message.split("\n")[0]}`));

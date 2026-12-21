@@ -178,6 +178,72 @@ async function prueba(nombre, fn) {
     return { ok: st === "req_auto" && /ya demuestra/.test(m) && auto.length >= 3, nota: `paso ${st} · automáticos: ${auto.join(" | ")}` };
   });
 
+
+  const CONTA = (extra = {}) => ({ ...base().cv, carrera: "Contaduría", nivel: "Licenciatura", programa: "Licenciatura en Contaduría",
+    experiencias: [{ puesto: "Auxiliar contable", empresa: "Despacho Pérez y Asociados", ciudad: "Cancún, Q. Roo", ini: { m: 3, a: 2024 }, fin: null, actual: true,
+      acts: ["Emití 200 facturas electrónicas al mes en CONTPAQi"], tools: ["CONTPAQi"] }], ...extra });
+
+  await prueba("Sesión vieja sin experiencia: al terminar requisitos vuelve a Experiencia", async () => {
+    await estado(base({ modo: "vacante", vacId: "auxiliar-contable-e1diq", step: "req:3", hist: ["menu", "vac_resumen", "req:0", "req:1", "req:2"], terminado: false,
+      req: { "Licenciatura en contabilidad": "si", "Experiencia en despacho contable": "no", "Conocimiento en facturación": "si" }, cv: { ...base().cv, experiencias: [] } }));
+    await abrir(); if (await paso() === "reanudar") await btn("Seguir"); await W(800);
+    await btn("No"); await W(800); if (/^req_/.test(await paso())) { const b2 = await p.$$eval("#cvCtl button", x => x.map(y => y.innerText)); await btn(b2[0]); }
+    return { ok: await paso() === "b3_intro", nota: `termina en ${await paso()}` };
+  });
+
+  await prueba("Si borra la experiencia, el match ya no la da por cumplida", async () => {
+    await estado(base({ modo: "vacante", vacId: "auxiliar-contable-e1diq", step: "f_extras", hist: ["menu", "b3_intro", "b5_tools"], terminado: false, req: {}, cv: CONTA() }));
+    await abrir(); if (await paso() === "reanudar") await btn("Seguir"); await W(800); await sig(); await btn("Continuar");
+    const s = await St(); s.cv.experiencias = []; s.cv.sinExp = true; s.step = "b8_preview"; s.terminado = true; await estado(s);
+    await abrir(); if (await paso() === "reanudar") await p.locator("button:visible", { hasText: "Ver y editar mi CV" }).first().click(); await W(2500);
+    const m = (await msgs()).match(/Match con la vacante.{0,200}/) || [""];
+    return { ok: /⏳ Experiencia en despacho contable/.test(m[0]), nota: m[0].slice(0, 160) };
+  });
+
+  await prueba("TSU con vacante de licenciatura: cuenta a medias y no dice «¡Perfecto!»", async () => {
+    await estado(base({ modo: "vacante", vacId: "auxiliar-contable-e1diq", step: "f_extras", hist: ["menu", "b3_intro", "b5_tools"], terminado: false, req: {},
+      cv: CONTA({ nivel: "TSU", programa: "Técnico Superior Universitario en Contaduría", experiencias: [], sinExp: true }) }));
+    await abrir(); if (await paso() === "reanudar") await btn("Seguir"); await W(800); await sig();
+    const m = (await msgs()).slice(-500), S = await St();
+    return { ok: /🟡 Licenciatura en contabilidad/.test(m) && S.req["Licenciatura en contabilidad"] === "poco" && !/Perfecto/.test(m), nota: m.slice(-200) };
+  });
+
+  await prueba("Un nivel que el CV no muestra («Excel intermedio») se pregunta", async () => {
+    await estado(base({ modo: "vacante", vacId: "aguakan-analista-de-capacitacion-y-desarrollo-organizacional", step: "f_extras", hist: ["menu", "b3_intro"], terminado: false, req: {} }));
+    await abrir(); if (await paso() === "reanudar") await btn("Seguir"); await W(800); await sig();
+    const S = await St();
+    return { ok: !Object.keys(S.reqAuto || {}).some(r => /Excel/.test(r)), nota: "automáticos: " + Object.keys(S.reqAuto || {}).join(" | ") };
+  });
+
+  await prueba("Extras: lo escrito sin agregar no se pierde y el error dice dónde", async () => {
+    await estado(base({ modo: "crear", step: "f_extras", hist: ["menu", "b3_intro"], terminado: false, cv: { ...base().cv, idiomas: [], cursos: [], otrosEstudios: [] } }));
+    await abrir(); if (await paso() === "reanudar") await btn("Seguir"); await W(800);
+    await p.click("#cvCtl details[data-sec=id] summary"); await W(500);
+    const campo = p.locator("#cvCtl input[name=id]").first(); await campo.fill("Francés"); await W(300);
+    await p.locator("#cvCtl button, #cvDock button", { hasText: "Continuar" }).first().click(); await W(1000);
+    const t = await p.$eval("#cvCtl", x => x.innerText);
+    return { ok: await paso() === "f_extras" && /en Idiomas y no lo agregaste/.test(t), nota: t.replace(/\s+/g, " ").slice(0, 160) };
+  });
+
+
+  await prueba("Vacante de entrada: pide disponibilidad, la pone en el perfil y muestra «Lo que valoran»", async () => {
+    const cv = { ...base().cv, situacion: "Estudiante", experiencias: [{ puesto: "Ayudante de cocina", empresa: "Cocina económica familiar", ciudad: "Cancún, Q. Roo", ini: { m: 1, a: 2024 }, fin: null, actual: true,
+      acts: ["Atendí la caja y cobré a 40 clientes al día sin faltantes"], tools: [] }] };
+    await estado(base({ modo: "vacante", vacId: "boston-s-pizza-cocinero", step: "f_extras", hist: ["menu", "b3_intro", "b5_tools"], terminado: false, req: {}, cv }));
+    await abrir(); if (await paso() === "reanudar") await btn("Seguir"); await W(800); await sig();
+    const p1 = await paso();
+    await p.locator("#cvCtl [data-d]", { hasText: "Fines de semana" }).click(); await sig();
+    const perfil = await p.$eval("#cvCtl textarea", x => x.value).catch(() => ""); await sig(); await W(1500);
+    const m = await msgs();
+    return { ok: p1 === "f_dispo" && /Disponibilidad: Fines de semana\.$/.test(perfil) && /Lo que valoran en estos puestos/.test(m) && !/Match con la vacante/.test(m), nota: `${p1} · ${perfil.slice(-60)}` };
+  });
+
+  await prueba("«De entrada» no se ve en la página pública", async () => {
+    await p.evaluate(() => localStorage.removeItem("cesarVictorCV")); await p.goto("http://localhost:8810/#bolsa"); await W(1500);
+    const t = await p.evaluate(() => [...document.querySelectorAll("body > *:not(#cvPanel):not(#cvFloat)")].map(x => x.innerText).join(" "));
+    return { ok: /Boston/.test(t) && !/de entrada|deEntrada/i.test(t), nota: "" };
+  });
+
   await b.close();
   let malas = 0;
   for (const [ok, n, nota, e] of res) { if (!ok) malas++; console.log(`${ok ? "✓" : "✗"} ${n}${nota ? "\n     " + nota : ""}${e ? "\n     errores JS: " + e : ""}`); }
