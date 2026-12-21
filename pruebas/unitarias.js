@@ -191,7 +191,7 @@ banco("ejemplos-blandas.txt").map(l => l.split(" | ")).forEach(([h, t]) => { con
   caso("ejemplos-buenos", `${h}: «${R.recorta(t, 55)}»`, [c.nivel, ...c.tips.filter(x => !x.opcional).map(x => x.clave)], [3]); });
 banco("ejemplos-flojos.txt").map(l => l.split(" | ")).forEach(([h, t]) => caso("ejemplos-flojos", `${h}: «${t}»`, R.coachBlanda(t, h).nivel, x => x < 3));
 // Los ejemplos que el propio Carlos sugiere deben pasar su propia revisión
-for (const [h, t] of [...Object.entries(R.CV_CONFIG.blandas), ...Object.entries(R.CV_CONFIG.blandasPro)]) { const c = R.coachBlanda(t, h);
+for (const [h, t] of [...Object.entries(R.CV_CONFIG.blandas), ...Object.entries(R.CV_CONFIG.blandasPro), ...R.CV_CONFIG.blandasPorCarrera.flatMap(([, o]) => Object.entries(o))]) { const c = R.coachBlanda(t, h);
   caso("ejemplos-de-carlos", `${h}: «${R.recorta(t, 50)}»`, [c.nivel, ...c.tips.filter(x => !x.opcional).map(x => x.clave)], [3]); }
 
 /* ---------- 15. Actividades bien escritas de todas las carreras: sin peros ---------- */

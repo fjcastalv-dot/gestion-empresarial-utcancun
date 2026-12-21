@@ -97,6 +97,123 @@ const CV_CONFIG = {
     "Tolerancia a la presión": "Durante la auditoría anual coordiné la entrega de 300 documentos en 48 horas y no hubo observaciones."
   },
 
+  // Ejemplos de habilidades blandas según la carrera (para estudiantes y recién egresados).
+  // Se elige la primera regla cuya palabra aparezca en el nombre del programa; si ninguna aplica, se usa «blandas».
+  blandasPorCarrera: [
+    ["turis", {
+      "Comunicación": "En mi estadía en recepción expliqué el plan todo incluido a 30 huéspedes al día y las dudas en el lobby bajaron a la mitad.",
+      "Trabajo en equipo": "En la feria de turismo de la UT organicé el stand junto con 4 compañeros y logramos atender a 200 visitantes en 2 días.",
+      "Liderazgo": "En la práctica de campo a Chichén Itzá dirigí a un grupo de 12 compañeros y cumplimos el itinerario sin retrasos.",
+      "Resolución de problemas": "En mi estadía un huésped llegó sin reservación registrada; encontré el error en el correo de confirmación, le asigné otra habitación en 10 minutos y dejó una reseña de 5 estrellas.",
+      "Servicio al cliente": "En temporada alta atendí a 40 huéspedes al día en el módulo de concierge y mantuvimos 4.8 de calificación en las encuestas.",
+      "Organización y manejo del tiempo": "Durante el cuatrimestre combiné clases con mi estadía en reservaciones y entregué a tiempo los 5 proyectos de las materias.",
+      "Adaptabilidad": "En mi estadía en el hotel cubrí recepción, concierge y reservaciones según la ocupación y aprendí las 3 áreas en un mes.",
+      "Negociación": "Para el viaje de prácticas negocié con 2 agencias de transporte y conseguimos un 15 % de descuento para el grupo.",
+      "Pensamiento crítico": "En el proyecto integrador analicé 100 reseñas de un hotel, encontré las 3 quejas más repetidas y propuse mejoras que el profesor eligió para presentarlas.",
+      "Creatividad": "En la materia de productos turísticos diseñé un recorrido gastronómico por el centro de Cancún que obtuvo la calificación más alta del grupo.",
+      "Iniciativa": "En mi estadía propuse una lista de restaurantes recomendados en inglés para el lobby y el área la sigue usando.",
+      "Tolerancia a la presión": "En el check-in de un grupo de 80 personas registré a todos en menos de 2 horas y sin errores en las habitaciones."
+    }],
+    ["gastronom", {
+      "Comunicación": "En la práctica de cocina expliqué la receta de la salsa base a 5 compañeros nuevos y todos lograron prepararla bien en el primer intento.",
+      "Trabajo en equipo": "En el banquete de graduación de la UT trabajé en la línea de cocina con 6 compañeros y servimos 150 platos a tiempo.",
+      "Liderazgo": "En la práctica de cocina internacional dirigí la partida de entradas con 3 compañeros y sacamos 40 platos sin devoluciones.",
+      "Resolución de problemas": "En un evento faltó un ingrediente del postre; resolví el problema con un sustituto del almacén y se sirvieron los 60 postres a tiempo.",
+      "Servicio al cliente": "En el restaurante escuela atendí a 25 comensales por turno y quedaron satisfechos en todas las encuestas de la semana.",
+      "Organización y manejo del tiempo": "Para el examen práctico organicé mi mise en place con una lista por tiempos y terminé los 3 platillos 10 minutos antes del límite.",
+      "Adaptabilidad": "En mi estadía me cambiaron de la cocina fría a pastelería por falta de personal; aprendí las recetas nuevas y en una semana logré sacar sola la producción del día.",
+      "Negociación": "Para la feria gastronómica negocié con 2 proveedores de la central de abasto y bajamos un 10 % el costo de los insumos.",
+      "Pensamiento crítico": "En la materia de costos analicé las recetas estándar del menú, detecté 2 platillos con pérdida y los ajustes de porción que propuse los aprobó el profesor.",
+      "Creatividad": "En el concurso de cocina regional creé un postre con ingredientes mayas que obtuvo el segundo lugar.",
+      "Iniciativa": "En mi estadía propuse etiquetar los insumos con fecha de caducidad y la merma del almacén bajó en el mes.",
+      "Tolerancia a la presión": "En hora pico de mi estadía saqué 30 comandas en una hora desde la plancha sin errores en los pedidos."
+    }],
+    ["mantenimiento", {
+      "Comunicación": "En mi estadía redacté los reportes de servicio de 15 equipos de aire acondicionado y el supervisor los aprobó sin correcciones.",
+      "Trabajo en equipo": "En la práctica de instalaciones eléctricas armé el cableado de un tablero junto con 4 compañeros y el profesor lo aprobó a la primera.",
+      "Liderazgo": "En el proyecto integrador coordiné a 3 compañeros para el mantenimiento de un motor trifásico y lo entregamos funcionando en la fecha acordada.",
+      "Resolución de problemas": "En mi estadía una bomba de la alberca se detenía; revisé el arrancador, encontré una pieza dañada, la cambié y quedó funcionando el mismo día.",
+      "Servicio al cliente": "En mi estadía atendí 8 reportes de mantenimiento al día de las habitaciones y cerré todos dentro del tiempo que pedía el hotel.",
+      "Organización y manejo del tiempo": "En mi estadía organicé el calendario de mantenimiento preventivo de 20 equipos y no se atrasó ninguno en el cuatrimestre.",
+      "Adaptabilidad": "En mi estadía cubrí refrigeración, instalaciones hidráulicas y electricidad según la necesidad del día y aprendí a usar 3 equipos de medición nuevos en un mes.",
+      "Negociación": "Para el proyecto integrador coticé con 3 proveedores de material eléctrico y conseguí un 12 % de descuento.",
+      "Pensamiento crítico": "En la práctica de eficiencia energética comparé el consumo de 2 áreas, detecté un equipo que trabajaba de más y propuse un horario que bajó el consumo.",
+      "Creatividad": "En el taller de la UT diseñé un soporte para alinear motores con material reciclado y el profesor lo adoptó para la práctica de 30 alumnos.",
+      "Iniciativa": "En mi estadía propuse una bitácora digital de fallas y el área la adoptó para dar seguimiento a los equipos.",
+      "Tolerancia a la presión": "Durante una falla eléctrica en temporada alta ayudé a restablecer el servicio en 2 horas y logramos evitar el cierre de los restaurantes del hotel."
+    }],
+    ["tecnologia de la informacion", {
+      "Comunicación": "En mi estadía expliqué por chat las soluciones a 20 usuarios al día y redacté una guía que el equipo adoptó para responder más rápido.",
+      "Trabajo en equipo": "En el proyecto integrador desarrollé una app junto con 4 compañeros usando Git y entregamos las 3 versiones a tiempo.",
+      "Liderazgo": "En el hackathon de la UT coordiné a 4 compañeros, repartí las tareas por día y ganamos el tercer lugar.",
+      "Resolución de problemas": "En mi estadía la red de un área se caía cada día; revisé el switch, encontré un bucle en el cableado y la conexión quedó estable.",
+      "Servicio al cliente": "En la mesa de ayuda de mi estadía atendí 15 tickets al día y cerré el 90 % en menos de 24 horas.",
+      "Organización y manejo del tiempo": "En el proyecto final organicé las tareas en un tablero Kanban y entregamos el sistema una semana antes.",
+      "Adaptabilidad": "En mi estadía el proyecto cambió de PHP a Python; aprendí el nuevo lenguaje y en 2 semanas logré entregar mis módulos a tiempo.",
+      "Negociación": "En el proyecto integrador acordé con el cliente escolar priorizar 3 funciones clave y entregamos a tiempo sin recortar la calidad.",
+      "Pensamiento crítico": "En mi estadía analicé los registros de errores del sistema, encontré la consulta más lenta y la optimicé; el tiempo de carga se redujo a la mitad.",
+      "Creatividad": "En la materia de desarrollo web diseñé una página para un negocio familiar que aumentó sus pedidos por WhatsApp.",
+      "Iniciativa": "En mi estadía propuse e implementé un script para el respaldo diario de la base de datos y el área ahorró una hora de trabajo al día.",
+      "Tolerancia a la presión": "El día de la entrega, bajo presión y con el reloj encima, falló el servidor de pruebas; lo restablecí en 1 hora y presentamos a tiempo."
+    }],
+    ["contad", {
+      "Comunicación": "En mi estadía expliqué a 3 proveedores cómo emitir correctamente sus facturas y los rechazos de CFDI bajaron ese mes.",
+      "Trabajo en equipo": "En el cierre de mes de mi estadía concilié 4 cuentas bancarias con 2 compañeros y entregamos los reportes un día antes.",
+      "Liderazgo": "En la práctica de auditoría coordiné a 3 compañeros para revisar 60 pólizas y entregamos el informe sin observaciones.",
+      "Resolución de problemas": "En mi estadía una conciliación no cuadraba; revisé movimiento por movimiento, encontré un depósito duplicado y la cuenta quedó cuadrada.",
+      "Servicio al cliente": "En el despacho donde hice mi estadía atendí a 10 clientes por semana para entregar sus declaraciones y todos quedaron al corriente.",
+      "Organización y manejo del tiempo": "En mi estadía organicé el archivo de 200 facturas por mes y proveedor, y se redujo el tiempo para encontrar documentos en las auditorías.",
+      "Adaptabilidad": "En mi estadía el área cambió de Excel a CONTPAQi; aprendí el nuevo sistema en una semana y capturé las pólizas del mes sin errores.",
+      "Negociación": "En la práctica de finanzas negocié con el equipo un presupuesto para el evento escolar y nos ajustamos al 100 % del monto aprobado.",
+      "Pensamiento crítico": "En la materia de costos analicé los gastos de un negocio familiar, detecté un insumo con sobreprecio y con el proveedor que propuse ahorraron un 8 % al mes.",
+      "Creatividad": "En la integradora diseñé una plantilla de Excel para controlar gastos personales y la adoptaron 20 compañeros del grupo.",
+      "Iniciativa": "En mi estadía propuse un control semanal de cuentas por pagar y se evitaron 2 pagos tardíos en el mes.",
+      "Tolerancia a la presión": "En la temporada de declaración anual de mi estadía preparé 30 papeles de trabajo en 2 semanas y se presentaron todas a tiempo."
+    }],
+    ["negocios", {
+      "Comunicación": "En la integradora presenté el plan de marketing ante 4 docentes y lo eligieron para la muestra de proyectos.",
+      "Trabajo en equipo": "En la feria de emprendimiento organicé el stand con 4 compañeros y vendimos 120 productos en 2 días.",
+      "Liderazgo": "En el proyecto de investigación de mercados dirigí a 5 compañeros y logramos aplicar 150 encuestas en una semana.",
+      "Resolución de problemas": "En las redes de un negocio local detecté que el alcance había bajado; cambié el horario de publicación y las interacciones aumentaron en 2 semanas.",
+      "Servicio al cliente": "En el negocio familiar atendí los mensajes de Instagram y WhatsApp, respondí en menos de una hora y las ventas por redes subieron.",
+      "Organización y manejo del tiempo": "En mi estadía organicé el calendario mensual de contenido de 2 cuentas de Instagram y cumplí el 100 % de las publicaciones a tiempo.",
+      "Adaptabilidad": "En mi estadía me cambiaron de diseño en Canva a anuncios en Meta Business Suite; aprendí la herramienta y en un mes logré administrar 2 campañas.",
+      "Negociación": "Para la feria escolar negocié con 2 proveedores y conseguí un descuento del 15 % en el material.",
+      "Pensamiento crítico": "En mi estadía analicé las métricas de 3 meses de una cuenta de Facebook, identifiqué el tipo de publicación que más funcionaba y con mi propuesta aumentaron las interacciones.",
+      "Creatividad": "En la materia de publicidad creé una campaña para una marca local que duplicó los seguidores de su cuenta en un mes.",
+      "Iniciativa": "En mi estadía propuse un banco de imágenes y textos para redes y el equipo redujo a la mitad el tiempo de cada publicación.",
+      "Tolerancia a la presión": "Para el lanzamiento de un evento, con un plazo muy corto, diseñé 10 piezas para redes en 2 días y todas se publicaron a tiempo."
+    }],
+    ["administr", {
+      "Comunicación": "En mi estadía redacté los avisos internos para 40 colaboradores y las dudas al área bajaron ese mes.",
+      "Trabajo en equipo": "En la integradora elaboré el manual de procedimientos de un negocio junto con 4 compañeros y lo entregamos completo a tiempo.",
+      "Liderazgo": "En la semana cultural coordiné a 5 compañeros para la logística del evento y asistieron 300 personas.",
+      "Resolución de problemas": "En mi estadía detecté que los expedientes del personal estaban incompletos; armé una lista de verificación y logré completar 50 expedientes en un mes.",
+      "Servicio al cliente": "En mi estadía en recepción de oficinas atendí 20 visitas al día y los visitantes quedaron satisfechos con la atención.",
+      "Organización y manejo del tiempo": "En mi estadía organicé la agenda de 3 gerentes y cumplí todas sus juntas a tiempo, sin retrasos en el cuatrimestre.",
+      "Adaptabilidad": "En mi estadía apoyé en compras, recursos humanos y recepción según la carga de trabajo y aprendí los 3 procesos en un mes.",
+      "Negociación": "En la práctica de compras comparé 3 cotizaciones de papelería, negocié con el proveedor elegido y conseguí un 10 % de descuento.",
+      "Pensamiento crítico": "En la integradora analicé el proceso de inventario de un negocio familiar, detecté pasos repetidos y propuse un formato que redujo el tiempo de conteo.",
+      "Creatividad": "Para la feria de la UT diseñé un formato digital de registro de visitantes y logramos registrar a 300 asistentes en 2 días.",
+      "Iniciativa": "En mi estadía propuse digitalizar el archivo de contratos y escaneé 300 documentos en 2 meses.",
+      "Tolerancia a la presión": "En el cierre de nómina de mi estadía capturé las incidencias de 80 colaboradores en un día y la nómina se pagó a tiempo."
+    }],
+    ["bienestar", {
+      "Comunicación": "En la clínica escuela expliqué los cuidados en casa a 10 pacientes por semana y todos cumplieron su plan de ejercicios.",
+      "Trabajo en equipo": "En la feria de salud de la UT organicé las valoraciones de postura junto con 4 compañeros y logramos atender a 80 personas.",
+      "Liderazgo": "En la práctica de spa coordiné a 3 compañeros para un evento de masajes y logramos atender a 40 personas en una tarde.",
+      "Resolución de problemas": "En mi estadía detecté que un paciente no toleraba un ejercicio; cambié la rutina con el fisioterapeuta y logró terminar su tratamiento completo.",
+      "Servicio al cliente": "En mi estadía en el spa del hotel atendí a 6 huéspedes por turno y quedaron satisfechos, con 5 estrellas en las encuestas.",
+      "Organización y manejo del tiempo": "En mi estadía organicé la agenda de cabinas del spa y no hubo citas empalmadas en todo el mes.",
+      "Adaptabilidad": "En mi estadía apoyé en masajes, faciales y recepción del spa según la ocupación y aprendí los 3 protocolos en 3 semanas.",
+      "Negociación": "Para la feria de bienestar negocié con 2 marcas de productos y conseguí muestras gratis para 100 asistentes.",
+      "Pensamiento crítico": "En la clínica escuela analicé las valoraciones de 20 pacientes, encontré la molestia más común y el taller de postura que propuse lo aprobó la coordinación.",
+      "Creatividad": "En la materia de servicios de bienestar diseñé un paquete de relajación para parejas y obtuvo la calificación más alta del grupo.",
+      "Iniciativa": "En mi estadía propuse una ficha de seguimiento para cada cliente del spa y el área la sigue usando.",
+      "Tolerancia a la presión": "En temporada alta de mi estadía atendí 8 tratamientos seguidos en un turno y terminé todos a tiempo, sin retrasos."
+    }]
+  ],
+
   maxBlandas: 4,
   verbos: ["Coordiné", "Gestioné", "Diseñé", "Elaboré", "Implementé", "Atendí", "Organicé", "Analicé", "Reduje", "Aumenté", "Capacité", "Negocié", "Lancé", "Presenté", "Vendí", "Resolví"],
   contacto: { correo: "bolsadetrabajo@utcancun.edu.mx", telefono: "(998) 881 1900 ext. 1151" },
@@ -254,7 +371,7 @@ const ORTOGRAFIA = {
   vehiculo: "vehículo", vehiculos: "vehículos", mecanicos: "mecánicos", tecnicos: "técnicos", rapidamente: "rápidamente", unicamente: "únicamente", basicamente: "básicamente"
 };
 /* Errores frecuentes de estudiantes que están a más de una letra de distancia (el diccionario no los alcanza solo) */
-const ERRORES_COMUNES = { avilidad: "habilidad", abilidad: "habilidad", havilidad: "habilidad", avilidades: "habilidades", abilidades: "habilidades", havilidades: "habilidades",
+const ERRORES_COMUNES = { cancun: "Cancún", avilidad: "habilidad", abilidad: "habilidad", havilidad: "habilidad", avilidades: "habilidades", abilidades: "habilidades", havilidades: "habilidades",
   desicion: "decisión", desiciones: "decisiones", conosimiento: "conocimiento", conosimientos: "conocimientos", sertificado: "certificado", sertificados: "certificados",
   sertificacion: "certificación", nesesario: "necesario", nesesaria: "necesaria", nesesidades: "necesidades", ecselente: "excelente", exelentes: "excelentes",
   atravez: "a través", travez: "través", aveces: "a veces", porfavor: "por favor", enbase: "con base", serbicio: "servicio", serbicios: "servicios",
@@ -443,7 +560,7 @@ const SUSTANTIVOS_CV = { ordenes: "órdenes", trifasico: "trifásico", trifasico
    3) Contexto: al inicio de una actividad, «Me encargue de…» → «Me encargué de…» (la forma sin acento también existe).
    opciones.soloAcentos: no propone cambios de letras (para nombres de carreras o TSU, que no se corrigen). */
 /* Palabras que tras artículo son correctas sin acento aunque exista otra con acento («la practica» se corrige, pero «el limite» no siempre): lista de excepciones */
-const SIN_ACENTO_TRAS_ARTICULO = ["animo", "canto", "pago", "cambio", "registro", "control", "apoyo", "manejo", "cargo", "trabajo", "inicio", "envio", "uso", "estudio", "anuncio", "servicio",
+const SIN_ACENTO_TRAS_ARTICULO = ["periodo", "periodos", "animo", "canto", "pago", "cambio", "registro", "control", "apoyo", "manejo", "cargo", "trabajo", "inicio", "envio", "uso", "estudio", "anuncio", "servicio",
   "esfuerzo", "acuerdo", "seguimiento", "contacto", "trato", "reporte", "corte", "ajuste", "cierre", "costo", "gasto", "precio", "aumento", "ahorro", "presupuesto", "puesto", "proyecto"];
 const ORTO = () => typeof window !== "undefined" && window.CV_ORTO && window.CV_ORTO.listo() ? window.CV_ORTO : null;
 /* La única forma esdrújula con acento de una palabra que existe en el diccionario («computo» → «cómputo», «nomina» → «nómina»), o "" */
@@ -458,12 +575,15 @@ function esdrujula(k) {
 }
 function acentos(texto, opciones = {}) {
   // Correos y enlaces no se revisan («daniela.perez@gmail.com» no lleva acentos)
-  const out = [], vistos = new Set(), t = String(texto || "").replace(/\S+@\S+|https?:\/\/\S+|www\.\S+|\b\S+\.(com|mx|net|org)\S*/gi, " ");
+  const out = [], vistos = new Set(), t = String(texto || "").normalize("NFC").replace(/\S+@\S+|https?:\/\/\S+|www\.\S+|\b\S+\.(com|mx|net|org)\S*/gi, " ");
   // Respeta cómo venía escrita: TODO EN MAYÚSCULAS, Con mayúscula inicial o en minúsculas
   const capi = (w, ok) => w.length > 1 && w === w.toUpperCase() && w !== w.toLowerCase() ? ok.toLocaleUpperCase("es") : w[0] === w[0].toUpperCase() ? ok.charAt(0).toUpperCase() + ok.slice(1) : ok.toLowerCase();
   const pal = t.split(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/);
+  // «2024 – Presente», «2025 | Presente», «2024-presente»: es la fecha de un trabajo actual, no el verbo «presenté»
+  const presenteFecha = /(\d{4}|[–—-]|\|)\s*\|?\s*presente\b/i.test(t);
   pal.forEach((w, i) => {
     const k = w.toLowerCase(); if (!k || vistos.has(k)) return;
+    if (k === "presente" && presenteFecha) return;
     // Verbo en pasado sin acento; después de «que» puede ser subjuntivo correcto («para que revise»), así que no se toca
     // Tras artículo o determinante es sustantivo («el informe», «un reporte», «cada envío»), no verbo
     const DET = /^(el|un|del|al|este|ese|cada|mi|su|tu|primer|ultimo|nuevo|buen|mismo|otro)$/i;
@@ -474,11 +594,12 @@ function acentos(texto, opciones = {}) {
     if (ok) { vistos.add(k); out.push({ mal: w, bien: capi(w, ok), tipo: "acento" }); return; }
     const ec = ERRORES_COMUNES[k] || ERRORES_COMUNES[norm(k)];
     // Marcas («Excel», «PowerPoint») conservan su mayúscula
-    if (ec && !opciones.soloAcentos) { vistos.add(k); out.push({ mal: w, bien: /^[A-Z]/.test(ec) ? ec : capi(w, ec), tipo: "dedo" }); }
+    // Ya escrita bien («Asesoría» encuentra «asesoria» → «asesoría» al quitarle acentos): no es error
+    if (ec && ec.toLocaleLowerCase("es") !== k && !opciones.soloAcentos) { vistos.add(k); out.push({ mal: w, bien: /^[A-Z]/.test(ec) ? ec : capi(w, ec), tipo: "dedo" }); }
   });
   // Palabra pegada a un número: «un80%» → «un 80%», «de3 personas» → «de 3 personas»
   for (const m of t.matchAll(/(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9])((?:un|una|unos|el|la|los|las|de|del|en|al|con|por|a|y|mas|más|casi|hasta|cada|solo|sólo)(\d[\d.,]*%?))(?![A-Za-z])/gi)) {
-    if (/^[a-z]\d{1,2}$/i.test(m[2])) continue;   // «A2», «B1», «y2»: niveles de idioma y códigos, no palabras pegadas
+    if (/^[a-z]\d{1,2}[.,]?$/i.test(m[2])) continue;   // «A2», «B1», «y2»: niveles de idioma y códigos, no palabras pegadas
     const k = m[2].toLowerCase(); if (vistos.has(k)) continue; vistos.add(k);
     out.push({ mal: m[2], bien: m[2].replace(/^([^\d]+)(\d)/, "$1 $2"), tipo: "dedo" });
   }
@@ -538,7 +659,7 @@ function acentos(texto, opciones = {}) {
 const ortoTitulo = ac => ac.some(a => a.tipo === "dedo") ? "Revisa la ortografía" : "Revisa los acentos";
 const ortoLista = ac => ac.slice(0, 3).map(a => `«${a.mal}» → «${a.bien}»`).join(", ");
 function corregirAcentos(texto, opciones = {}) {
-  let t = String(texto || "");
+  let t = String(texto || "").normalize("NFC");
   acentos(t, opciones).forEach(({ mal, bien }) => { t = t.replace(new RegExp("(^|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ])" + escRe(mal) + "(?![A-Za-zÁÉÍÓÚÜÑáéíóúüñ])", "g"), (m, p) => p + bien); });
   return t;
 }
@@ -577,7 +698,7 @@ function analizarSTAR(texto) {
   // El presente cuenta como acción (trabajo actual), salvo en una autodescripción («Soy…, siempre cumplo…»)
   const accion = pasado.some(w => !SOLO_RESULTADO.includes(norm(w))) || (!autodesc && toks.some(w => PRESENTE[norm(w)]));
   const plural = !accion && toks.some(w => /(amos|imos)$/.test(norm(w)) && w.length > 5);
-  const resultado = RESULTADO_RX.test(n) || /\b(la siguio|lo siguieron|la siguieron|nos recomend\w*|me recomend\w*|lo usan|la usan|los usan|se usa (en|desde|hoy)|repitieron|volvieron|me felicit\w*|nos felicit\w*|reconocieron|eligieron|adoptaron)\b/.test(n);
+  const resultado = RESULTADO_RX.test(n) || /\b(la siguio|lo siguieron|la siguieron|nos recomend\w*|me recomend\w*|lo usan|la usan|los usan|se usa (en|desde|hoy)|repitieron|volvieron|me felicit\w*|nos felicit\w*|reconocieron|eligieron|adoptaron|(la|lo|las|los) sigue(n)? usando|quedo funcionando|quedaron funcionando|quedo estable|sin devoluciones|no se atraso ningun\w*|no hubo (citas|juntas) empalmad\w*|cumplimos)\b/.test(n);
   // Si la acción y el resultado ya están y el ejemplo es largo, el contexto está implícito («Negocié con el proveedor de pescado y bajamos 15 %»)
   const implicita = accion && resultado && words(t).length >= 11 && (tieneDato(t) || /\b(proveedor|client|huesped|pacient|quejas|del mes|equipo|jefe|gerente|compañer)/.test(n));
   return { situacion: CONTEXTO_RX.test(n) || lugarPropio || implicita, accion, resultado, dato: tieneDato(t), plural };

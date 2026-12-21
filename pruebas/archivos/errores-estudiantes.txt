@@ -173,3 +173,14 @@ Ingles avanzado y frances basico | Inglés avanzado y francés básico
 Tecnico en mantenimiento industrial | Técnico en mantenimiento industrial
 Licenciatura en Gestion y Desarrollo Turistico | Licenciatura en Gestión y Desarrollo Turístico
 Ingenieria en Mantenimiento Industrial | Ingeniería en Mantenimiento Industrial
+# Errores reales encontrados en CV de egresados (21-12-2026, sin datos personales)
+Comucicación efectiva | Comunicación efectiva
+Atención en sucursar | Atención en sucursal
+Licenciatura en gastonomía | Licenciatura en gastronomía
+Normas de seguiridad e higiene | Normas de seguridad e higiene
+Atención y serrvicio al cliente | Atención y servicio al cliente
+Cocnocimientos en motores marinos | Conocimientos en motores marinos
+Planes de suceción | Planes de sucesión
+Asistente de markeing | Asistente de marketing
+Experiencia no necesaría | Experiencia no necesaria
+Trabajo en Cancun | Trabajo en Cancún

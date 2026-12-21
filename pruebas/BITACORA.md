@@ -122,6 +122,16 @@ Con 710 requisitos reales de los flyers y ~200 casos nunca vistos. Funciones nue
 - Comprobado: un estudiante sin empleo formal con experiencia en el negocio familiar llega a 84 puntos; sin experiencia ni proyectos queda en 42 y Carlos le pide agregar lo informal.
 - Boston's Pizza (Cocinero) quedó marcada como de entrada.
 
+## Vocabulario y ortografía con CV reales y flyers (21-12-2026) — paso 5
+Se pasó el corrector de Carlos por 32 CV reales de egresados (autorizados por Javier; no se guardan en el repositorio) y por los 150 flyers de 2026.
+- 🔴 «Presente» en fechas («2024 – Presente») se marcaba como falta («Presenté»): restaba puntos a casi todo CV con trabajo actual. Ya no.
+- 🔴 Palabras bien acentuadas («Asesoría») se marcaban como error contra sí mismas; texto de PDF con acentos separados ahora se normaliza.
+- 🟡 «periodo» es correcto (la RAE acepta periodo y período); «A1.» y «A2.» al final de la frase son niveles de idioma, no palabras pegadas.
+- 🟡 «cancun» en minúsculas sugería «cancuc»; ahora sugiere «Cancún».
+- 🟢 Vocabulario nuevo: plomería, frigorista, pasillero, contáctanos, leads, prospectos, copys, variadores, timers, izaje, egresos, tarifarias, carátulas, vehicular, juguetería, sushero, tepanyakero, diligenciero, telefonista, tramoyista, postventa, ósmosis, metrología y otros.
+- Bancos: 20 renglones nuevos en «no-tocar» y 10 errores reales de estudiantes en «errores-estudiantes».
+- De 152 avisos del corrector sobre ese material se pasó a 120; los restantes son faltas reales, nombres propios o inglés de flyers.
+
 ## Pendientes
 - Faltan los nombres oficiales de algunos TSU (Contaduría y TI) en `CV_CONFIG.tsu`: no se inventan; hay que tomarlos de la UT.
 - Carteles de vacantes (Outlook): cuando estén, sumar sus requisitos al banco de equivalencias.

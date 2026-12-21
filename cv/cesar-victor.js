@@ -525,7 +525,9 @@ const contarAlertas = (lineas, ctx) => lineas.forEach(l => [...new Set(R.coachLi
 
 /* ¿La persona ya tiene experiencia laboral? Cambia ejemplos y consejos (nada de «feria escolar» para quien ya trabaja) */
 const conExperiencia = () => S.cv.situacion === "Con experiencia laboral" || S.cv.experiencias.some(x => x.puesto && !R.esEstadia(x) && x.ini && (x.actual || num(x.fin) - num(x.ini) >= 6));
-const ejemploBlanda = h => (conExperiencia() ? CFG.blandasPro && CFG.blandasPro[h] : "") || CFG.blandas[h] || "";
+// Ejemplo sugerido: con experiencia laboral, uno de trabajo; si no, uno de su carrera (estadía, prácticas, escuela); si no aplica, el general
+const ejemploCarrera = h => { const n = R.norm(programaCV() + " " + (S.cv.carrera || "")), regla = (CFG.blandasPorCarrera || []).find(([k]) => n.includes(k)); return regla ? regla[1][h] : ""; };
+const ejemploBlanda = h => (conExperiencia() ? CFG.blandasPro && CFG.blandasPro[h] : "") || ejemploCarrera(h) || CFG.blandas[h] || "";
 /* ---------- Coach de ejemplos de habilidades blandas (método STAR) ---------- */
 const NIVEL_STAR = [["🌱", "Muy general"], ["🌱", "Muy general"], ["💪", "¡Vas bien!"], ["🏆", "¡Ejemplo de reclutador!"]];
 function coachEjemplo(ta, habilidad) {

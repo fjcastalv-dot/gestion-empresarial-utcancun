@@ -154,6 +154,11 @@
     // Mantenimiento e industria
     "pailería paileria pailero chiller chillers fan coil coils minisplit minisplits mini-split boiler boilers tablero tableros multímetro megger plc plcs hvac " +
     // Sistemas
+    // Vocabulario real de los flyers 2026 y de CV de egresados (21-12-2026)
+    "plomería plomeria plomero plomeros frigorista frigoristas pasillero pasilleros contáctanos contactanos escríbenos postúlate egresos variador variadores timer timers izaje izajes " +
+    "copys leads lead prospectos prospecto juguetería tarifaria tarifarias tarifario tarifarios carátula carátulas vehicular vehiculares aplicantes autoestudio chocolatería resorts " +
+    "gasolinero gasolineros currículums periodo periodos amstar tepanyakero tepanyakeros sushero susheros diligenciero diligencieros controlista telefonista telefonistas " +
+    "cristalero escaparatista tramoyista bolera frigobares embarcación embarcaciones ósmosis potabilizadora potabilizadoras metrología conveyor teleselling postventa " +
     "cisco react angular vue node nodejs docker kubernetes api apis rest json git github gitlab linux ubuntu android ios flutter kotlin swift laravel django firebase").split(/\s+/));
   // Nombres de pila con acento frecuente: no se corrigen (cada quien lo escribe como su acta)
   const NOMBRES = new Set(("maria jose jesus ramon martin andres tomas julian ines sebastian adrian joaquin german ruben raul hector oscar victor monica veronica sofia lucia " +
