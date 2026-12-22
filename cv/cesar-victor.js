@@ -527,6 +527,8 @@ const contarAlertas = (lineas, ctx) => lineas.forEach(l => [...new Set(R.coachLi
 const conExperiencia = () => S.cv.situacion === "Con experiencia laboral" || S.cv.experiencias.some(x => x.puesto && !R.esEstadia(x) && x.ini && (x.actual || num(x.fin) - num(x.ini) >= 6));
 // Ejemplo sugerido: con experiencia laboral, uno de trabajo; si no, uno de su carrera (estadía, prácticas, escuela); si no aplica, el general
 const ejemploCarrera = h => { const n = R.norm(programaCV() + " " + (S.cv.carrera || "")), regla = (CFG.blandasPorCarrera || []).find(([k]) => n.includes(k)); return regla ? regla[1][h] : ""; };
+// Ejemplo de perfil o de proyecto de su carrera (si no hay, el general)
+const ejemploDe = () => { const n = R.norm(programaCV() + " " + (S.cv.carrera || "")); return ((CFG.ejemplosPorCarrera || []).find(([k]) => new RegExp(k).test(n)) || [])[1] || null; };
 const ejemploBlanda = h => (conExperiencia() ? CFG.blandasPro && CFG.blandasPro[h] : "") || ejemploCarrera(h) || CFG.blandas[h] || "";
 /* ---------- Coach de ejemplos de habilidades blandas (método STAR) ---------- */
 const NIVEL_STAR = [["🌱", "Muy general"], ["🌱", "Muy general"], ["💪", "¡Vas bien!"], ["🏆", "¡Ejemplo de reclutador!"]];
@@ -950,7 +952,8 @@ const proy = i => (S.cv.proyectos[i] ||= { nombre: "", desc: "", logro: "" });
 function pasoTexto(bloque, { msg, label, get, set, ph, sig, ayuda, opcional, validar, aviso, limpiar, ejemplo, type, mood, revisaAcentos, crece }) {
   return { bloque, run(i) {
     bot(typeof msg === "function" ? msg(i) : msg, "", mood || "");
-    formulario(campo(label, crece ? inCrece("v", get(i), { ph }) : inTxt("v", get(i), { ph, type }), ayuda), { ejemplo, onSig(f) {
+    const phi = typeof ph === "function" ? ph(i) : ph;
+    formulario(campo(label, crece ? inCrece("v", get(i), { ph: phi }) : inTxt("v", get(i), { ph: phi, type }), ayuda), { ejemplo, onSig(f) {
       let v = f.elements.v.value.trim();
       if (!v && !opcional) return err(f, "Escribe tu respuesta para continuar.");
       if (v && limpiar) v = limpiar(v);
@@ -1657,13 +1660,14 @@ STEPS.b4_si = { bloque: "Proyectos", run() {
 } };
 STEPS.b4_nombre = pasoTexto("Proyectos", { revisaAcentos: true, msg: "¿Cómo se llama el proyecto?", label: "Nombre del proyecto", get: i => proy(i).nombre, limpiar: v => v.charAt(0).toUpperCase() + v.slice(1),
   validar: (v) => R.words(v).length > 14 ? "Escribe solo el nombre del proyecto; los detalles te los pido después." : "",
-  aviso: (v, i) => S.cv.proyectos.some((p, k) => k !== i && R.norm(p.nombre) === R.norm(v)) ? "Ya tienes un proyecto con ese nombre. Si es otro, toca «Continuar» otra vez." : "", set: (v, i) => { proy(i).nombre = v; }, ph: "Ejemplo: Feria de emprendimiento UT 2026", sig: i => "b4_desc:" + i });
+  aviso: (v, i) => S.cv.proyectos.some((p, k) => k !== i && R.norm(p.nombre) === R.norm(v)) ? "Ya tienes un proyecto con ese nombre. Si es otro, toca «Continuar» otra vez." : "", set: (v, i) => { proy(i).nombre = v; }, ph: () => "Ejemplo: " + ((ejemploDe() || {}).proyecto || { nombre: "Feria de emprendimiento UT 2026" }).nombre, sig: i => "b4_desc:" + i });
 STEPS.b4_desc = pasoTexto("Proyectos", { revisaAcentos: true, crece: true, msg: "¿De qué trataba? (en una línea)", label: "De qué trataba", get: i => proy(i).desc, limpiar: R.oracion,
-  aviso: (v, i) => R.norm(v) === R.norm(proy(i).nombre) ? "Repetiste el nombre del proyecto. Cuenta en una línea de qué se trataba. Toca «Continuar» otra vez si así lo quieres." : (R.words(v).length > 35 ? "Es un poco largo; intenta dejarlo en una línea. Toca «Continuar» otra vez si así lo quieres." : ""), set: (v, i) => { proy(i).desc = v; }, ph: "Ejemplo: Venta de productos ecológicos hechos por estudiantes", sig: i => "b4_logro:" + i });
+  aviso: (v, i) => R.norm(v) === R.norm(proy(i).nombre) ? "Repetiste el nombre del proyecto. Cuenta en una línea de qué se trataba. Toca «Continuar» otra vez si así lo quieres." : (R.words(v).length > 35 ? "Es un poco largo; intenta dejarlo en una línea. Toca «Continuar» otra vez si así lo quieres." : ""), set: (v, i) => { proy(i).desc = v; }, ph: () => "Ejemplo: " + ((ejemploDe() || {}).proyecto || { desc: "Venta de productos ecológicos hechos por estudiantes" }).desc.replace(/\.$/, ""), sig: i => "b4_logro:" + i });
 STEPS.b4_logro = { bloque: "Proyectos", run(i) {
   const p = proy(i);
   bot("¿Qué hiciste tú y qué se logró? (1 o 2 líneas)");
-  const f = formulario(campo("Tu aporte y el resultado", `<textarea name="v" rows="3" placeholder="Diseñé la campaña en redes y vendimos 120 productos en 2 días">${e(p.logro)}</textarea>`), { ejemplo: "❌ Participé en la feria.<br>✅ Diseñé la campaña en redes y vendimos 120 productos en 2 días.", onSig(f) {
+  const xl = ((ejemploDe() || {}).proyecto || {}).logro || "Diseñé la campaña en redes y vendimos 120 productos en 2 días.";
+  const f = formulario(campo("Tu aporte y el resultado", `<textarea name="v" rows="3" placeholder="${e(xl.replace(/\.$/, ""))}">${e(p.logro)}</textarea>`), { ejemplo: `❌ Participé en el proyecto.<br>✅ ${e(xl)}`, onSig(f) {
     const ls = R.lineas(f.elements.v.value);
     if (!ls.length) return err(f, "Escribe al menos una línea.");
     if (ls.length > 2) return err(f, "Déjalo en 1 o 2 líneas.");
@@ -1917,7 +1921,7 @@ STEPS.b6_link = pasoTexto("Sobre ti", { msg: () => `¿Tienes LinkedIn o portafol
 STEPS.b7_perfil = { bloque: "Perfil", run() {
   if (!S.cv.perfilEditado || !S.cv.perfil) S.cv.perfil = perfilAuto();
   bot(`Con todo lo que me contaste redacté tu perfil profesional ✍️ Léelo y ajústalo a tu manera, ${nom()}:`);
-  const f = formulario(campo("Perfil profesional", `<textarea name="v" rows="6">${e(S.cv.perfil)}</textarea>`), { ejemplo: "✅ Estudiante de TSU en Negocios y Mercadotecnia en la UT Cancún, con manejo de Canva, Excel y ChatGPT. Destaco en comunicación y trabajo en equipo. Gestioné 2 cuentas de Instagram con un calendario mensual.",
+  const f = formulario(campo("Perfil profesional", `<textarea name="v" rows="6">${e(S.cv.perfil)}</textarea>`), { ejemplo: "✅ " + e((ejemploDe() || {}).perfil || "Estudiante de TSU en Negocios y Mercadotecnia en la UT Cancún, con manejo de Canva, Excel y ChatGPT. Destaco en comunicación y trabajo en equipo. Gestioné 2 cuentas de Instagram con un calendario mensual."),
     extra: S.cv.perfilEditado ? '<button class="cv-link" type="button" data-regen>Volver a redactarlo</button>' : "", onSig(f) {
     const v = R.oracion(f.elements.v.value) + "."; if (v.length < 3) return err(f, "Tu perfil no puede quedar vacío.");
     if (pedirAcentos(f, f.elements.v)) return;

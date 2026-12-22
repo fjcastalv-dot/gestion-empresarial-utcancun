@@ -170,6 +170,19 @@ Se pasaron por «Revisar mi CV» 3 CV de egresados que sí consiguieron empleo y
 - p5 (revisar) sube de 94 a 96: una herramienta que usa en sus actividades ahora cuenta como herramienta.
 - Pruebas: 21 casos nuevos con datos inventados que imitan esos diseños.
 
+## Conocimiento de CV reales (22-12-2026) — puntos 3, 4 y 5
+- 3 · Equivalencias de cómo escriben los estudiantes:
+  - «Paquetería Office», «Office 365», «MS Office» = Microsoft Office; tablas dinámicas, BUSCARV o VBA demuestran Excel.
+  - Front desk = recepción; motores Mercury o fuera de borda = embarcaciones; papeles de trabajo y muestreo = auditoría; NIIF/NIF; reels y copys = creación de contenido; multímetro y vernier = herramientas de medición; Distintivo H = higiene de alimentos; montacargas; mantenimiento predictivo; interpretación de diagramas.
+  - Habilidades blandas escritas de otra forma: escucha activa y empatía (Comunicación), facilidad de aprendizaje (Adaptabilidad), resolución de conflictos y de quejas, toma de decisiones, planificación, cooperación, autonomía.
+  - Valores («Responsabilidad», «Compromiso») y niveles sueltos («B1») ya no cuentan como herramientas: antes inflaban ese puntaje.
+- 4 · Ejemplos de perfil profesional y de proyecto escolar para 9 carreras (Turismo, Gastronomía, Naval, Mantenimiento, TI, Contaduría, Capital Humano, Mercadotecnia y Terapia Física). Son inventados, no copian a nadie, y pasan la revisión del propio Carlos. Aparecen en el paso del perfil y en los de proyecto (nombre, de qué trataba y logro).
+- 5 · Ortografía: de 124 avisos sobre los CV y flyers quedan 90, casi todos faltas reales. Ya no marca:
+  - nombres de negocios o lugares junto a otra palabra con mayúscula que no es español («Golden House», «Le Jardin», «Cafe Marbel») ni con k o w («Xel Kán»), pero sí corrige «Tecnologica Cancun»;
+  - renglones en inglés («Be curious. Be you.», «Page 1 of 2»);
+  - «Autoestudio», «Enlace con…», «postural», «vitae», «min» y marcas de flyers.
+  - Nuevo: «Integrate» → «Intégrate».
+
 ## Pendientes
 - Faltan los nombres oficiales de algunos TSU (Contaduría y TI) en `CV_CONFIG.tsu`: no se inventan; hay que tomarlos de la UT.
 - Carteles de vacantes (Outlook): cuando estén, sumar sus requisitos al banco de equivalencias.

@@ -157,7 +157,7 @@
     // Vocabulario real de los flyers 2026 y de CV de egresados (21-12-2026)
     "plomería plomeria plomero plomeros frigorista frigoristas pasillero pasilleros contáctanos contactanos escríbenos postúlate egresos variador variadores timer timers izaje izajes " +
     "copys leads lead prospectos prospecto juguetería tarifaria tarifarias tarifario tarifarios carátula carátulas vehicular vehiculares aplicantes autoestudio chocolatería resorts " +
-    "gasolinero gasolineros currículums periodo periodos amstar tepanyakero tepanyakeros sushero susheros diligenciero diligencieros controlista telefonista telefonistas " +
+    "class vitae curriculum decolar viajanet stays dollar hertz thrifty firefly agents previous min emarketing landing fluent conversational english skills postural posturales gasolinero gasolineros currículums periodo periodos amstar tepanyakero tepanyakeros sushero susheros diligenciero diligencieros controlista telefonista telefonistas " +
     "cristalero escaparatista tramoyista bolera frigobares embarcación embarcaciones ósmosis potabilizadora potabilizadoras metrología conveyor teleselling postventa " +
     "cisco react angular vue node nodejs docker kubernetes api apis rest json git github gitlab linux ubuntu android ios flutter kotlin swift laravel django firebase").split(/\s+/));
   // Nombres de pila con acento frecuente: no se corrigen (cada quien lo escribe como su acta)
@@ -178,6 +178,10 @@
     const out = [], vistos = new Set(), t = String(texto || "");
     if (/@|https?:|www\./.test(t) && t.split(/\s+/).length <= 2) return out;
     const re = /[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?:-[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*/g;
+    // Renglones en inglés (flyers de hoteles, «Be curious. Be you.»): no se revisan con el diccionario de español
+    const INGLES = /^(the|and|of|to|in|for|with|your|you|we|our|are|is|be|an|on|at|by|from|this|that|it|will|can|or|per|us|join|who|what|how|all|new)$/;
+    const renglonIngles = new Set(); { let p = 0; for (const l of t.split("\n")) { const ws = l.toLowerCase().match(/[a-z']+/g) || []; const ni = ws.filter(w => INGLES.test(w)).length; if (ni >= 2 || (ws.length >= 2 && ni / ws.length >= .3 && ni >= 1 && ws.length <= 6)) renglonIngles.add(p); p += l.length + 1; } }
+    const enIngles = ix => { let p = 0; for (const l of t.split("\n")) { if (ix < p + l.length + 1) return renglonIngles.has(p); p += l.length + 1; } return false; };
     let m;
     while ((m = re.exec(t))) {
       const w = m[0], k = w.toLowerCase();
@@ -185,6 +189,15 @@
       vistos.add(k);
       if (/^[a-záéíóúüñ]/i.test(w) && w.includes("-")) continue;
       if (existe(w)) continue;
+      if (enIngles(m.index)) continue;
+      // Nombre de un lugar o negocio: con mayúscula y junto a otra palabra con mayúscula que no es español («Golden House», «Le Jardin», «Cafe Marbel»)
+      // o con k/w («Xel Kán»): se escribe como lo registró su dueño
+      if (/^[A-ZÁÉÍÓÚÑ]/.test(w) && !/^[A-ZÁÉÍÓÚÑ]+$/.test(w)) {
+        const antes = (t.slice(0, m.index).match(/([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)\s*$/) || [])[1] || "", despues = (t.slice(m.index + w.length).match(/^\s*([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)/) || [])[1] || "";
+        // El vecino cuenta como nombre si no es español ni es una palabra española sin su acento («Cancun» no es nombre: le falta la tilde)
+        const nombrePropio = x => /^[A-ZÁÉÍÓÚÑ]/.test(x) && !/^(cancun|merida|mexico|yucatan|quintana|tulum|campeche|chetumal|leon|queretaro|michoacan|peten)$/i.test(quita(x)) && ((!existe(x) && sugerir(x).tipo !== "acento") || /^(le|les|the)$/i.test(x) && x === antes);
+        if (/[kw]/i.test(w) || nombrePropio(despues) || (nombrePropio(antes) && !/^(de|del|la|el|en|y)$/i.test(antes))) continue;
+      }
       const mayus = /^[A-ZÁÉÍÓÚÑ]/.test(w);
       const s = sugerir(w);
       if (!s.lista.length) continue;                          // palabra desconocida sin parecido: puede ser un nombre o un término técnico

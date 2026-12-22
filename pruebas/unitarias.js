@@ -381,6 +381,27 @@ caso("ingles-empresas", "CV con inglés básico cubre a medias «Buen nivel de i
   caso("pdf-diseno", "correo con apodo sigue siendo alerta", corr("elchidoxd69@gmail.com"), [true, true]);
   caso("pdf-diseno", "correo profesional no pierde puntos", corr("nombre.apellido@gmail.com"), [false, false]); }
 
+/* ---------- 26. Equivalencias tomadas de CV reales de egresados (22-12-2026) ---------- */
+[["Manejo de paquetería Office", "Manejo de Microsoft Office"], ["Front desk en un hotel de la zona hotelera", "Experiencia en recepción de hotel"], ["Servicio a motores Mercury fuera de borda", "Experiencia en motores fuera de borda"],
+ ["Papeles de trabajo y muestreo de cuentas", "Experiencia en auditoría"], ["Creé reels y copys para Instagram", "Creación de contenido para redes sociales"], ["Uso de multímetro y vernier", "Manejo de herramientas de medición"],
+ ["Interpretación de manuales técnicos y diagramas", "Interpretación de diagramas"], ["Aplicación de NIIF en estados financieros", "Conocimiento de NIF"], ["Manejo higiénico de alimentos (Distintivo H)", "Higiene y seguridad alimentaria"],
+ ["Operación de montacargas", "Manejo de montacargas"], ["Termografía y análisis de vibraciones", "Mantenimiento predictivo"]]
+  .forEach(([cv, r]) => caso("equivalencias-cv", `«${cv}» cubre «${r}»`, R.cubreReq(cv, r), 1));
+caso("equivalencias-cv", "«Paquetería Office», «Office 365» y «MS Office» son Microsoft Office", R.herramientasEn("Paquetería Office, Office 365 y MS Office"), ["Microsoft Office"]);
+caso("equivalencias-cv", "tablas dinámicas demuestran Excel", R.herramientasEn("Tablas dinámicas y BUSCARV").includes("Excel"), true);
+{ const m = R.modeloDesdePDF({ texto: "HABILIDADES\nResponsabilidad\nCompromiso\nEscucha activa\nFacilidad de aprendizaje\nB1\nAutoCAD\nResolución de conflictos", lineas: ["HABILIDADES", "Responsabilidad", "Compromiso", "Escucha activa", "Facilidad de aprendizaje", "B1", "AutoCAD", "Resolución de conflictos"] });
+  caso("equivalencias-cv", "valores y niveles sueltos no cuentan como herramientas", m.skills.map(R.norm), ["autocad"]);
+  caso("equivalencias-cv", "«escucha activa», «facilidad de aprendizaje» y «resolución de conflictos» son habilidades blandas", ["Comunicación", "Adaptabilidad", "Resolución de problemas"].every(h => m.blandas.some(b => b.h === h)), true); }
+
+/* ---------- 27. Ejemplos de perfil y de proyecto por carrera (22-12-2026): pasan la revisión del propio Carlos ---------- */
+R.CV_CONFIG.ejemplosPorCarrera.forEach(([k, o]) => {
+  caso("ejemplos-carrera", `${k}: el perfil no usa frases de plantilla y mide menos de 60 palabras`, [R.GENERICAS.some(g => R.norm(o.perfil).includes(R.norm(g))), R.words(o.perfil).length <= 60], [false, true]);
+  caso("ejemplos-carrera", `${k}: el logro del proyecto pasa la revisión`, R.coachLinea(o.proyecto.logro, {}).filter(x => !x.opcional).map(x => x.clave), []);
+  caso("ejemplos-carrera", `${k}: sin faltas ni acentos pendientes`, [o.perfil, o.proyecto.nombre, o.proyecto.desc, o.proyecto.logro].flatMap(x => R.acentos(x).map(a => a.mal)), []); });
+[["Técnico Superior Universitario en Turismo, Área Hotelería", "turis|hoteler"], ["TSU en Mantenimiento, Área Naval", "naval"], ["Técnico Superior Universitario en Mantenimiento, Área Instalaciones", "manten"],
+ ["TSU en Tecnologías de la Información, área de infraestructura de redes digitales", "tecnolog|informacion|software|redes|sistemas|informatica"], ["Licenciatura en Gestión del Bienestar", "terapia|bienestar"]]
+  .forEach(([prog, k]) => caso("ejemplos-carrera", `«${prog}» usa los ejemplos de ${k}`, (R.CV_CONFIG.ejemplosPorCarrera.find(([x]) => new RegExp(x).test(R.norm(prog))) || [])[0], k));
+
 /* ---------- Resumen ---------- */
 fallas.forEach(f => console.log(f));
 console.log(`\n${mal ? "❌" : "✅"} ${ok} de ${ok + mal} pruebas pasaron${mal ? `; ${mal} fallaron` : ""}.`);
