@@ -1586,11 +1586,17 @@ STEPS.b3_fechas = { bloque: "Experiencia", run(i) {
   } });
   f.elements.act.addEventListener("change", () => { f.querySelector("[data-fin]").hidden = f.querySelector("[data-hasta]").hidden = f.elements.act.checked; });
 } };
-const EJ_ACT = "❌ Encargado de redes sociales.<br>✅ Gestioné 2 cuentas de Instagram con un calendario mensual en Canva.<br>❌ Atención a clientes.<br>✅ Atendí a 30 huéspedes al día en recepción.";
+const EJ_ACT_GENERAL = "❌ Encargado de redes sociales.<br>✅ Gestioné 2 cuentas de Instagram con un calendario mensual en Canva.<br>❌ Atención a clientes.<br>✅ Atendí a 30 huéspedes al día en recepción.";
+// Ejemplos del área del puesto («Recepcionista» → hotel, «Auxiliar contable» → contabilidad); si el puesto no lo dice, los de su carrera
+const areaActividades = x => { const ar = CFG.actividadesPorArea || [], en = t => ar.find(a => new RegExp(a.rx).test(R.norm(t || "")));
+  return en(x && x.puesto) || en(programaCV() + " " + (S.cv.carrera || "")); };
+const EJ_ACT = x => { const a = areaActividades(x); if (!a) return EJ_ACT_GENERAL;
+  const b = x && x.actual ? a.buenas.map(t => { const [v, ...r] = t.split(" "); return [R.aPresente(v) || v, ...r].join(" "); }) : a.buenas;
+  return `❌ ${e(a.malo)}<br>✅ ${e(b[0])}.<br>✅ ${e(b[1])}.`; };
 STEPS.b3_acts = { bloque: "Experiencia", run(i) {
   const x = exp(i);
   bot(`Cuéntame, ¿qué ${x.actual ? "haces" : "hacías"} en <b>${e(x.empresa || "ese lugar")}</b>? Escribe una actividad por línea (de 1 a 5). Yo te ayudo a redactarlas. ✍️`);
-  const f = formulario(campo("Actividades (una por línea)", `<textarea name="v" rows="5" placeholder="${x.actual ? "Atiendo a 30 clientes al día en recepción" : "Atendí a 30 clientes al día en recepción"}">${e((x.acts || []).join("\n"))}</textarea>`), { ejemplo: EJ_ACT, onSig(f) {
+  const f = formulario(campo("Actividades (una por línea)", `<textarea name="v" rows="5" placeholder="${x.actual ? "Atiendo a 30 clientes al día en recepción" : "Atendí a 30 clientes al día en recepción"}">${e((x.acts || []).join("\n"))}</textarea>`), { ejemplo: EJ_ACT(x), onSig(f) {
     const ls = R.lineas(f.elements.v.value);
     if (!ls.length) return err(f, "Escribe al menos una actividad.");
     if (ls.length > 5) return err(f, "Deja máximo 5 actividades: las más importantes.");

@@ -99,6 +99,22 @@ const CV_CONFIG = {
 
   // Ejemplos de habilidades blandas según la carrera (para estudiantes y recién egresados).
   // Se elige la primera regla cuya palabra aparezca en el nombre del programa; si ninguna aplica, se usa «blandas».
+  // Ejemplos de actividades según el área del puesto (o de la carrera, si el puesto no lo dice). Salen de los 150 flyers de 2026.
+  // Se elige la primera área cuya expresión aparezca en el puesto; todas las «buenas» pasan la revisión del propio Carlos.
+  actividadesPorArea: [
+    { rx: "recepci|concierge|front|huesped|ama de llaves|camarist|botones|guest|hoteler|turism|reservaci|grupos y bodas|animaci|entretenim", malo: "Atención a huéspedes.", buenas: ["Atendí a 40 huéspedes al día en el check-in y check-out con Opera PMS", "Resolví las quejas de los huéspedes en recepción y las calificaciones del turno subieron en las encuestas", "Registré 25 reservaciones al día por teléfono y correo sin errores de tarifa", "Coordiné con ama de llaves la entrega de 60 habitaciones al día antes de las 15:00", "Recomendé tours y restaurantes a 30 huéspedes por semana desde el módulo de concierge", "Supervisé la limpieza de 18 habitaciones por turno con la lista de revisión del hotel"] },
+    { rx: "cocin|chef|pasteler|panader|steward|alimentos y bebidas|mesero|bartender|barista|hostess|restaurant|gastronom|sushi|parrill", malo: "Ayudante de cocina.", buenas: ["Preparé la mise en place para 150 cubiertos por turno en el restaurante del hotel", "Elaboré 80 piezas de pan dulce al día siguiendo las recetas estándar", "Controlé las temperaturas de las cámaras de refrigeración 2 veces por turno", "Atendí 12 mesas por turno y vendí el postre del día a la mitad de los comensales", "Costeé 15 recetas del menú en Excel y el chef ajustó los precios con esos datos", "Llevé el inventario semanal de abarrotes y bajó la merma del almacén de cocina"] },
+    { rx: "contab|contad|auditor|ingresos|cuentas por|tesorer|factur|nomin|fiscal|impuesto|finanz|administra|compras|asistente", malo: "Apoyo en contabilidad.", buenas: ["Emití 200 facturas electrónicas al mes en CONTPAQi sin cancelaciones por error", "Concilié las 3 cuentas bancarias de la empresa cada semana en Excel", "Capturé las pólizas de egresos del mes y las entregué antes del cierre contable", "Calculé la nómina quincenal de 45 colaboradores con el sistema de la empresa", "Registré las compras de 20 proveedores y di seguimiento a sus pagos", "Archivé y digitalicé 500 expedientes de clientes en Google Drive"] },
+    { rx: "recursos humanos|capital humano|reclut|capacitaci|nomina|talento|personal", malo: "Encargado de reclutamiento.", buenas: ["Publiqué 15 vacantes en bolsas de trabajo y filtré 120 currículums en un mes", "Agendé y apliqué 40 entrevistas iniciales para puestos operativos", "Organicé 6 cursos de inducción para 80 colaboradores de nuevo ingreso", "Integré los expedientes de 50 colaboradores y quedaron completos para la auditoría", "Apliqué la encuesta de clima laboral a 120 colaboradores y presenté los resultados en Excel", "Di seguimiento a las altas y bajas del IMSS de 30 colaboradores al mes"] },
+    { rx: "naval|marin|embarcaci|lancha|yate|motor fuera de borda", malo: "Mantenimiento de lanchas.", buenas: ["Realicé el servicio preventivo de 6 motores fuera de borda por semana en el taller de la marina", "Cambié impulsores y filtros de combustible a 12 embarcaciones antes de la temporada alta", "Revisé el sistema eléctrico de 4 lanchas al día antes de cada salida", "Lijé y pinté el casco de 3 embarcaciones durante la varada", "Llevé la bitácora de horas de uso de 10 motores marinos", "Reparé el sistema de achique de una lancha de 30 pies"] },
+    { rx: "sistemas|soporte|redes|software|program|desarroll|tecnolog|informatica|datos|web|it\\b", malo: "Soporte técnico.", buenas: ["Resolví 15 tickets de soporte al día para 80 usuarios de la oficina", "Configuré 25 equipos de cómputo nuevos con Windows y Office", "Instalé la red de 3 oficinas con 40 nodos y quedó funcionando sin caídas", "Desarrollé una página web en WordPress para un negocio local que recibe 200 visitas al mes", "Automaticé un reporte semanal en Excel con macros y bajó de 2 horas a 10 minutos", "Respaldé la información de 30 equipos cada semana en la nube"] },
+    { rx: "manten|tecnico|electric|electromec|mecatron|refrigeraci|aire acondicionado|plomer|alberca|instalaci|industrial|ingenier|soporte operativo", malo: "Mantenimiento en general.", buenas: ["Realicé el mantenimiento preventivo de 12 minisplits cada mes", "Reparé fallas eléctricas en 30 habitaciones del hotel", "Revisé el cloro y el pH de 3 albercas 2 veces al día", "Atendí 8 órdenes de trabajo al día con el sistema de mantenimiento del hotel", "Instalé el cableado de 2 tableros de distribución en baja tensión", "Cambié 40 luminarias por LED y bajó el consumo de energía del área"] },
+    { rx: "marketing|mercadotec|redes sociales|community|contenido|dise\u00f1|publicidad|comunicaci|social media|e-commerce", malo: "Encargado de redes sociales.", buenas: ["Gestioné 2 cuentas de Instagram con un calendario mensual en Canva", "Diseñé 20 publicaciones al mes y los seguidores crecieron 15 % en 3 meses", "Edité 8 videos cortos al mes en CapCut para TikTok e Instagram", "Medí los resultados de las campañas con Meta Business Suite y presenté un reporte mensual", "Redacté los textos de 4 correos de promoción al mes en Mailchimp", "Tomé y edité las fotos de 60 productos para la tienda en línea"] },
+    { rx: "ventas|vendedor|ejecutiv|asesor|cajer|call center|telefon|teleselling|atencion a cliente|atencion al cliente|postventa|comercial", malo: "Ventas.", buenas: ["Atendí a 30 clientes al día en tienda y cerré 5 ventas diarias en promedio", "Cumplí la meta mensual de ventas durante 6 meses seguidos", "Hice el corte de caja diario sin faltantes durante todo el periodo", "Di seguimiento por WhatsApp a 40 prospectos al mes y 10 se volvieron clientes", "Atendí 50 llamadas al día de clientes y resolví sus dudas en la primera llamada", "Registré las ventas del día en el sistema de punto de venta"] },
+    { rx: "docen|profesor|maestr|instructor|tutor|capacitador|asesor academico", malo: "Profesor.", buenas: ["Impartí 3 materias de contabilidad a 2 grupos de 30 alumnos por cuatrimestre", "Diseñé las planeaciones y los exámenes de 4 materias con base en el programa oficial", "Asesoré a 12 alumnos en sus proyectos de estadía y todos terminaron a tiempo", "Preparé 15 prácticas de taller con material de la universidad", "Llevé el registro de calificaciones de 60 alumnos en la plataforma escolar", "Organicé una feria de proyectos con 20 equipos de alumnos"] },
+    { rx: "almac|logistic|bodega|inventari|repart|chofer|diligenc|distribuci|embarques|compras", malo: "Almacenista.", buenas: ["Recibí y acomodé la mercancía de 15 proveedores por semana en el almacén", "Llevé el inventario mensual de 300 productos sin diferencias contra el sistema", "Surtí 40 pedidos al día para las tiendas de la zona", "Entregué paquetería y documentos en 10 puntos de la ciudad cada día", "Registré entradas y salidas del almacén en Excel", "Organicé el almacén por familias de productos y se surtía más rápido"] },
+    { rx: "spa|terapeut|masaj|cosmet|estetic|bienestar|fisioterap|terapia", malo: "Terapeuta de spa.", buenas: ["Realicé 6 masajes relajantes al día a huéspedes del spa del hotel", "Apliqué faciales con la línea de productos de la marca a 20 clientas por semana", "Vendí productos de la línea del spa a la cuarta parte de mis clientes", "Preparé las cabinas y el material antes de cada servicio según el protocolo de higiene", "Di sesiones de rehabilitación a 8 pacientes al día con el plan del fisioterapeuta", "Registré la historia clínica de 30 pacientes en el sistema de la clínica"] }
+  ],
   blandasPorCarrera: [
     ["turis", {
       "Comunicación": "En mi estadía en recepción expliqué el plan todo incluido a 30 huéspedes al día y las dudas en el lobby bajaron a la mitad.",
@@ -127,6 +143,20 @@ const CV_CONFIG = {
       "Creatividad": "En el concurso de cocina regional creé un postre con ingredientes mayas que obtuvo el segundo lugar.",
       "Iniciativa": "En mi estadía propuse etiquetar los insumos con fecha de caducidad y la merma del almacén bajó en el mes.",
       "Tolerancia a la presión": "En hora pico de mi estadía saqué 30 comandas en una hora desde la plancha sin errores en los pedidos."
+    }],
+    ["naval", {
+      "Comunicación": "En mi estadía en la marina redacté los reportes de servicio de 6 motores fuera de borda y el jefe de taller los aprobó sin correcciones.",
+      "Trabajo en equipo": "En la práctica de varada me encargué de lijar y pintar la mitad del casco de una embarcación de 30 pies junto con 4 compañeros y la entregamos en un día.",
+      "Liderazgo": "En el proyecto integrador coordiné a 3 compañeros para reparar el sistema de achique de una lancha y lo entregamos funcionando en la fecha acordada.",
+      "Resolución de problemas": "En mi estadía un motor marino perdía potencia; revisé el sistema de combustible, encontré un filtro tapado, lo cambié y la lancha salió a tiempo a su recorrido.",
+      "Servicio al cliente": "En mi estadía atendí a 5 dueños de embarcaciones por semana, les expliqué el servicio que necesitaba su motor y todos aceptaron el presupuesto.",
+      "Organización y manejo del tiempo": "En mi estadía organicé el calendario de mantenimiento preventivo de 12 embarcaciones y ninguna salió tarde por falta de servicio.",
+      "Adaptabilidad": "En mi estadía cubrí el taller de motores y el área de electricidad marina según la necesidad del día y cumplí con los servicios de las 2 áreas.",
+      "Negociación": "En mi estadía comparé precios de refacciones con 3 proveedores y conseguí un 10 % de descuento en impulsores para el taller.",
+      "Pensamiento crítico": "En mi estadía analicé 50 reportes de fallas de motores marinos, encontré las 3 más repetidas y propuse un cambio en el servicio que las redujo un 20 %.",
+      "Creatividad": "En el taller de la UT diseñé un soporte con material de desecho para sostener motores fuera de borda; lo usan 20 compañeros en las prácticas desde entonces.",
+      "Iniciativa": "En mi estadía hice por mi cuenta una lista de revisión antes de cada salida y el jefe de taller la adoptó para las 12 embarcaciones.",
+      "Tolerancia a la presión": "En temporada alta reparé el sistema de enfriamiento de una lancha 2 horas antes de un tour con 20 turistas y salió a tiempo."
     }],
     ["mantenimiento", {
       "Comunicación": "En mi estadía redacté los reportes de servicio de 15 equipos de aire acondicionado y el supervisor los aprobó sin correcciones.",
@@ -856,7 +886,8 @@ function coachLinea(linea, ctx = {}) {
   if (p1 && !/^yo$/i.test(p)) { const v = ctx.actual ? aPresente(p1) : (ctx.actual === false && PRESENTE[norm(p1)] ? PRESENTE[norm(p1)] : p1); out.push({ clave: "tercera", msg: `«${p}» suena a que lo hizo otra persona. En tu CV habla de ti, en primera persona: «${v}».`, fix: { label: `Cambiar a «${v}…»`, nuevo: v + t.slice(p.length) } }); }
   else if (/^yo$/i.test(p)) out.push({ clave: "debiles", msg: "No hace falta «Yo»: empieza directo con el verbo.", fix: { label: "Quitar «Yo»", nuevo: (k => ORTO_VERBOS[k] ? ORTO_VERBOS[k] + resto.slice(primera(resto).length) : cap(resto))(norm(primera(resto))) } });
   else if (DEBILES.some(d => n.startsWith(norm(d)))) out.push({ clave: "debiles", msg: "«Responsable de» o «Apoyo en» describen el puesto, no lo que lograste. Empieza con una acción:", verbos: true });
-  else if (NOMINAL[np]) { const [v0, prep] = NOMINAL[np], v = ctx.actual ? aPresente(v0) : v0; const nuevo = conResto(v, prep); out.push({ clave: "nominal", msg: "Empieza con un verbo en primera persona: dice lo que hiciste tú.", fix: { label: `Cambiar a «${nuevo.split(" ").slice(0, 4).join(" ")}…»`, nuevo } }); }
+  // En un trabajo actual «Diseño 20 publicaciones» es el verbo «diseño» (no el sustantivo): solo es sustantivo si sigue «de» («Diseño de…»)
+  else if (NOMINAL[np] && !(ctx.actual && norm(aPresente(NOMINAL[np][0])) === np && !/^(de|del)\b/i.test(resto))) { const [v0, prep] = NOMINAL[np], v = ctx.actual ? aPresente(v0) : v0; const nuevo = conResto(v, prep); out.push({ clave: "nominal", msg: "Empieza con un verbo en primera persona: dice lo que hiciste tú.", fix: { label: `Cambiar a «${nuevo.split(" ").slice(0, 4).join(" ")}…»`, nuevo } }); }
   else if (conjugar(p) && words(t).length > 1) { const v = ctx.actual ? aPresente(conjugar(p)) : conjugar(p); const nuevo = (v + " " + resto).trim(); out.push({ clave: "infinitivo", msg: `«${p}» suena a lista de funciones. Mejor en primera persona: «${v}».`, fix: { label: `Cambiar a «${v}…»`, nuevo } }); }
   else if (PRESENTE[np] && ctx.actual === false) { const v = PRESENTE[np]; out.push({ clave: "tiempo", msg: `Esta experiencia ya terminó: usa pasado, «${v}» en lugar de «${p}».`, fix: { label: `Cambiar a «${v}…»`, nuevo: (v + " " + resto).trim() } }); }
   else if (ORTO_VERBOS[np] && p !== ORTO_VERBOS[np]) out.push({ clave: "ortografia", msg: `Falta el acento: «${ORTO_VERBOS[np]}».`, fix: { label: `Corregir a «${ORTO_VERBOS[np]}»`, nuevo: ORTO_VERBOS[np] + t.slice(p.length) } });
@@ -1392,16 +1423,32 @@ function importarCV(m, carreras = []) {
    modo crear: respuestas { req: "si"|"poco"|"no" }; modo PDF: busca en el texto */
 /* Tipo de requisito: formación (carrera), experiencia (años o puesto previo), condición (disponibilidad, residencia, licencia…) o habilidad */
 /* Características personales que no son requisitos de un CV (y no deben preguntarse): sexo, edad, estado civil, apariencia */
-const PERSONAL_RX = /^(sexo|genero|edad|estado civil)\b|\b(sexo (masculino|femenino|indistinto|indiferente)|\d{2} (a|-) \d{2} anos( de edad)?|anos de edad|edad (de|entre|minima|maxima)|soltero|casad[oa]|sin hijos|complexion|estatura|buena presentacion|excelente presentacion|apariencia)\b/;
+const PERSONAL_RX = /^(sexo|genero|edad|estado civil)\b|\b(sexo (masculino|femenino|indistinto|indiferente)|\d{2} (a|-) \d{2} anos( de edad)?|anos de edad|edad (de|entre|minima|maxima)|soltero|casad[oa]|sin hijos|complexion|estatura|buena presentacion|excelente presentacion|apariencia|presentacion impecable|reclutamiento (femenino|masculino)|solo (hombres|mujeres))\b/;
 /* Líneas del anuncio que no son requisitos (lema, prestaciones, contacto, instrucciones): no se preguntan ni cuentan */
-const RUIDO_RX = /^(buscamos|se busca|solicitamos|estamos contratando|unete|te estamos buscando|prestaciones|ofrecemos|beneficios|sueldo|salario|bonos?|vacante|requisitos|calendario|envio de|recepcion de documentos|informes|contacto|interesados)\b|@|https?:|www\.|\d{3}[\s.-]?\d{3}[\s.-]?\d{4}|\(\d{2,3}\)\s*\d{4}/;
+const RUIDO_RX = /^(\$|\d+ ?% (de )?(fondo|vales)|propinas?\b|permiso con goce|\d+ dias de (anticipo|aguinaldo|vacaciones)|te esperamos|postulate|eres el talento|telefono\b|se ofrece|ingreso (bruto|neto)|buscamos|se busca|solicitamos|estamos contratando|unete|whatsapp|(envia|enviar|manda|mandar|envianos) (tu |el |su )?(cv|curriculum|solicitud)|aguinaldo|prima vacacional|vacaciones|pago por hora|fondo de ahorro|vales de despensa|(servicio de )?comedor\b|te estamos buscando|prestaciones|ofrecemos|beneficios|sueldo|salario|bonos?|vacante|requisitos|calendario|envio de|recepcion de documentos|informes|contacto|interesados)\b|@|https?:|www\.|\d{3}[\s.-]?\d{3}[\s.-]?\d{4}|\(\d{2,3}\)\s*\d{4}/;
 const noEsReq = r => ["personal", "ignorar"].includes(tipoReq(r));
 function tipoReq(r) {
-  const n = norm(limpiaReq(r));
+  // «¡Únete…», «°Sueldo…»: los signos del inicio no cuentan; «Escolaridad: Ingeniero Mecánico» → formación
+  const n0 = norm(limpiaReq(r)).replace(/^[^a-z0-9]+/, ""), esc = /^(escolaridad|nivel de estudios|nivel academico|grado academico)( minim[oa])?\s*:?\s*/.test(n0) && !/^(escolaridad|nivel de estudios)( y formacion)?\s*$/.test(n0);
+  const n = esc ? n0.replace(/^(escolaridad|nivel de estudios|nivel academico|grado academico)( minim[oa])?\s*:?\s*/, "") : n0;
+  if (esc && /[a-z]{3}/.test(n) && !PERSONAL_RX.test(n)) return "formacion";
+  // Sueldos y listas de prestaciones («$12,000 mensuales», «Fondo de ahorro / Vales / Utilidades»): no son requisitos
+  const crudo = norm(String(r || "")).trim();
+  if (/^\$|\(\d{3}\)\s*\d{3}\s*\d{4}|(detalles del|atractivo|excelente) (sueldo|salario)|apoyo economico|informacion por whatsapp|\d+ dias de utilidades/.test(crudo)
+    || (crudo.match(/fondo de ahorro|vales|prestaciones|utilidades|propinas|uniformes|transporte|seguro de vida|gastos medicos/g) || []).length >= 2) return "ignorar";
+  // limpiaReq quita «Lic.» e «Ing.» del inicio; se revisan en el texto original
+  if (/^(lic|ing)\.?\s+(en\s+)?[a-z]{4}/.test(norm(String(r || "")).replace(/^[^a-z0-9]+/, "")) && !RUIDO_RX.test(n)) return "formacion";
   if (PERSONAL_RX.test(n)) return "personal";
-  if (RUIDO_RX.test(n) || !/[a-z]{3}/.test(n) || /^(indispensable|deseable|obligatorio)$/.test(n)) return "ignorar";
-  if (/^(licenciatura|ingenieria|carrera|tsu\b|tecnico (en|superior)|bachillerato|preparatoria|secundaria|maestria|titulo|estudiante|egresad|recien egresad)/.test(n) || /^(\w+ )?(concluid[ao]|trunc[ao]) en /.test(n)) return "formacion";
-  if (/experiencia (minima|minimo|comprobable|previa|de \d|en el puesto)|\d+ (a \d+ )?(anos?|meses) de experiencia|experiencia (laboral )?(de |minima de )?\d+ (a \d+ )?(anos?|meses)/.test(n) || /^\d+ (a \d+ )?(anos?|meses)\b/.test(n)) return "experiencia";
+  if (RUIDO_RX.test(n) || RUIDO_RX.test(crudo) || !/[a-z]{3}/.test(n) || /^(indispensable|deseable|obligatorio)$/.test(n)) return "ignorar";
+  if (/^ser (estudiante|egresad)/.test(n)) return "formacion";
+  if (/^(minimo|al menos) (\d+|un|una|dos|tres|seis) (anos?|meses)\b/.test(n)) return "experiencia";
+  if (/(transporte|auto|automovil|vehiculo|coche|moto|motocicleta) propi[oa]/.test(n)) return "condicion";
+  if (/^(licenciatura|ingenieria|carrera|tsu\b|tecnico (en|superior)|bachillerato|preparatoria|secundaria|maestria|titulo|estudiante|egresad|recien egresad)/.test(n) || /^(\w+ )?(concluid[ao]|trunc[ao]) en /.test(n)
+    // «Lic. en Turismo», «Ing. Mecatrónica», «Ingeniero(a) en Mecatrónica», «Grado de Maestría», «Estudios mínimo preparatoria», «Formación en cosmetología», «Bachelor's degree»
+    || /^(lic\b|licenciad[oa]s? en|ing\b|ingenier[oa]s?( ?\(a\)| ?\/ ?a)? en|grado de (licenciatura|maestria|ingenieria|tecnico)|maestria|posgrado|estudios (minimos?|de|en|profesionales|universitarios|tecnicos)|pasante|profesionista|bachelor|degree|formacion (academica|profesional|en (?!el |la |los |las |servicio))|nivel (licenciatura|tecnico|superior|medio superior))/.test(n)) return "formacion";
+  if (/experiencia (minima|minimo|comprobable|previa|de \d|en el puesto)|\d+ (a \d+ )?(anos?|meses) de experiencia|experiencia (laboral )?(de |minima de )?\d+ (a \d+ )?(anos?|meses)/.test(n) || /^\d+ (a \d+ )?(anos?|meses)\b/.test(n)
+    // «Experiencia: 1 año como…», «Experiencia laboral: mínima de dos años…», «Experiencia deseable de 1 año en…»
+    || /^experiencia( laboral| profesional| previa| deseable)?\s*:?\s*(minima|minimo|comprobable)?\s*(de )?(\d+|un|una|dos|tres|cuatro|cinco|seis) (a (\d+|dos|tres|cuatro|cinco) )?(anos?|meses)\b/.test(n)) return "experiencia";
   if (/disponib|\brolar|turnos?\b|horario|radicar|residir|vivir en|viajar|licencia|vehiculo|camioneta|motocicleta|automovil|manejo de auto|mayor de edad|transmision estandar|pasaporte|visa\b|tarjeta de salud|cartilla|documentacion|documentos|papeleria|constancias?|cv (o solicitud )?impres|solicitud (elaborada|impresa)|presentarse con|residencia|jornada|lunes a (viernes|sabado|domingo)|fines de semana/.test(n)) return "condicion";
   return "habilidad";
 }
@@ -1548,9 +1595,13 @@ const CARRERA_EQ = [[/contab|contadur|contador/, /contadur|contab/], [/turism|tu
   [/gastronom|artes culinarias|cocina/, /gastronom|artes culinarias/], [/administracion|administrador/, /administracion/],
   [/mantenimiento|electromecanic|mecatronic/, /mantenimiento/], [/negocios|comercio/, /negocios/]];
 /* Nivel de idioma en una escala de 1 (A1) a 6 (C2); 7 = nativo */
-const NIVEL_TXT = [[/nativ|lengua materna/, 7], [/intermedio[- ]avanzado|intermedio alto|upper/, 4], [/\bc2\b|bilingue|dominio total/, 6], [/\bc1\b|avanzad|fluid|fluent|advanced/, 5], [/\bb2\b|intermedio[- ]avanzado|intermedio alto|upper/, 4],
+const NIVEL_TXT = [[/nativ|lengua materna/, 7], [/intermedio[- ]avanzado|intermedio alto|upper/, 4], [/intermedio[- ]bajo|pre[- ]?intermedi/, 2],
+  [/conversational|buen nivel|buen manejo|buen dominio/, 3], [/proficien/, 5], [/\bde servicio\b|para (atender|atencion a) (huespedes|clientes)/, 2], [/\bc2\b|bilingue|dominio total/, 6], [/\bc1\b|avanzad|fluid|fluent|advanced/, 5], [/\bb2\b|intermedio[- ]avanzado|intermedio alto|upper/, 4],
   [/\bb1\b|intermedi|conversacional|intermediate/, 3], [/\ba2\b|basico[- ]intermedio/, 2], [/\ba1\b|basic|elemental|principiante/, 1]];
 const nivelDe = t => {
+  // «Inglés intermedio* / Inglés avanzado**»: cada nivel es para una plaza distinta; cuenta el más bajo
+  const partes = String(t || "").split(/\s*[\/;]\s*|\s+-\s+(?=ingl|nivel)/).filter(x => /[a-z]{3}/i.test(x));
+  if (partes.length > 1 && /\*/.test(t)) { const vs = partes.map(nivelDe).filter(Boolean); if (vs.length > 1) return Math.min(...vs); }
   const n = norm(t); for (const [rx, v] of NIVEL_TXT) if (rx.test(n)) return v;
   const toefl = (n.match(/toefl\D{0,10}(\d{3})/) || [])[1]; if (toefl) return +toefl >= 627 ? 6 : +toefl >= 543 ? 5 : +toefl >= 460 ? 3 : 2;
   const toeic = (n.match(/toeic\D{0,10}(\d{3})/) || [])[1]; if (toeic) return +toeic >= 945 ? 6 : +toeic >= 785 ? 5 : +toeic >= 550 ? 4 : +toeic >= 400 ? 3 : 2;
@@ -1684,7 +1735,10 @@ function claveDe(r) {
   const dentro = [...q.matchAll(/\(([^)]*)\)/g)].map(m => m[1]).join(", ");
   q = q.replace(/\([^)]*\)?/g, " ").replace(/\s+/g, " ").trim();
   const id = idiomaReq(r), out = [];
-  const nuevo = x => { x = x.replace(/[.;:]+$/, "").trim(); if (x && !out.some(y => norm(y) === norm(x) || norm(y).includes(norm(x)))) out.push(x); };
+  const nuevo = x => { x = x.replace(/[.;:]+$/, "").replace(/^(o|u|y|e|de|del|en|con|para|la|el|los|las)\s+/i, "").trim();
+    // Una sola palabra genérica que quedó al partir («en orden» → «orden») no es palabra clave
+    if (words(x).length === 1 && /^(orden|dia|dias|tiempo|forma|control|lectura|manejo|gestion|revision|analisis|uso|apoyo|elaboracion|seguimiento|atencion)$/.test(norm(x))) return;
+    if (x && !out.some(y => norm(y) === norm(x) || norm(y).includes(norm(x)))) out.push(x); };
   if (id) { const nv = (norm(q).match(/(basico|intermedio[- ]avanzado|intermedio|avanzado)/) || [])[1]; nuevo(id.toLowerCase() + (nv ? " " + nv.replace("basico", "básico") : "")); }
   const GENERICA = /^(control|lectura|manejo|gestion|revision|analisis|uso|apoyo|elaboracion|seguimiento|atencion|preventivo|correctivo|basico|tecnico|general|otros?|etc|afines?)$/;
   const trozos = q.split(/\s*,\s*|\s+[-–—•·|]\s+|\s+y\s+/).map(x => x.replace(NIVEL_CLAVE, "").trim()).filter(Boolean);
@@ -1698,6 +1752,8 @@ function claveDe(r) {
   });
   if (dentro && !/^(indispensable|deseable|obligatori[oa]|no indispensable)$/i.test(dentro.trim())) dentro.split(/\s*,\s*|\s+y\s+|\s+o\s+/).map(x => x.replace(/^(etc\.?|entre otros)$/i, "").trim()).filter(x => x && words(x) <= 4 && !/^\d/.test(x)).forEach(nuevo);
   herramientasEn(q + " " + dentro).forEach(h => { if (!id || norm(h) !== norm(id)) nuevo(h); });
+  // «Experiencia administrativa» → «administrativa» sola no dice nada: va la frase completa
+  if (out.length === 1 && words(out[0]).length === 1 && /(iv[oa]|al|ic[oa]|ari[oa])$/.test(norm(out[0])) && /^experiencia\b/.test(norm(limpiaReq(r)))) out[0] = limpiaReq(r).replace(/[.;]+$/, "");
   return out.filter(x => !/^(buscamos|se busca|unete|prestaciones)\b/i.test(norm(x)));
 }
 function clavesVacante(v) {

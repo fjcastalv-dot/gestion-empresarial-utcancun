@@ -283,6 +283,41 @@ caso("flujo-agil", "«exel» se corrige a «Excel»", R.corregirAcentos("Curso d
   const c = LV3.aCampos(LV3.leerVacantes(EJ)[0]);
   caso("de-entrada", "el ejemplo de la habilidad se lee completo", [c.puesto, c.deEntrada, c.obligatorios.length, c.deseables.length, c.ofrecemos.length, c.palabrasClave.length], ["Cajero", true, 2, 1, 2, 3]); }
 
+/* ---------- 21. Los 150 flyers de 2026 pasados por Carlos (22-12-2026): tipo de requisito y palabras clave ---------- */
+[["Lic. en Turismo, Administración, Negocios Internacionales.", "formacion"], ["Ing. Mecatrónica", "formacion"], ["Ingeniero(a) en Mecatrónica", "formacion"],
+ ["Escolaridad: Ingeniero Mecánico, Mecánico Eléctrico.", "formacion"], ["Escolaridad mínima: preparatoria", "formacion"], ["Escolaridad mínima: PASANTE.", "formacion"],
+ ["Estudios mínimo preparatoria", "formacion"], ["Grado de Maestría en Impuestos, Finanzas, o afín.", "formacion"], ["Formación en cosmetología o área a fin", "formacion"],
+ ["Bachelor's degree in one of the following fields:", "formacion"], ["Ser estudiante de mercadotecnia o afin", "formacion"],
+ ["Experiencia: 1 año como auxiliar contable / Contadores", "experiencia"], ["Experiencia laboral: Mínima de dos años en el campo profesional específico.", "experiencia"],
+ ["Experiencia deseable de 1 año en operación de PTAR", "experiencia"], ["Mínimo 1 año en el mismo puesto.", "experiencia"],
+ ["Que tenga medio de transporte propio.", "condicion"], ["Presentación impecable", "personal"], ["Reclutamiento Femenino", "personal"],
+ ["¡ÚNETE A NUESTRO EQUIPO!", "ignorar"], ["ENVIAR CV ACTUALIZADO AL WHATSAPP", "ignorar"], ["Aguinaldo", "ignorar"], ["Vacaciones y Prima vacacional", "ignorar"],
+ ["°SUELDO BASE: 14,000", "ignorar"], ["$16,000 a $18,000 mensual + Prestaciones de ley", "ignorar"], ["13% Fondo de Ahorro", "ignorar"],
+ ["90 días de Utilidades / Fondo de Ahorro / Plan de Desarrollo / Vales de Despensa", "ignorar"], ["Los detalles del sueldo se proporcionarán durante la entrevista.", "ignorar"],
+ ["(998) 193 2020 Ext.2212", "ignorar"], ["Calcular sueldo, percepciones, deducciones", "habilidad"], ["Cocinero B (comedor de colaboradores)", "habilidad"]]
+  .forEach(([r, t]) => caso("flyers-2026", `tipo de «${r}» = ${t}`, R.tipoReq(r), t));
+caso("flyers-2026", "«…y en orden» no deja «orden» como palabra clave", R.claveDe("Archivo de pólizas cheque de forma diaria y mantener el archivo al día y en orden").some(k => /^(en )?orden$/i.test(k)), false);
+caso("flyers-2026", "«o certificaciones» queda sin la «o»", R.claveDe("Cursos de capacitación, diplomados, o certificaciones").some(k => /^o /.test(k)), false);
+caso("flyers-2026", "«Experiencia administrativa» conserva la frase", R.claveDe("Experiencia administrativa"), ["Experiencia administrativa"]);
+
+/* ---------- 22. Niveles de inglés como los escriben las empresas (22-12-2026) ---------- */
+[["Inglés de Servicio", 2], ["Buen nivel de inglés", 3], ["Conversational English proficiency.", 3], ["Fluent English", 5], ["Inglés intermedio bajo", 2],
+ ["Pre-intermediate English", 2], ["MANEJO DE INGLES AL 60% ESCRITO Y HABLADO", 3], ["Inglés avanzado (80% - 100%).", 5], ["Inglés Intermedio-Avanzado", 4],
+ ["Inglés Intermedio* / Inglés Avanzado**", 3], ["Inglés técnico básico", 1], ["Nivel de inglés intermedio (conversacional)", 3], ["Inglés B2", 4], ["English proficiency", 5]]
+  .forEach(([t, n]) => caso("ingles-empresas", `nivel de «${t}» = ${n}`, R.nivelDe(t), n));
+caso("ingles-empresas", "CV con inglés intermedio cubre «Inglés de Servicio»", R.cubreReq("Idiomas\nInglés intermedio", "Inglés de Servicio"), 1);
+caso("ingles-empresas", "CV con inglés básico cubre a medias «Buen nivel de inglés»", R.cubreReq("Idiomas\nInglés básico", "Buen nivel de inglés"), .5);
+
+/* ---------- 23. Ejemplos de actividades por área del puesto (22-12-2026) ---------- */
+{ const area = t => (R.CV_CONFIG.actividadesPorArea.find(a => new RegExp(a.rx).test(R.norm(t))) || {}).malo || "";
+  [["Recepcionista", "Atención a huéspedes."], ["Auxiliar contable", "Apoyo en contabilidad."], ["Técnico en mantenimiento naval", "Mantenimiento de lanchas."],
+   ["Community manager", "Encargado de redes sociales."], ["Cocinero A", "Ayudante de cocina."], ["Auxiliar de Recursos Humanos", "Encargado de reclutamiento."],
+   ["Técnico de aire acondicionado", "Mantenimiento en general."], ["Soporte técnico de TI", "Soporte técnico."], ["Cajero", "Ventas."], ["Docente de asignatura", "Profesor."],
+   ["Almacenista", "Almacenista."], ["Terapeuta de spa", "Terapeuta de spa."]].forEach(([p, m]) => caso("actividades-area", `«${p}» → ${m}`, area(p), m));
+  // En presente (trabajo actual) también deben pasar la revisión
+  R.CV_CONFIG.actividadesPorArea.forEach(a => a.buenas.slice(0, 2).forEach(t => { const [v, ...r] = t.split(" "), pr = [R.aPresente(v) || v, ...r].join(" ");
+    caso("actividades-area", `en presente: «${R.recorta(pr, 50)}»`, [...R.coachLinea(pr, { actual: true }).filter(x => !x.opcional).map(x => x.clave), ...R.acentos(pr).map(x => x.mal)], []); })); }
+
 /* ---------- Resumen ---------- */
 fallas.forEach(f => console.log(f));
 console.log(`\n${mal ? "❌" : "✅"} ${ok} de ${ok + mal} pruebas pasaron${mal ? `; ${mal} fallaron` : ""}.`);

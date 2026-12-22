@@ -132,6 +132,19 @@ Se pasó el corrector de Carlos por 32 CV reales de egresados (autorizados por J
 - Bancos: 20 renglones nuevos en «no-tocar» y 10 errores reales de estudiantes en «errores-estudiantes».
 - De 152 avisos del corrector sobre ese material se pasó a 120; los restantes son faltas reales, nombres propios o inglés de flyers.
 
+## Conocimiento de Carlos con los 150 flyers de 2026 (22-12-2026) — pasos 4, 2, 3 y 6
+- Paso 4 · Se pasaron las 3,357 líneas de los 150 flyers por el clasificador de requisitos y el extractor de palabras clave.
+  - Ahora reconoce como formación: «Lic. en…», «Ing. …», «Escolaridad: …», «Grado de Maestría…», «Estudios mínimo preparatoria», «Formación en…», «Bachelor's degree», «Ser estudiante de…».
+  - Como experiencia: «Experiencia: 1 año como…», «mínima de dos años», «Mínimo 1 año en el mismo puesto».
+  - Como condición: «transporte propio». Como dato personal (no se pregunta ni se pone): «Presentación impecable», «Reclutamiento femenino».
+  - Se ignoran sueldos, listas de prestaciones, WhatsApp, «Únete…», «Aguinaldo», teléfonos con lada entre paréntesis. «Calcular sueldo, percepciones…» sigue siendo habilidad.
+  - Palabras clave: sin «o»/«y» al inicio, sin palabras sueltas como «orden», y «Experiencia administrativa» conserva la frase.
+- Paso 2 · Ejemplos de actividades por área del puesto (12 áreas, 72 actividades): hotel, cocina, contabilidad, RH, naval, mantenimiento, TI, marketing, ventas, docencia, almacén y spa. Carlos elige el área por el puesto (o la carrera) y los muestra en pasado o en presente si es el trabajo actual. Todas pasan su propia revisión.
+- Paso 3 · Los ejemplos de habilidades blandas por carrera ya cubrían 8 carreras; se agregó Mantenimiento Naval (12 ejemplos). Se eligen por carrera, no por giro de la vacante, para no agregar lógica nueva.
+- Paso 6 · Niveles de inglés como los escriben las empresas: «de servicio», «buen nivel», «conversational», «proficiency», «intermedio bajo», «pre-intermediate». Si un renglón trae niveles por plaza («Intermedio* / Avanzado**») cuenta el más bajo.
+- Corrección: «Diseño 20 publicaciones» en un trabajo actual es verbo, no sustantivo.
+- Pruebas: 1326 reglas (antes 1157).
+
 ## Pendientes
 - Faltan los nombres oficiales de algunos TSU (Contaduría y TI) en `CV_CONFIG.tsu`: no se inventan; hay que tomarlos de la UT.
 - Carteles de vacantes (Outlook): cuando estén, sumar sus requisitos al banco de equivalencias.
