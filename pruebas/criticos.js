@@ -273,6 +273,35 @@ async function prueba(nombre, fn) {
     return { ok: /Para postularte solo te falta/.test(m) && /XAXX010101MQRXXX01/.test(m) && !/vacante te quieres postular/.test(m) && !(await p.locator("#cvCtl button", { hasText: "Ya revisé mi CV" }).count()), nota: (m.match(/Quitar[^.]*\./) || [""])[0].slice(0, 120) };
   });
 
+  // Simulación Kevin (22-12-2026): estudiante de Contaduría a una vacante para egresados que pide la licenciatura
+  const KEVIN = { ...JSON.parse(JSON.stringify(CV)), nombreCompleto: "Kevin Prueba Uc", situacion: "Estudiante", objetivo: "Auxiliar contable", carrera: "Licenciatura en Contaduría", programa: "Licenciatura en Contaduría",
+    nivel: "Licenciatura", egreso: { m: 8, y: 2099 }, tsuPrevio: { nombre: "Técnico Superior Universitario en Contaduría", anio: "2025" },
+    experiencias: [{ tipo: "estadia", puesto: "Auxiliar contable", empresa: "Despacho Ejemplo", ciudad: "Cancún, Q. Roo", ini: { m: 1, y: 2025 }, fin: { m: 4, y: 2025 }, actual: false,
+      acts: ["Registré facturas de proveedores en CONTPAQi", "Elaboré conciliaciones bancarias de 3 cuentas cada mes"], tools: ["CONTPAQi"] }],
+    skills: ["CONTPAQi", "Facturación electrónica (CFDI)", "Excel"], proyectos: [], blandas: [] };
+  await prueba("Estudiante de licenciatura en curso: el requisito «Licenciatura» cuenta a medias y avisa que el flyer es para egresados", async () => {
+    await estado(base({ modo: "vacante", vacId: "auxiliar-contable-e1diq", step: "f_extras", hist: ["menu", "b5_tools"], terminado: false, req: {}, cv: KEVIN }));
+    await abrir(); if (await paso() === "reanudar") await btn("Seguir"); await W(800); await sig();
+    const s = await paso(), m = await msgs();
+    return { ok: s === "req_auto" && /todavía estás cursando la carrera/.test(m) && /Ojo: el flyer dice que es para/.test(m) && !/Cumples con todo/.test(m) && !/ya demuestra:[^.]*Licenciatura/.test(m),
+      nota: (m.match(/🔎[^]*?(?=Continuar|$)/) || [""])[0].slice(0, 260) };
+  });
+  await prueba("Habilidades: lo que pide la vacante no incluye experiencia ni lo que ya agregó", async () => {
+    await estado(base({ modo: "vacante", vacId: "auxiliar-contable-e1diq", step: "b5_tools", hist: ["menu"], terminado: false, req: {}, cv: KEVIN }));
+    await abrir(); if (await paso() === "reanudar") await btn("Seguir"); await W(800);
+    const t = await p.$eval("#cvCtl", x => x.innerText);
+    return { ok: /Lo pide la vacante/.test(t) && !/Experiencia en despacho/i.test(t) && !/\+ ?facturación\b/i.test(t) && /Sistemas contables/.test(t) && !/dijiste que lo tienes/.test(t), nota: (t.match(/Lo pide la vacante[^\n]*\n[^]{0,120}/) || [""])[0].replace(/\s+/g, " ") };
+  });
+  await prueba("Proyecto: un aporte con resultado no pide «¿Y qué se logró?»", async () => {
+    await estado(base({ step: "f_proy:0", hist: ["menu"], terminado: false, cv: { ...KEVIN, proyectos: [{}] } }));
+    await abrir(); if (await paso() === "reanudar") await btn("Seguir"); await W(800);
+    await p.fill("#cvCtl [name=nombre]", "Contabilidad de una cafetería escolar");
+    await p.fill("#cvCtl [name=desc]", "Llevamos la contabilidad de un negocio real durante un cuatrimestre");
+    await p.fill("#cvCtl [name=logro]", "Armé el estado de resultados y encontramos gastos duplicados por 4,000 pesos"); await sig();
+    const t = await p.$eval("#cvCtl", x => x.innerText).catch(() => ""), s = await paso();
+    return { ok: !/Y qué se logró/.test(t) && s !== "f_proy:0", nota: s };
+  });
+
   await b.close();
   let malas = 0;
   for (const [ok, n, nota, e] of res) { if (!ok) malas++; console.log(`${ok ? "✓" : "✗"} ${n}${nota ? "\n     " + nota : ""}${e ? "\n     errores JS: " + e : ""}`); }

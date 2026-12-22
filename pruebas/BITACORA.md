@@ -183,6 +183,17 @@ Se pasaron por «Revisar mi CV» 3 CV de egresados que sí consiguieron empleo y
   - «Autoestudio», «Enlace con…», «postural», «vitae», «min» y marcas de flyers.
   - Nuevo: «Integrate» → «Intégrate».
 
+## Simulación en vivo: Kevin, estudiante de Contaduría → Auxiliar contable (22-12-2026)
+Recorrido completo en Chrome con datos inventados (93 puntos). Correcciones aprobadas por Javier:
+- 🔴 La licenciatura **en curso** ya no cuenta como cumplida cuando la vacante la pide terminada: cuenta a medias, Carlos lo explica y, si el flyer es solo para egresados, lo avisa. Si la vacante acepta estudiantes o pasantes, cuenta completa.
+- 🔴 «Lo pide la vacante» en Habilidades ya no ofrece experiencia («Experiencia en despacho contable») ni repite lo que ya agregó; el título ya no dice «dijiste que lo tienes».
+- 🔴 Bug: `words(...)` se comparaba como número en 3 lugares (aviso «¿Y qué se logró?» con un logro que sí tenía resultado, calidad de proyectos y lectura de proyectos en PDF). Efecto: un CV real subió 5 puntos; los demás, igual.
+- 🟡 «…antes de entregar», «…al terminar» ya no se marcan como frase incompleta.
+- 🟡 Cada herramienta está en una sola categoría (CONTPAQi en Contabilidad; Power BI en Gestión y datos).
+- 🟢 TSU en Contaduría agregado a la lista (confirmado por Javier). Falta el de TI.
+- Se dejaron los ejemplos generales de actividades y proyectos (decisión de Javier: si un estudiante no tiene más, no debe frustrarse).
+- Pruebas: 14 unitarias y 3 recorridos críticos nuevos. Calificaciones esperadas que cambiaron, ambas por causas legítimas: p3 86→87 y p6 61→63 (sus proyectos ya reciben el puntaje completo por el bug de `words`), p9 79→80 (CONTPAQi ahora aparece bajo «Contabilidad y finanzas» y el CV contiene la palabra clave «Contabilidad»). p5 vacante falló una vez porque LibreOffice no convirtió el Word en el entorno de pruebas; repetido, pasa.
+
 ## Candado de postulación: ortografía y datos sensibles (22-12-2026) — decisión de Javier
 Dos casos de éxito contratados por la Bolsa de Trabajo (59 y 61 puntos) no habrían podido postularse con el candado de 70. Nuevo criterio:
 - 🔒 **Solo las faltas de ortografía bloquean «Postularme»**, y Carlos dice cuáles son («recepcion» → «recepción»), hasta 20.

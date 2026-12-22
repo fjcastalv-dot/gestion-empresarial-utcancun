@@ -23,10 +23,11 @@ const CV_CONFIG = {
     { nombre: "Ingeniería en Tecnología de la Información e Innovación Digital, Área Infraestructura de Redes Digitales", nivel: "Ingeniería" }
   ],
   // Nombres de TSU (fuente: Guía de inscripción a Licenciaturas e Ingenierías BIS ene-abr 2026, utcancun.edu.mx).
-  // [COMPLETAR] Agrega los TSU que falten (por ejemplo, Contaduría y Tecnologías de la Información) con su nombre oficial.
+  // TSU en Contaduría: confirmado por Bolsa de Trabajo (22-12-2026). [COMPLETAR] Falta el TSU de Tecnologías de la Información con su nombre oficial.
   tsu: [
     "Técnico Superior Universitario en Desarrollo de Negocios, Área Mercadotecnia",
     "Técnico Superior Universitario en Administración, Área Capital Humano",
+    "Técnico Superior Universitario en Contaduría",
     "Técnico Superior Universitario en Turismo, Área Hotelería",
     "Técnico Superior Universitario en Turismo, Área Desarrollo de Productos Alternativos",
     "Técnico Superior Universitario en Gastronomía",
@@ -42,10 +43,10 @@ const CV_CONFIG = {
     "Inteligencia artificial": ["ChatGPT", "Microsoft Copilot", "Gemini", "Claude", "Canva IA", "Meta AI", "Perplexity"],
     "Diseño y contenido": ["Canva", "Photoshop", "Illustrator", "CapCut", "Figma"],
     "Marketing digital": ["Meta Business Suite", "Google Analytics", "Google Ads", "Mailchimp", "TikTok"],
-    "Gestión y datos": ["Power BI", "SAP", "HubSpot", "Salesforce", "CONTPAQi"],
+    "Gestión y datos": ["Power BI", "SAP", "HubSpot", "Salesforce"],
     "Turismo y hotelería": ["Opera PMS", "Amadeus", "Sabre", "Booking Extranet"],
     "Mantenimiento e industria": ["AutoCAD", "SolidWorks", "PLC", "Neumática e hidráulica", "Instalaciones eléctricas", "SAP PM"],
-    "Contabilidad y finanzas": ["CONTPAQi", "Aspel", "Facturación electrónica (CFDI)", "Power BI"],
+    "Contabilidad y finanzas": ["CONTPAQi", "Aspel", "Facturación electrónica (CFDI)"],
     "Gastronomía": ["Costeo de recetas", "Control de inventarios", "Software de punto de venta"],
     "Tecnología": ["HTML y CSS", "JavaScript", "Python", "SQL", "Git y GitHub", "WordPress"]
   },
@@ -724,6 +725,8 @@ function incompleta(texto) {
   if (/m[aá]s$/i.test(t) && /\b\w+(amos|imos|aron|ieron|[eéií])\s+m[aá]s$/i.test(t)) return /[,;:\-–]$/.test(String(texto).trim());
   const prev = norm(t.split(/\s+/).slice(-2, -1)[0] || "");
   if (/^un[ao]s?$/.test(ult) && /^(cada|alguna?|ninguna?|otra?|uno|una)$/.test(prev)) return /[,;:\-–]$/.test(String(texto).trim());   // «cada una», «una por una»
+  // Cláusula de tiempo con infinitivo: el objeto se sobrentiende («…y revisé que cuadraran antes de entregar», «…al terminar»)
+  if (/(ar|er|ir)$/.test(ult) && /\b(antes de|despues de|luego de|al|hasta|sin parar de)$/.test(norm(t.split(/\s+/).slice(0, -1).join(" ")))) return /[,;:\-–]$/.test(String(texto).trim());
   if (INF_COMPLETO.includes(ult) && (/^(a|de|para|por|sin)$/.test(prev) || (/^(y|o|e|u)$/.test(prev) && /\b(para|a|de)\s+\w+(ar|er|ir)\b/i.test(norm(t))))) return /[,;:\-–]$/.test(String(texto).trim());
   return /[,;:\-–]$/.test(String(texto).trim()) || CORTE.includes(ult) || (!!conjugar(ult) && words(t).length >= 3 && !/^(ser|estar|ir)$/.test(ult) && !NO_INF.includes(ult));
 }
@@ -1182,7 +1185,7 @@ function evaluarCV(m) {
     let q = .3 + .45 * ls.filter(buena).length / ls.length + .25 * (ls.some(tieneDato) ? 1 : 0);
     if ([...ls, extra].some(l => informal(l).length)) q *= .5; return Math.min(1, q); };
   const qExp = exps.filter(x => (x.acts || []).length).reduce((a, x) => a + calidadDe(x.acts, x.titulo), 0);
-  const qPro = pros.reduce((a, p) => a + calidadDe(p.lineas, [p.nombre, p.desc].join(" ")) * (words(p.desc || "") >= 5 || (p.lineas || []).length >= 2 ? 1 : .8), 0);
+  const qPro = pros.reduce((a, p) => a + calidadDe(p.lineas, [p.nombre, p.desc].join(" ")) * (words(p.desc || "").length >= 5 || (p.lineas || []).length >= 2 ? 1 : .8), 0);
   const sustancia = (joven ? qExp * 13 + qPro * 9 : Math.min(22, qExp * 11 / .9) + qPro * 5) + nExpSola * 4;
   const faltaRedaccion = nExp >= (joven ? 1 : 2) && qExp < nExp * .9;
   add("Contenido", "experiencia", 22, sustancia,
@@ -1473,7 +1476,7 @@ function modeloDesdePDF(e) {
   const pros = []; let pr = null;
   for (const l of sec.proyectos || []) {
     if (vinetas.has(l)) { if (!pr) { pr = { nombre: "", lineas: [], desc: "" }; pros.push(pr); } pr.lineas.push(l); continue; }
-    if (!pr || ((pr.desc || pr.lineas.length) && words(l) <= 12 && !empiezaVerbo(l))) { pr = { nombre: l, lineas: [], desc: "" }; pros.push(pr); continue; }
+    if (!pr || ((pr.desc || pr.lineas.length) && words(l).length <= 12 && !empiezaVerbo(l))) { pr = { nombre: l, lineas: [], desc: "" }; pros.push(pr); continue; }
     if (!pr.desc && !pr.lineas.length && !empiezaVerbo(l)) pr.desc = l; else pr.lineas.push(l);
   }
   // Habilidades blandas: en su sección (con o sin ejemplo) o mencionadas en cualquier parte
@@ -1817,6 +1820,19 @@ function cubreOffice(n, r) {
   return k >= 2 ? 1 : k ? .5 : 0;
 }
 /* ¿Qué tanto cubre el CV un requisito? 1, .5, 0, o null si no se puede saber leyendo un CV */
+/* ¿La licenciatura, ingeniería o maestría del CV sigue en curso? («Egreso esperado: 08/2027», «2024 – actual», «cursando»)
+   Solo si TODOS sus renglones de grado superior están en curso; se mira el renglón y los 2 siguientes (sin pasar a otro grado). */
+const EN_CURSO_RX = /egreso esperado|en curso|cursando|actualmente|\bactual(idad)?\b|\bpresente\b|\bhoy\b/;
+function supEnCurso(texto) {
+  const ls = norm(texto).split("\n"), anio = new Date().getFullYear(), GRADO = /\b(licenciatur|ingenieri|maestri)/;
+  const idx = ls.map((l, i) => GRADO.test(l) && !/^(tecnico superior|tsu)\b/.test(l.trim()) ? i : -1).filter(i => i >= 0);
+  if (!idx.length) return false;
+  return idx.every(i => {
+    let bloque = ls[i];
+    for (let k = i + 1; k <= i + 2 && k < ls.length; k++) { if (GRADO.test(ls[k]) || /^(tecnico superior|tsu)\b/.test(ls[k].trim())) break; bloque += " " + ls[k]; }
+    return EN_CURSO_RX.test(bloque) || (bloque.match(/\b20\d\d\b/g) || []).some(y => +y > anio);
+  });
+}
 function cubreReq(texto, r, m = {}) {
   const tipo = tipoReq(r), n = norm(texto);
   if (["condicion", "personal", "ignorar"].includes(tipo)) return null;
@@ -1829,7 +1845,9 @@ function cubreReq(texto, r, m = {}) {
       .split(/,|\s+y\/o\s+|\s+o\s+|\/|\s+u\s+/).map(a => a.replace(/^(licenciatura|ingenieria|lic\.?|ing\.?)\s+(en\s+)?/, "").replace(/\b(a ?fin|afines)\b/g, "").trim()).filter(a => a.length > 2);
     // Si pide licenciatura, ingeniería o maestría y el CV solo tiene TSU de esa carrera, cuenta a medias (modelo UT: TSU primero)
     const superior = /^(licenciatura|ingenieria|maestria)$/.test(grado), tieneSup = /\b(licenciatur|licenciad|ingenieri|ingenier[oa]\b|maestri|lic\.|ing\.)/.test(n);
-    const nivel = v => superior && !tieneSup ? Math.min(v, .5) : v;
+    // Si la pide y la del CV sigue en curso, también cuenta a medias, salvo que la vacante acepte estudiantes o pasantes
+    const aceptaCurso = /estudiante|cursando|pasante|trunc|ultimos (semestres|cuatrimestres)|en curso/.test(norm(r));
+    const nivel = v => superior && (!tieneSup || (!aceptaCurso && supEnCurso(texto))) ? Math.min(v, .5) : v;
     // Cada carrera se compara por sus palabras distintivas («talento», «administracion»), nunca por las genéricas
     // («gestion», «desarrollo», «licenciatura», «egresado»): todas deben aparecer en el CV
     const GENERICAS = /^(licenciatura|ingenieria|tecnico|tecnica|superior|universitario|carrera|carreras|egresado|egresada|estudiante|semestres|cuatrimestres|ultimos|terminada|concluida|recien|gestion|desarrollo|ciencias|estudios|area|areas|relacionadas?|similar|similares|afin|afines|otras?|cualquier|profesional|nivel)$/;
@@ -1960,6 +1978,6 @@ function matchVacante(v, { texto = "", respuestas = null, modelo = null } = {}) 
 }
 
 window.CV_REGLAS = { recorta, nombrePropio, idiomaPropio, objetivoVago, evaluarCV, modeloDesdePDF, bandaCV, BLANDAS_SINONIMOS, acentos, corregirAcentos, incompleta, BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
-  norm, words, datosSensibles, pareceDireccion, correoPocoProfesional, alertasLinea, cambiarInicio,
+  norm, words, supEnCurso, datosSensibles, pareceDireccion, correoPocoProfesional, alertasLinea, cambiarInicio,
   revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca, herramientasEn, primeraPersona, ciudadEstado, ortoTitulo, ortoLista, sinVineta, lineas, idiomaReq, huecos, MARCA_CARLOS, esDeCarlos, sinMarca, importarCV, lineasPdf, portafolioEn, tituloPdf, herramientasEn: herramientasEn, sinEtiquetas, nivelDe, EQUIVALENCIAS, rangosFechas, claveDe, clavesVacante, NIVEL_PALABRA };
 })();

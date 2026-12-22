@@ -907,7 +907,9 @@ function autoReqs() {
     const conNivel = !nivel || (hs.length ? hs.some(h => new RegExp(`${h}[^\\n]{0,25}${nivel}|${nivel}[^\\n]{0,15}${h}`).test(tx)) : tx.split("\n").some(l => l.includes(nivel) && !R.idiomaReq(l)));
     const c = R.cubreReq(texto, r, m), demuestra = c !== null && c >= 1 && conNivel;
     // Formación de la carrera correcta pero a nivel TSU cuando piden licenciatura o ingeniería: cuenta a medias y no se pregunta
-    if (k === "formacion" && c === .5 && S.cv.nivel === "TSU" && (reqPendiente(r) || S.reqMedio?.[r])) { S.req[r] = "poco"; (S.reqMedio ||= {})[r] = true; continue; }
+    // …o la carrera correcta pero todavía en curso cuando la piden terminada (estudiante de licenciatura): también a medias, sin preguntar
+    const enCurso = S.cv.nivel !== "TSU" && R.supEnCurso(texto);
+    if (k === "formacion" && c === .5 && (S.cv.nivel === "TSU" || enCurso) && (reqPendiente(r) || S.reqMedio?.[r])) { S.req[r] = "poco"; (S.reqMedio ||= {})[r] = enCurso ? "curso" : "tsu"; delete S.reqAuto[r]; continue; }
     if (S.reqAuto[r] && !demuestra) { delete S.req[r]; delete S.reqAuto[r]; continue; }
     if (demuestra && S.req[r] !== "si") { S.req[r] = "si"; S.reqAuto[r] = true; }
     if (S.reqAuto[r]) hechos.push(r);
@@ -918,6 +920,8 @@ function autoReqs() {
    Se marcan en el panel (campo deEntrada, no visible en la página). Carlos pregunta la disponibilidad, valora la experiencia
    informal y muestra «Lo que valoran en estos puestos» (sin porcentaje: no son requisitos de la empresa). */
 const deEntrada = () => !!(vac() && vac().deEntrada);
+/* La vacante es para egresados (sin «estudiantes») y quien arma el CV todavía estudia */
+const soloEgresados = () => { const v = vac(), d = R.norm((v && v.dirigida) || ""); return /egresad/.test(d) && !/estudiante|pasante/.test(d) && /^(estudiante|en estad)/i.test(S.cv.situacion || ""); };
 /* Puesto afín a la carrera (js/puestos-afines.js): solo si la vacante no pide carrera y el programa del estudiante es de esa familia.
    Si no coincide no se dice nada: la vacante sigue abierta a cualquiera. */
 function afinMsg() {
@@ -1335,7 +1339,7 @@ STEPS.f_exp = { bloque: "Experiencia", run(i) {
 const VAGO_LOGRO = /^(particip[eé]|colabor[eé]|apoy[eé]|ayud[eé]|estuve|form[eé] parte|fui parte|trabaj[eé] en (el )?equipo)\b/i;
 function avisoLogro(f, ls, campoNombre = "logro") {
   const t = ls.join(" "), st = R.analizarSTAR(t), vago = VAGO_LOGRO.test(t.trim());
-  if (!vago && st.resultado && R.words(t) >= 7) return false;
+  if (!vago && st.resultado && R.words(t).length >= 7) return false;
   const msg = vago
     ? `«${R.recorta(ls[0], 40)}» no dice qué hiciste tú. Cuéntalo con una acción y su resultado, por ejemplo: «Diseñé la ruta y la presenté ante 3 profesores; obtuvimos la calificación más alta». Si prefieres dejarlo así, toca «Continuar» otra vez.`
     : "¿Y qué se logró? Agrega el resultado de tu aporte (una calificación, un premio, cuántas personas asistieron, cuánto se vendió…). Si no lo sabes, no lo inventes: toca «Continuar» otra vez.";
@@ -1464,8 +1468,10 @@ STEPS.b2_est = { bloque: "Educación", run(i) {
 STEPS.req_auto = { bloque: "Requisitos", run() {
   const rs = reqsDe(vac()), auto = rs.filter(x => S.reqAuto && S.reqAuto[x.r]), medio = rs.filter(x => S.reqMedio && S.reqMedio[x.r]), falta = rs.filter(x => reqPendiente(x.r));
   bot(`🔎 Revisé tu CV contra la vacante.${auto.length ? `<br>✅ Tu CV ya demuestra: ${auto.map(x => `<b>${e(R.recorta(R.limpiaReq(x.r), 60))}</b>`).join(", ")}.` : ""}${medio.length
-    ? `<br>🟡 <b>${e(R.recorta(R.limpiaReq(medio[0].r), 60))}</b>: tienes la carrera como TSU y la vacante pide el nivel siguiente. Cuenta a medias; si ya estás cursando la licenciatura o ingeniería, dilo en tu perfil y en la entrevista, con la fecha en que terminas.` : ""}${falta.length
-    ? `<br>${auto.length ? "Solo" : "Ahora"} te pregunto por ${falta.length === 1 ? "1 requisito" : falta.length + " requisitos"} que no encontré en lo que escribiste.` : "<br>¡Cumples con todo lo que pide! 🎉"}`, "", auto.length ? "feliz" : "piensa");
+    ? `<br>🟡 <b>${e(R.recorta(R.limpiaReq(medio[0].r), 60))}</b>: ${S.reqMedio[medio[0].r] === "curso"
+      ? "todavía estás cursando la carrera y la vacante la pide terminada. Cuenta a medias: tu fecha de egreso ya está en tu CV; menciónala en la entrevista y pregunta si aceptan estudiantes."
+      : "tienes la carrera como TSU y la vacante pide el nivel siguiente. Cuenta a medias; si ya estás cursando la licenciatura o ingeniería, dilo en tu perfil y en la entrevista, con la fecha en que terminas."}` : ""}${falta.length
+    ? `<br>${auto.length ? "Solo" : "Ahora"} te pregunto por ${falta.length === 1 ? "1 requisito" : falta.length + " requisitos"} que no encontré en lo que escribiste.` : medio.length ? "<br>Lo demás que pide ya lo cumples. 👍" : "<br>¡Cumples con todo lo que pide! 🎉"}${soloEgresados() ? `<br>📌 Ojo: el flyer dice que es para <b>${e(vac().dirigida)}</b>. Puedes postularte, pero es probable que pidan la carrera terminada.` : ""}`, "", auto.length ? "feliz" : "piensa");
   botones([["Continuar", "sig"]], () => go(sigDesde(0)));
   ctl.appendChild(navegacion());
 } };
@@ -1758,8 +1764,12 @@ STEPS.bl_ej = { bloque: "Habilidades blandas", run(i) {
 STEPS.b5_tools = { bloque: "Habilidades", run() {
   bot("Ahora tus habilidades técnicas 🧰 ¿Qué programas, herramientas o inteligencias artificiales dominas? Agrega solo las que podrías demostrar en una entrevista.");
   // De los requisitos que dijo tener, solo los que son herramientas o conocimientos (no carrera, años, horario, residencia ni licencia)
-  const deVac = [...new Set(reqsDe(vac()).filter(x => S.req[x.r] !== "no" && R.tipoReq(x.r) === "habilidad" && !R.idiomaReq(x.r))
-    .flatMap(x => { const hs = R.herramientasEn(x.r); return hs.length ? hs : [R.limpiaReq(x.r).replace(/^(manejo|uso|dominio|conocimientos?)\s+(de|del|en)\s+/i, "")].filter(r => r.split(" ").length <= 4 && !BLANDAS.some(b => R.norm(r).includes(R.norm(b)))); }))];
+  // Lo que pide la vacante y puede ir en Habilidades: herramientas y conocimientos, nunca experiencia, escolaridad ni lo que ya agregó
+  // («Experiencia en despacho contable» no es una herramienta; «facturación» ya está en «Facturación electrónica (CFDI)»)
+  const yaTiene = h => (S.cv.skills || []).some(s => R.norm(s).includes(R.norm(h)) || R.norm(h).includes(R.norm(s)));
+  const deVac = [...new Set(reqsDe(vac()).filter(x => S.req[x.r] !== "no" && R.tipoReq(x.r) === "habilidad" && !R.idiomaReq(x.r) && !/^(experiencia|anos|años|\d)/i.test(R.limpiaReq(x.r).trim()))
+    .flatMap(x => { const hs = R.herramientasEn(x.r); return hs.length ? hs : [R.limpiaReq(x.r).replace(/^(manejo|uso|dominio|conocimientos?)\s+(de|del|en)\s+/i, "")].filter(r => r.split(" ").length <= 4 && !BLANDAS.some(b => R.norm(r).includes(R.norm(b)))); }))]
+    .filter(h => !yaTiene(h)).map(h => h.charAt(0).toUpperCase() + h.slice(1));
   const usos = document.createElement("div");
   const pintarUsos = () => {
     if (!tieneIA()) { usos.innerHTML = ""; S.cv.usosIA = []; return; }
@@ -1773,7 +1783,7 @@ STEPS.b5_tools = { bloque: "Habilidades", run() {
     if (k >= 0) a.splice(k, 1); else if (a.length < 3) a.push(u);
     pintarUsos();
   });
-  ctl.appendChild(etiquetas(S.cv.skills, { extra: { titulo: "De la vacante (dijiste que lo tienes)", lista: deVac }, alCambiar: pintarUsos }));
+  ctl.appendChild(etiquetas(S.cv.skills, { extra: { titulo: "Lo pide la vacante (agrégalo solo si lo dominas)", lista: deVac }, alCambiar: pintarUsos }));
   ctl.appendChild(usos); pintarUsos();
   formulario("", { onSig() { if (S.cv.skills.length) S.eco = S.cv.skills.join(", "); if (tieneIA()) leccion("ia"); go("f_extras"); } });
 } };

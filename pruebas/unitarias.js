@@ -418,6 +418,23 @@ caso("cv-por-cv", "un trabajo en la universidad sí cuenta si está en Experienc
   caso("cv-por-cv", "una actividad «Lugar: …» no es perfil", perf("Hotel Ejemplo: prácticas en el área fría, preparación de ensaladas, entradas y postres para el buffet del restaurante principal todos los días"), "");
   caso("cv-por-cv", "un perfil de verdad sí se reconoce", perf("Estudiante de Gastronomía con experiencia en cocina caliente y fría, responsable y con buena disposición para aprender nuevas técnicas en hoteles de Cancún").length > 0, true); }
 
+/* ---------- 29. Simulación Kevin (22-12-2026): carrera en curso, frases de tiempo, categorías y TSU ---------- */
+{ const enCurso = "EDUCACIÓN\nLicenciatura en Contaduría\nEgreso esperado: 08/2099\nUniversidad Tecnológica de Cancún\nTécnico Superior Universitario en Contaduría\n2025",
+    terminada = "EDUCACIÓN\nLicenciatura en Contaduría\n2020 – 2024\nUniversidad Tecnológica de Cancún";
+  caso("kevin", "licenciatura con egreso esperado = en curso", R.supEnCurso(enCurso), true);
+  caso("kevin", "licenciatura «2024 - actual» = en curso", R.supEnCurso("Licenciatura en Contaduría | 2024 - actual"), true);
+  caso("kevin", "licenciatura con fechas cerradas = terminada", R.supEnCurso(terminada), false);
+  caso("kevin", "pide la licenciatura y la del CV está en curso: cuenta a medias", R.cubreReq(enCurso, "Licenciatura en contabilidad"), .5);
+  caso("kevin", "pide la licenciatura y la del CV está terminada: cuenta completa", R.cubreReq(terminada, "Licenciatura en contabilidad"), 1);
+  caso("kevin", "la vacante acepta estudiantes: en curso cuenta completa", R.cubreReq(enCurso, "Estudiante o egresado de Licenciatura en Contaduría"), 1); }
+[["yo revisé que cuadraran antes de entregar", false], ["Limpié la cocina al terminar", false], ["Ordené el almacén después de cerrar", false], ["Revisé los reportes antes de", true], ["Organicé el almacén para", true]]
+  .forEach(([t, e]) => caso("kevin", `frase «${t}» ${e ? "incompleta" : "completa"}`, R.incompleta(t), e));
+{ const vistas = {}, dobles = [];
+  Object.entries(R.CV_CONFIG.herramientas).forEach(([c, l]) => l.forEach(h => { if (vistas[h]) dobles.push(h); vistas[h] = c; }));
+  caso("kevin", "ninguna herramienta está en dos categorías (sale igual en sugerencias y en el CV)", dobles, []);
+  caso("kevin", "CONTPAQi va en Contabilidad y finanzas", R.categoriaDe("CONTPAQi"), "Contabilidad y finanzas"); }
+caso("kevin", "TSU en Contaduría está en la lista de TSU", R.CV_CONFIG.tsu.includes("Técnico Superior Universitario en Contaduría"), true);
+
 /* ---------- Resumen ---------- */
 fallas.forEach(f => console.log(f));
 console.log(`\n${mal ? "❌" : "✅"} ${ok} de ${ok + mal} pruebas pasaron${mal ? `; ${mal} fallaron` : ""}.`);
