@@ -145,6 +145,14 @@ Se pasó el corrector de Carlos por 32 CV reales de egresados (autorizados por J
 - Corrección: «Diseño 20 publicaciones» en un trabajo actual es verbo, no sustantivo.
 - Pruebas: 1326 reglas (antes 1157).
 
+## Puestos afines a cada carrera (22-12-2026) — paso 1, aprobado por Javier
+- Tabla nueva `js/puestos-afines.js`: puesto del flyer → carreras de la UT y división (recepción y concierge → Turismo; cocina → Gastronomía; mesero y bar → Gastronomía y Turismo; spa → Terapia Física / Gestión del Bienestar, división Turismo; mantenimiento, naval y TI → Ingeniería; RH, contabilidad y mercadotecnia → Económico-Administrativa). Carreras según la página de la UT (modalidad escolarizada).
+- La carrera del estudiante se reconoce por familia («turis», «gastronom», «manten»…), porque los nombres de los TSU han cambiado con los años y nunca se corrigen.
+- Panel: en «Te falta completar a mano», si el flyer no nombra carrera, sugiere las divisiones por el puesto. Se siguen marcando a mano.
+- Carlos: si la vacante no pide carrera y el puesto es afín a la del estudiante, se lo dice una vez. Si no es afín, no dice nada.
+- La tabla se agregó a `panel/archivos.json` para que vaya en el ZIP del panel.
+- Pruebas: 29 casos de la tabla y 1 recorrido crítico.
+
 ## Pendientes
 - Faltan los nombres oficiales de algunos TSU (Contaduría y TI) en `CV_CONFIG.tsu`: no se inventan; hay que tomarlos de la UT.
 - Carteles de vacantes (Outlook): cuando estén, sumar sus requisitos al banco de equivalencias.

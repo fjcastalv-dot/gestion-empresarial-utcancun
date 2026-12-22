@@ -318,6 +318,19 @@ caso("ingles-empresas", "CV con inglés básico cubre a medias «Buen nivel de i
   R.CV_CONFIG.actividadesPorArea.forEach(a => a.buenas.slice(0, 2).forEach(t => { const [v, ...r] = t.split(" "), pr = [R.aPresente(v) || v, ...r].join(" ");
     caso("actividades-area", `en presente: «${R.recorta(pr, 50)}»`, [...R.coachLinea(pr, { actual: true }).filter(x => !x.opcional).map(x => x.clave), ...R.acentos(pr).map(x => x.mal)], []); })); }
 
+/* ---------- 24. Puestos afines a cada carrera (aprobado 22-12-2026) ---------- */
+{ const PA = require(path.join(RAIZ, "js/puestos-afines.js")), div = p => (PA.afinDePuesto(p) || { div: [] }).div.join("+");
+  [["Recepcionista", "tur"], ["Supervisor de ama de llaves", "tur"], ["Concierge", "tur"], ["Cocinero A", "gas"], ["Steward", "gas"], ["Mesero", "gas+tur"], ["Bartender", "gas+tur"],
+   ["Terapeuta de spa", "tur"], ["Recepcionista de spa", "tur"], ["Técnico B de A/A y Refrigeración", "ing"], ["Electricista", "ing"], ["Mecánico marino", "ing"], ["Soporte técnico de TI", "ing"],
+   ["Auxiliar contable", "eca"], ["Auditor nocturno", "eca"], ["Auxiliar de Recursos Humanos", "eca"], ["Community manager", "eca"], ["Guardia de seguridad", ""], ["Salvavidas", ""]]
+    .forEach(([p, d]) => caso("puestos-afines", `«${p}» → ${d || "ninguna"}`, div(p), d));
+  // Los nombres de los TSU cambian con los años: se reconoce la familia, se escriba como se escriba
+  [["Recepcionista", "Técnico Superior Universitario en Turismo, Área Hotelería", true], ["Recepcionista", "TSU en Turismo Alternativo", true], ["Recepcionista", "Licenciatura en Gestión y Desarrollo Turístico", true],
+   ["Recepcionista", "Técnico Superior Universitario en Administración, Área Capital Humano", false], ["Mesero", "Licenciatura en Gastronomía", true], ["Terapeuta de spa", "TSU en Terapia Física", true],
+   ["Mecánico marino", "Técnico Superior Universitario en Mantenimiento, Área Naval", true], ["Soporte técnico de TI", "TSU en Tecnologías de la Información y Comunicación", true],
+   ["Auxiliar contable", "Técnico Superior Universitario en Contaduría", true], ["Auxiliar contable", "Licenciatura en Negocios y Mercadotecnia", false]]
+    .forEach(([p, prog, ok]) => caso("puestos-afines", `«${p}» con «${prog}» → ${ok ? "afín" : "no"}`, PA.esDeSuCarrera(PA.afinDePuesto(p), prog), ok)); }
+
 /* ---------- Resumen ---------- */
 fallas.forEach(f => console.log(f));
 console.log(`\n${mal ? "❌" : "✅"} ${ok} de ${ok + mal} pruebas pasaron${mal ? `; ${mal} fallaron` : ""}.`);

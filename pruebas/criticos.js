@@ -244,6 +244,14 @@ async function prueba(nombre, fn) {
     return { ok: /Boston/.test(t) && !/de entrada|deEntrada/i.test(t), nota: "" };
   });
 
+
+  await prueba("Puesto afín: vacante sin carrera y estudiante de Gastronomía → Carlos se lo dice; de otra carrera, no", async () => {
+    const leer = async prog => { await estado(base({ modo: "vacante", vacId: "boston-s-pizza-cocinero", step: "b3_intro", hist: ["menu", "vac_resumen", "f_datos", "f_edu"], terminado: false, req: {},
+      cv: { ...base().cv, programa: prog, experiencias: [] } })); await abrir(); if (await paso() === "reanudar") await btn("Seguir"); await W(800); return await msgs(); };
+    const si = await leer("Técnico Superior Universitario en Gastronomía"), no = await leer("Técnico Superior Universitario en Administración, Área Capital Humano");
+    return { ok: /puesto afín a tu carrera/.test(si) && !/puesto afín a tu carrera/.test(no), nota: (si.match(/🎓[^\n]{0,120}/) || [""])[0] };
+  });
+
   await b.close();
   let malas = 0;
   for (const [ok, n, nota, e] of res) { if (!ok) malas++; console.log(`${ok ? "✓" : "✗"} ${n}${nota ? "\n     " + nota : ""}${e ? "\n     errores JS: " + e : ""}`); }

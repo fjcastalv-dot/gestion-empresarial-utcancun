@@ -933,6 +933,14 @@ function autoReqs() {
    Se marcan en el panel (campo deEntrada, no visible en la página). Carlos pregunta la disponibilidad, valora la experiencia
    informal y muestra «Lo que valoran en estos puestos» (sin porcentaje: no son requisitos de la empresa). */
 const deEntrada = () => !!(vac() && vac().deEntrada);
+/* Puesto afín a la carrera (js/puestos-afines.js): solo si la vacante no pide carrera y el programa del estudiante es de esa familia.
+   Si no coincide no se dice nada: la vacante sigue abierta a cualquiera. */
+function afinMsg() {
+  const v = vac(), PA = window.PUESTOS_AFINES, prog = programaCV() + " " + (S.cv.carrera || "");
+  if (!v || !PA || !prog.trim() || reqsDe(v).some(x => R.tipoReq(x.r || x) === "formacion")) return "";
+  const f = PA.afinDePuesto(v.puesto); if (!PA.esDeSuCarrera(f, prog) || !vez("afin:" + v.id)) return "";
+  return `🎓 Este flyer no pide una carrera en particular, pero <b>${e(v.puesto)}</b> es un puesto afín a tu carrera: ${e(f.carreras)}. ¡Tienes buen perfil para postularte!`;
+}
 const BLANDAS_ENTRADA = ["Servicio al cliente", "Trabajo en equipo", "Tolerancia a la presión", "Adaptabilidad"];
 const DISPONIBILIDAD = ["Mañanas", "Tardes", "Noches", "Fines de semana", "Turnos rotativos", "Tiempo completo en vacaciones", "Tiempo completo"];
 const dispoTxt = () => { const d = S.cv.disponibilidad || []; return d.length ? `Disponibilidad: ${lista(d.map((x, i) => i ? x.toLowerCase() : x))}.` : ""; };
@@ -1078,6 +1086,7 @@ STEPS.vac_elige = { bloque: "", run() {
 } };
 STEPS.vac_resumen = { bloque: "", run() {
   const v = vac(), ob = (v.obligatorios || []).map(R.limpiaReq), de = (v.deseables || []).map(R.limpiaReq);
+  { const m = afinMsg(); if (m) bot(m, "", "guino"); }
   if (v.deEntrada && !reqsDe(v).length) {
     bot("📋 Esta vacante es <b>de entrada</b>: casi no pide requisitos. Aquí cuentan tu actitud, tu disponibilidad de horario y lo que ya has hecho, aunque sea informal (negocio familiar, ventas, eventos de la escuela).");
     bot("Te ayudo a que tu CV lo demuestre. ¡Empecemos! 🚀");
@@ -1532,6 +1541,7 @@ STEPS.req_donde = { bloque: "Requisitos", run(i) {
 STEPS.b3_intro = { bloque: "Experiencia", run() {
   bot("Ahora hablemos de tu experiencia 💼 Las estadías, prácticas, trabajos de temporada, el negocio familiar, emprendimientos y voluntariados <b>sí cuentan</b>. 😉");
   const pistas = reqsDe(vac()).filter(x => ["habilidad", "experiencia"].includes(R.tipoReq(x.r)) && !R.idiomaReq(x.r)).map(x => x.r);
+  { const m = afinMsg(); if (m) bot(m, "", "guino"); }
   if (pistas.length && !S.cv.experiencias.some(x => x.puesto)) bot(`🧠 La vacante busca: ${pistas.slice(0, 5).map(r => `<b>${e(R.recorta(R.limpiaReq(r), 50))}</b>`).join(", ")}. Si lo hiciste en un trabajo o estadía, escríbelo en sus actividades: así lo reconozco solo y no te lo pregunto después.`, "", "piensa");
   if (deEntrada() && !S.cv.experiencias.some(x => x.puesto)) bot("🍔 Para este puesto cuenta todo: ayudar en el negocio familiar, vender por tu cuenta, cuidar niños, eventos o torneos de la escuela, voluntariado. Escribe qué hacías y con cuántas personas o clientes.", "", "guino");
   const xs = S.cv.experiencias.filter(x => x.puesto);

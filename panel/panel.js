@@ -407,10 +407,13 @@ function conectarGemini(body) {
   const campo = k => $("#f_" + k, body)?.closest(".field");
   let carreras = "", notas = "", activo = false;
   // Lo que Gemini no puede llenar: se marca en el formulario y se palomea solo conforme se completa
+  // Si el flyer no nombra carrera, se sugiere la división por el puesto («Recepcionista» → Turismo). Se sigue marcando a mano.
+  const sugerirDivs = () => { const f = window.PUESTOS_AFINES && window.PUESTOS_AFINES.afinDePuesto($("#f_puesto", body)?.value);
+    return f ? ` · por el puesto, sugerimos: ${esc(f.div.map(k => (S.data.DIVS[k] || {}).n || k).join(" y "))}` : ""; };
   const PEND = () => [
     { k: "flyer", t: "Sube el cartel de la vacante", ok: /^(Nuevo|Actual):/.test($("#f_flyer [data-name]", body)?.textContent || ""), obl: true },
     { k: "empresa", t: "Escribe la empresa (el flyer no la dice)", ok: !!$("#f_empresa", body)?.value.trim(), obl: true, solo: !$("#f_empresa", body)?.value.trim() || undefined },
-    { k: "div", t: "Marca las divisiones afines" + (carreras ? ` · el flyer menciona: ${esc(carreras)}` : ""), ok: !!$$("#f_div input:checked", body).length, obl: true },
+    { k: "div", t: "Marca las divisiones afines" + (carreras ? ` · el flyer menciona: ${esc(carreras)}` : sugerirDivs()), ok: !!$$("#f_div input:checked", body).length, obl: true },
     { k: "fecha", t: "Revisa la fecha de publicación", ok: !!$("#f_fecha", body)?.value, obl: true },
     { k: "sueldo", t: "Sueldo, si el flyer lo dice", ok: !!$("#f_sueldo", body)?.value.trim(), obl: false },
     { k: "ofrecemos", t: "Prestaciones («Ofrecemos»), si el flyer las dice", ok: !!$("#f_ofrecemos", body)?.value.trim(), obl: false }
