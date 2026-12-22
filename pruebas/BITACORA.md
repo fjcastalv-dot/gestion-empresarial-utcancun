@@ -153,6 +153,23 @@ Se pasó el corrector de Carlos por 32 CV reales de egresados (autorizados por J
 - La tabla se agregó a `panel/archivos.json` para que vaya en el ZIP del panel.
 - Pruebas: 29 casos de la tabla y 1 recorrido crítico.
 
+## CV de diseño (Canva) y casos de éxito (22-12-2026) — aprobado por Javier
+Se pasaron por «Revisar mi CV» 3 CV de egresados que sí consiguieron empleo y los 32 CV reales de la carpeta (no se guardan en el repositorio).
+- 🔴 Carlos leía mal los CV a dos columnas: mezclaba renglones de ambas columnas y separaba los títulos de su contenido. Ahora:
+  - Detecta tramos a dos columnas (aunque los renglones de cada columna estén a alturas distintas) y lee cada columna completa.
+  - Si una columna angosta solo tiene títulos («EXPERIENCIA», «SOBRE MÍ»), pone cada título antes de su bloque.
+  - Une los párrafos partidos en varios renglones; nunca les pega un correo o un enlace.
+  - Reconoce títulos con letras espaciadas («S O B R E M Í»), «Habilidades duras», «Competencias clave», «Certificados».
+  - La lógica pasó a `reglas-revision.js` (`lineasPdf`) para probarla sin navegador.
+- 🟡 Perfil sin título (párrafo largo arriba), herramientas mencionadas en Cursos o en actividades, certificaciones fuera de su sección (TOEFL, CCNA) y faltas como «Inovación», «Mannager», «bussines».
+- 🟢 Portafolio (Canva, Behance, GitHub, Drive…): se reconoce y va primero en «Lo que ya suma»; en mercadotecnia, diseño y TI, si falta, Carlos lo sugiere.
+- 🟢 Correo con nombre y números («nombre20251234@…»): sigue perdiendo el punto, pero ya no es alerta ⚠️. Los apodos siguen siendo alerta.
+- 🟢 PDF guardado como imagen: Carlos explica cómo descargarlo bien desde Canva («PDF estándar», sin «Aplanar PDF»).
+- Efecto de la nueva lectura en los 32 CV reales: 11 suben, 11 quedan igual y 10 bajan entre 1 y 12 puntos. Los que bajan ahora se leen completos y Carlos ve lo que antes no veía: actividades sin verbo o sin datos, dirección en el CV, diseño a columnas. No se bajó la exigencia.
+- Casos de éxito: el de TI pasa de 45 a 59 y el de mercadotecnia de 56 a 65. Lo que les falta ya es real (actividades sin datos, habilidades blandas sin ejemplo, ortografía) y Carlos ya no dice cosas falsas («no tienes experiencia», «no hay herramientas»).
+- p5 (revisar) sube de 94 a 96: una herramienta que usa en sus actividades ahora cuenta como herramienta.
+- Pruebas: 21 casos nuevos con datos inventados que imitan esos diseños.
+
 ## Pendientes
 - Faltan los nombres oficiales de algunos TSU (Contaduría y TI) en `CV_CONFIG.tsu`: no se inventan; hay que tomarlos de la UT.
 - Carteles de vacantes (Outlook): cuando estén, sumar sus requisitos al banco de equivalencias.

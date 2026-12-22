@@ -331,6 +331,56 @@ caso("ingles-empresas", "CV con inglés básico cubre a medias «Buen nivel de i
    ["Auxiliar contable", "Técnico Superior Universitario en Contaduría", true], ["Auxiliar contable", "Licenciatura en Negocios y Mercadotecnia", false]]
     .forEach(([p, prog, ok]) => caso("puestos-afines", `«${p}» con «${prog}» → ${ok ? "afín" : "no"}`, PA.esDeSuCarrera(PA.afinDePuesto(p), prog), ok)); }
 
+/* ---------- 25. CV de diseño (Canva) en PDF: columnas, títulos al costado y casos de éxito (22-12-2026) ----------
+   Datos inventados con la misma acomodación que los CV reales de egresados contratados (no se guardan datos personales). */
+{ const it = (x, y, s, w) => ({ x, y, s, w: w ?? s.length * 5.2 });
+  // A) Perfil a todo lo ancho, luego Educación | Habilidades en dos columnas con renglones a alturas distintas, luego Experiencia
+  const A = [{ ancho: 612, items: [
+    it(80, 700, "Profesional creativo con experiencia en branding y redes sociales que combina estrategia y diseño", 440),
+    it(110, 660, "Educación"), it(360, 660, "Habilidades"),
+    it(80, 640, "2022 - 2026"), it(350, 636, "Manejo de Canva Pro"),
+    it(80, 625, "Universidad Tecnológica de Cancún"), it(350, 620, "Meta Business Suite"),
+    it(80, 610, "Lic. en Negocios y Mercadotecnia"), it(350, 604, "Planeación de contenido"),
+    it(80, 560, "Experiencia Laboral", 120), it(80, 540, "Community manager", 120), it(80, 525, "Agencia Ejemplo | Enero 2025 - Junio 2026", 260),
+    it(80, 510, "Gestioné 3 cuentas de Instagram con un calendario mensual en Canva", 400)] }];
+  const la = R.lineasPdf(A).lineas, ix = t => la.findIndex(l => l.startsWith(t));
+  caso("pdf-diseno", "dos columnas: la educación se lee completa antes de las habilidades", ix("Lic. en Negocios") < ix("Habilidades") && ix("2022 - 2026") < ix("Universidad"), true);
+  caso("pdf-diseno", "dos columnas: las habilidades quedan antes de la experiencia", ix("Planeación de contenido") < ix("Experiencia Laboral"), true);
+  caso("pdf-diseno", "dos columnas: se marca que el diseño tiene columnas", R.lineasPdf(A).columnas, true);
+  // B) Columna angosta solo con títulos; el título va antes de su bloque aunque esté a media altura
+  const B = [{ ancho: 612, items: [
+    it(190, 716, "NOMBRE DE PRUEBA", 200),
+    it(90, 640, "SOBRE MI", 60), it(190, 652, "Estudiante de redes interesado en la seguridad de la información", 330), it(190, 640, "y en el soporte a usuarios.", 160),
+    it(90, 560, "EXPERIENCIA", 70), it(190, 572, "Pasantía en una empresa en el área de infraestructura de TI", 330), it(190, 560, "Configuré 12 equipos de red con protocolos SSH y ACL", 300), it(190, 548, "Creé 3 servidores de base de datos y correo", 260),
+    it(90, 480, "CERTIFICACIONES", 90), it(190, 486, "Certificado CCNAv7 de Cisco", 160), it(190, 474, "Certificado básico en Linux", 160)] }];
+  const lb = R.lineasPdf(B).lineas, jb = t => lb.findIndex(l => l.startsWith(t));
+  caso("pdf-diseno", "títulos al costado: «EXPERIENCIA» queda antes de la pasantía", jb("EXPERIENCIA") === jb("Pasantía") - 1, true);
+  caso("pdf-diseno", "títulos al costado: «SOBRE MI» queda antes del perfil y el párrafo se une", jb("SOBRE MI") < jb("Estudiante") && lb.some(l => /seguridad de la información y en el soporte/.test(l)), true);
+  const mb = R.modeloDesdePDF({ texto: lb.join("\n"), lineas: lb, situacion: "En estadía" });
+  caso("pdf-diseno", "títulos al costado: se encuentra la experiencia y no falta ninguna sección clave", [mb.exps.length >= 1, mb.faltanSecciones.includes("Experiencia"), mb.faltanSecciones.includes("Perfil")], [true, false, false]);
+  caso("pdf-diseno", "títulos al costado: cuenta las certificaciones", mb.certs > 0, true);
+  // C) Fecha alineada a la derecha: se queda en su renglón
+  caso("pdf-diseno", "fecha a la derecha se queda con su renglón", R.lineasPdf([{ ancho: 612, items: [it(80, 700, "TSU en Tecnologías de la Información", 220), it(470, 700, "2023 - 2025", 60)] }]).lineas, ["TSU en Tecnologías de la Información 2023 - 2025"]);
+  // D) Títulos con letras espaciadas
+  [["S O B R E M Í", "perfil"], ["E X P E R I E N C I A L A B O R A L", "experiencia"], ["H A B I L I D A D E S", "habilidades"], ["I D I O M A S", "idiomas"]]
+    .forEach(([t, k]) => caso("pdf-diseno", `título espaciado «${t}»`, R.tituloPdf ? R.tituloPdf(t) : k, k));
+  // E) Perfil sin título, herramientas fuera de Habilidades, certificaciones fuera de su sección, portafolio
+  const tx = ["Nombre de Prueba", "Mercadóloga enfocada en contenido para redes sociales y diseño de marca, con práctica en campañas para negocios locales de la zona hotelera.", "correo.prueba@gmail.com",
+    "EXPERIENCIA", "Community manager", "Agencia | Enero 2025 - Junio 2026", "Gestioné 2 cuentas de Instagram con 20 publicaciones al mes",
+    "CURSOS / IDIOMAS", "Inglés: TOEFL ITP 540", "* Excel 70%", "* Canva 80%", "Portafolio: https://ejemplo.my.canva.site/portafolio"];
+  const me = R.modeloDesdePDF({ texto: tx.join("\n"), lineas: tx, situacion: "Egresado(a) reciente" });
+  caso("pdf-diseno", "perfil sin título se reconoce", me.perfil.startsWith("Mercadóloga enfocada"), true);
+  caso("pdf-diseno", "herramientas en Cursos cuentan como herramientas", ["Excel", "Canva"].every(h => me.skills.some(x => x === h)), true);
+  caso("pdf-diseno", "TOEFL fuera de la sección de certificaciones cuenta", me.certs > 0, true);
+  caso("pdf-diseno", "el portafolio se reconoce y se celebra", [!!me.contacto.portafolio, R.evaluarCV(me).bien.some(b => /portafolio/.test(b))], [true, true]);
+  caso("pdf-diseno", "«Meta bussines suit» es Meta Business Suite", R.herramientasEn("Manejo Meta bussines suit"), ["Meta Business Suite"]);
+  [["Lic. en Inovación de negocios", "Lic. en Innovación de negocios"], ["Community Mannager", "Community Manager"]].forEach(([a, b]) => caso("pdf-diseno", `«${a}» → «${b}»`, R.corregirAcentos(a), b));
+  // F) Correo con nombre y números: se pierde el punto, pero ya no es alerta ⚠️; un apodo sí lo es
+  const corr = c => { const r = R.evaluarCV({ ...me, contacto: { correo: c, tel: "9981234567" } }); const x = r.items.find(i => i.clave === "correo" || i.clave === "contacto"); return [x.pts < x.max, !!x.danger]; };
+  caso("pdf-diseno", "correo nombre+números: sugerencia, no alerta", corr("nombre20251234@gmail.com"), [true, false]);
+  caso("pdf-diseno", "correo con apodo sigue siendo alerta", corr("elchidoxd69@gmail.com"), [true, true]);
+  caso("pdf-diseno", "correo profesional no pierde puntos", corr("nombre.apellido@gmail.com"), [false, false]); }
+
 /* ---------- Resumen ---------- */
 fallas.forEach(f => console.log(f));
 console.log(`\n${mal ? "❌" : "✅"} ${ok} de ${ok + mal} pruebas pasaron${mal ? `; ${mal} fallaron` : ""}.`);

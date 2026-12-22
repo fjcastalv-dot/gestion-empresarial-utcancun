@@ -704,7 +704,7 @@ function perfilAuto() {
 /* ---------- Revisión de calidad del CV armado (antes de descargar) ---------- */
 /* Revisión del CV armado: arma el mismo modelo que se obtiene de un PDF y usa el motor único de reglas-revision.js */
 const IR = { experiencia: "b3_intro|Experiencia", proyectos: "b4_si|Proyectos", blandas: "bl_elige|Habilidades blandas", skills: "b5_tools|Habilidades", idiomas: "b5_idioma|Habilidades",
-  certs: "b5_cert|Habilidades", perfil: "b7_perfil|Perfil", sensibles: "f_datos|Sobre ti", contacto: "f_datos|Sobre ti", link: "f_datos|Sobre ti" };
+  certs: "b5_cert|Habilidades", perfil: "b7_perfil|Perfil", sensibles: "f_datos|Sobre ti", contacto: "f_datos|Sobre ti", link: "f_datos|Sobre ti", portafolio: "f_datos|Sobre ti" };
 const irDe = z => !z ? "" : z.includes("|") ? z : z.startsWith("acts:") ? `b3_acts:${z.split(":")[1]}|Experiencia` : z.startsWith("blanda:") ? `bl_ej:${z.split(":")[1]}|Habilidades blandas` : IR[z] || "";
 function modeloAsistente() {
   const c = S.cv, v = vac(), joven = /estudiante|estad/i.test(c.situacion);
@@ -721,7 +721,7 @@ function modeloAsistente() {
   const faltanSecciones = [...(!exps.length && !pros.length ? ["Experiencia"] : []), ...(!c.skills.length && !(c.blandas || []).length && !(c.idiomas || []).length ? ["Habilidades"] : [])];
   const lineasCV = texto.split("\n").length + exps.flatMap(x => x.acts || []).length * .3;
   return { fuente: "asistente", situacion: c.situacion, vacante: v, req: v ? S.req : null, texto, alumno: textosAlumno(), perfil: c.perfil,
-    contacto: { correo: c.correo, tel: c.tel, link: c.link }, exps: exps.map(x => ({ titulo: x.puesto, acts: x.acts || [], actual: x.actual, idx: c.experiencias.indexOf(x) })),
+    contacto: { correo: c.correo, tel: c.tel, link: c.link, portafolio: R.portafolioEn(c.link) }, exps: exps.map(x => ({ titulo: x.puesto, acts: x.acts || [], actual: x.actual, idx: c.experiencias.indexOf(x) })),
     pros: pros.map(p => ({ nombre: p.nombre, desc: p.desc, lineas: (p.logro || "").split("\n").filter(Boolean) })), blandas: (c.blandas || []).filter(b => b.ej),
     skills: c.skills, idiomas: c.idiomas, certs: (c.certs || []).length, faltanSecciones, paginas: lineasCV > 58 ? 2 : 1, diseno: {}, coherencia: prob };
 }
@@ -802,39 +802,22 @@ async function cargarPdf() {
   pdfjs.GlobalWorkerOptions.workerSrc = new URL(PDF_WORKER, document.baseURI).href;
   return pdfjs;
 }
+// Para las pruebas: leer un PDF igual que en la revisión
+window.CV_LEER_PDF = file => leerPdf(file);
 async function leerPdf(file) {
   const lib = await cargarPdf();
   const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
-  const lineas = []; let imagenes = false, conHueco = 0, total = 0;
+  const paginas = []; let imagenes = false;
   const IMG = [lib.OPS.paintImageXObject, lib.OPS.paintInlineImageXObject, lib.OPS.paintImageMaskXObject].filter(x => x !== undefined);
   for (let p = 1; p <= doc.numPages; p++) {
     const page = await doc.getPage(p), vp = page.getViewport({ scale: 1 });
     const tc = await page.getTextContent();
-    const filas = [];
-    for (const it of tc.items) {
-      if (!it.str || !it.str.trim()) continue;
-      const y = it.transform[5], x = it.transform[4];
-      let f = filas.find(r => Math.abs(r.y - y) < 3);
-      if (!f) { f = { y, items: [] }; filas.push(f); }
-      f.items.push({ x, w: it.width || 0, s: it.str });
-    }
-    filas.sort((a, b) => b.y - a.y);
-    for (const f of filas) {
-      f.items.sort((a, b) => a.x - b.x);
-      let txt = "", fin = null, hueco = false, segs = [[]];
-      for (const it of f.items) {
-        if (fin !== null) { const g = it.x - fin; if (g > vp.width * .12) segs.push([]); txt += g > 1.5 ? " " : ""; }
-        segs[segs.length - 1].push(it); txt += it.s; fin = it.x + it.w;
-      }
-      // Hay columnas si después de un hueco grande sigue un bloque de 3+ palabras que empieza a media página
-      if (segs.length > 1) hueco = segs.slice(1).some(sg => { const t = sg.map(x => x.s).join(" ").trim(); return sg[0].x < vp.width * .72 && t.split(/\s+/).length >= 3 && !/(19|20)\d{2}|actual/i.test(t); });
-      const t = txt.replace(/\s+/g, " ").trim(); if (!t) continue;
-      lineas.push(t); total++; if (hueco && t.split(" ").length > 1) conHueco++;
-    }
+    paginas.push({ ancho: vp.width, items: tc.items.filter(it => it.str && it.str.trim()).map(it => ({ x: it.transform[4], y: it.transform[5], w: it.width || 0, s: it.str })) });
     try { const ops = await page.getOperatorList(); if (ops.fnArray.some(fn => IMG.includes(fn))) imagenes = true; } catch (_) {}
   }
-  const texto = lineas.join("\n");
-  return { texto, lineas, paginas: doc.numPages, imagenes, columnas: total >= 8 && conHueco / total > .2 && conHueco >= 4 };
+  // El orden de lectura (columnas, títulos al costado) se resuelve en reglas-revision.js para poder probarlo sin navegador
+  const { lineas, columnas } = R.lineasPdf(paginas);
+  return { texto: lineas.join("\n"), lineas, paginas: doc.numPages, imagenes, columnas, _items: paginas };
 }
 
 /* ---------------- Lectura de Word (.docx) en el navegador ----------------
@@ -2099,7 +2082,7 @@ STEPS.rev_pdf = { bloque: "Tu archivo", run() {
       // ¿Lo hizo Carlos? (marca de agua invisible). Se quita antes de calificar para que no cuente como texto
       const deCarlos = R.esDeCarlos(pdf.texto);
       if (deCarlos) { pdf.texto = R.sinMarca(pdf.texto); if (pdf.lineas) pdf.lineas = pdf.lineas.map(R.sinMarca).filter(Boolean); }
-      if (pdf.texto.replace(/\s/g, "").length < 40) { zona(); abajo(); return bot(esDocx ? "Tu Word casi no tiene texto que pueda leer; quizá está hecho con imágenes o cuadros de diseño. Súbelo en PDF exportado desde Word o Google Docs." : "No logro leer el texto de tu PDF; parece una imagen escaneada. Súbelo en una versión exportada desde Word, Google Docs o Canva.", "", "wow"); }
+      if (pdf.texto.replace(/\s/g, "").length < 40) { zona(); abajo(); return bot(esDocx ? "Tu Word casi no tiene texto que pueda leer; quizá está hecho con imágenes o cuadros de diseño. Súbelo en PDF exportado desde Word o Google Docs." : "No logro leer el texto de tu PDF: está guardado como imagen 📸 Las empresas que usan programas para filtrar CV tampoco lo pueden leer, así que conviene arreglarlo.<br><b>Si lo hiciste en Canva:</b> Compartir → Descargar → elige <b>«PDF estándar»</b> y deja sin marcar <b>«Aplanar PDF»</b>.<br><b>En Word o Google Docs:</b> Archivo → Descargar o Guardar como → PDF.<br>Si es una foto o un escaneo, mejor hazlo conmigo desde cero: te guío y queda listo en Word.", "", "wow"); }
       const modelo = R.modeloDesdePDF({ ...pdf, situacion: S.final ? (S.cv.situacion || S.sitRev) : S.sitRev, vacante: vac() });
       const res = R.evaluarCV(modelo);
       S.revCarlos = deCarlos; S.revImport = S.final ? null : R.importarCV(modelo, CFG.carreras);

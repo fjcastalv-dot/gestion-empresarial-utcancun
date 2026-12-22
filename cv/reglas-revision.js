@@ -401,7 +401,7 @@ const ORTOGRAFIA = {
   vehiculo: "vehículo", vehiculos: "vehículos", mecanicos: "mecánicos", tecnicos: "técnicos", rapidamente: "rápidamente", unicamente: "únicamente", basicamente: "básicamente"
 };
 /* Errores frecuentes de estudiantes que están a más de una letra de distancia (el diccionario no los alcanza solo) */
-const ERRORES_COMUNES = { cancun: "Cancún", avilidad: "habilidad", abilidad: "habilidad", havilidad: "habilidad", avilidades: "habilidades", abilidades: "habilidades", havilidades: "habilidades",
+const ERRORES_COMUNES = { cancun: "Cancún", inovacion: "innovación", inovador: "innovador", inovadora: "innovadora", mannager: "manager", managger: "manager", bussines: "business", busines: "business", bussiness: "business", comunity: "community", iels: "IELTS", avilidad: "habilidad", abilidad: "habilidad", havilidad: "habilidad", avilidades: "habilidades", abilidades: "habilidades", havilidades: "habilidades",
   desicion: "decisión", desiciones: "decisiones", conosimiento: "conocimiento", conosimientos: "conocimientos", sertificado: "certificado", sertificados: "certificados",
   sertificacion: "certificación", nesesario: "necesario", nesesaria: "necesaria", nesesidades: "necesidades", ecselente: "excelente", exelentes: "excelentes",
   atravez: "a través", travez: "través", aveces: "a veces", porfavor: "por favor", enbase: "con base", serbicio: "servicio", serbicios: "servicios",
@@ -464,6 +464,7 @@ function pareceDireccion(text) {
 }
 
 /* Correo poco profesional */
+const nombreConNumeros = correo => /^[a-z]{4,}[._-]?[a-z]*[._-]?\d{5,}$/.test(norm(String(correo || "").split("@")[0])) && !APODOS.some(a => norm(correo).includes(a));
 function correoPocoProfesional(correo) {
   const local = norm(String(correo || "").split("@")[0]);
   if (!local) return false;
@@ -804,7 +805,8 @@ function ciudadEstado(v) {
 }
 /* Herramientas del catálogo que aparecen en un texto («Manejo de Excel intermedio» → ["Excel"]) */
 function herramientasEn(t) {
-  const n = " " + norm(t).replace(/[^a-z0-9+#]+/g, " ") + " ";
+  // Faltas comunes al escribir marcas («Meta bussines suit», «Power Bi», «Exel», «Autocad»)
+  const n = " " + norm(t).replace(/\bbus+ine+s+\b/g, "business").replace(/\bbusiness suit\b/g, "business suite").replace(/\bexc?ell?\b/g, "excel").replace(/[^a-z0-9+#]+/g, " ") + " ";
   const cat = [...new Set([...Object.values(CV_CONFIG.herramientas || {}).flat(), ...MARCAS_EXTRA])];
   return cat.filter(x => { const k = norm(x).replace(/[^a-z0-9+#]+/g, " ").trim(); return k.length >= 2 && n.includes(" " + k + " "); })
     .filter((x, i, a) => !a.some(y => y !== x && norm(y).includes(norm(x)) && norm(y).length > norm(x).length));   // «Power BI» gana a «BI»
@@ -1012,7 +1014,11 @@ const SECCIONES = {
   "Perfil": ["perfil", "perfil profesional", "resumen", "resumen profesional", "objetivo", "objetivo profesional", "acerca de mi", "sobre mi"]
 };
 const TODOS_TITULOS = Object.values(SECCIONES).flat().concat(["idiomas", "proyectos", "certificaciones", "cursos", "contacto", "datos de contacto", "referencias", "logros", "voluntariado", "informacion adicional"]);
-const esTitulo = l => { const n = norm(l).replace(/[:•|]/g, "").trim(); return n.length <= 40 && TODOS_TITULOS.some(t => n === t || n.startsWith(t + " ") || n.endsWith(" " + t)); };
+// Títulos con letras espaciadas de Canva («S O B R E M Í», «E X P E R I E N C I A L A B O R A L»): se comparan sin espacios
+const espaciado = n => /^(\S\s){3,}\S$/.test(n);
+const esTitulo = l => { const n = norm(l).replace(/[:•|]/g, "").trim();
+  if (espaciado(n)) { const j = n.replace(/\s/g, ""); return TODOS_TITULOS.some(t => { const k = t.replace(/\s/g, ""); return j === k || j.startsWith(k) || j.endsWith(k); }); }
+  return n.length <= 40 && TODOS_TITULOS.some(t => n === t || n.startsWith(t + " ") || n.endsWith(" " + t)); };
 
 function telefono10(texto) {
   const rx = /(\+?\s?52[\s\-.]*)?(\(?\d{2,3}\)?[\s\-.]*)?\d{3,4}[\s\-.]*\d{4}/g;
@@ -1215,8 +1221,14 @@ function evaluarCV(m) {
   const c = m.contacto || {};
   const typo = c.correo && correoSugerido(c.correo);
   add("Forma", "contacto", 3, typo ? 0 : (c.correo ? 1 : 0) + (c.tel ? 1 : 0) + (c.correo && !correoPocoProfesional(c.correo) ? 1 : 0),
-    typo ? `Tu correo parece tener un error: «${c.correo}». ¿Es «${typo}»? Si está mal, las empresas no podrán responderte.` : !c.correo || !c.tel ? `No encontré tu ${!c.correo && !c.tel ? "correo ni tu teléfono" : !c.correo ? "correo" : "teléfono de 10 dígitos"}. ¡Sin eso no pueden contactarte!` : `Tu correo «${c.correo}» se ve poco profesional. Crea uno gratis con tu nombre (por ejemplo, nombre.apellido@gmail.com): es lo primero que ve la empresa.`, "Tus datos de contacto están completos y se ven profesionales.", { danger: !c.correo || !c.tel || !!typo || correoPocoProfesional(c.correo), clave: !c.correo || !c.tel ? "contacto" : "correo" });
+    typo ? `Tu correo parece tener un error: «${c.correo}». ¿Es «${typo}»? Si está mal, las empresas no podrán responderte.` : !c.correo || !c.tel ? `No encontré tu ${!c.correo && !c.tel ? "correo ni tu teléfono" : !c.correo ? "correo" : "teléfono de 10 dígitos"}. ¡Sin eso no pueden contactarte!` : `Tu correo «${c.correo}» se ve poco profesional. Crea uno gratis con tu nombre (por ejemplo, nombre.apellido@gmail.com): es lo primero que ve la empresa.`, "Tus datos de contacto están completos y se ven profesionales.", { danger: !c.correo || !c.tel || !!typo || (correoPocoProfesional(c.correo) && !nombreConNumeros(c.correo)), clave: !c.correo || !c.tel ? "contacto" : "correo" });
+  // Correo con nombre y muchos números («nombre20251234@…»): no es grave, pero cuesta dictarlo
+  { const it = its[its.length - 1]; if (it && it.clave === "correo" && c.correo && !typo && c.tel && nombreConNumeros(c.correo)) it.msg = `Tu correo «${c.correo}» lleva tu nombre, bien; los números largos lo hacen difícil de dictar y recordar. Si puedes, crea uno como nombre.apellido@gmail.com.`; }
   if (!joven && !c.link) add("Forma", "link", 1, .5, "Opcional: un enlace a LinkedIn o portafolio ayuda a que conozcan más de ti.", "", { opcional: true });
+  // Portafolio (Canva, Behance, Drive, GitHub, sitio propio): en mercadotecnia, diseño y TI es lo que más convence; se reconoce siempre
+  if (c.portafolio) its.push({ grupo: "Forma", zona: "", max: 0, pts: 0, ok: true, clave: "portafolio", msg: "Incluyes tu portafolio: la empresa puede ver tu trabajo, no solo leerlo. En mercadotecnia, diseño y TI es de lo que más convence." });
+  else if (/mercadotec|marketing|diseñ|disen|publicidad|comunicaci|redes sociales|community|contenido|software|programa|desarroll|web|fotograf|video/.test(norm(m.texto || "")))
+    its.push({ grupo: "Forma", zona: "", max: 0, pts: 0, ok: false, opcional: true, clave: "portafolio", msg: "En tu área, un portafolio con tus mejores trabajos (en Canva, Behance, Google Drive o GitHub) puede pesar más que el propio CV. Pon el enlace junto a tus datos de contacto." });
   // Periodo largo sin actividad: solo un consejo (no resta puntos)
   const hu = huecos(m.texto || "");
   if (hu.length) its.push({ grupo: "Coherencia", zona: "", max: 0, pts: 0, ok: false, opcional: true, clave: "huecos", msg: `Entre ${hu[0].desde} y ${hu[0].hasta} no aparece actividad. No es un problema: si te lo preguntan, cuéntalo con naturalidad (estudios, familia, un emprendimiento) o agrega un curso o proyecto de ese periodo.` });
@@ -1280,7 +1292,8 @@ function evaluarCV(m) {
   mejoras.forEach(x => { x.gana = Math.max(1, Math.round((x.max - x.pts) / max * 100)); });
   const top = mejoras.filter(x => !x.opcional).slice(0, 3);
   const potencial = Math.min(100, score + top.reduce((a, x) => a + x.gana, 0));
-  const bien = [...its.filter(x => x.ok && !x.oculto && x.msg).map(x => x.msg), ...its.filter(x => !x.ok && x.parcial && x.pts >= x.max * .3).map(x => x.parcial)];
+  // El portafolio va primero: es de lo que más pesa para conseguir empleo en mercadotecnia, diseño y TI (casos de egresados contratados)
+  const bien = [...its.filter(x => x.ok && !x.oculto && x.msg).sort((a, b) => (b.clave === "portafolio") - (a.clave === "portafolio")).map(x => x.msg), ...its.filter(x => !x.ok && x.parcial && x.pts >= x.max * .3).map(x => x.parcial)];
   return { items: its, score, base, recorte, potencial: Math.max(potencial, score, base > score ? base : 0), top: top.length, bien, mejoras, faltas: ac, sensibles: sens, grave, informal: inf, banda: inf.length ? "Tu CV tiene lenguaje informal: corrígelo antes de enviarlo, es lo primero que nota un reclutador. ¡Con unos cambios queda mucho mejor! 💪" : grave ? "Antes de enviarlo, corrige lo marcado con ⚠️: es lo primero que nota un reclutador." : bandaCV(score) };
 }
 
@@ -1288,15 +1301,116 @@ const recorta = (t, n = 60) => { t = String(t || ""); return t.length > n ? t.sl
 /* ---------- Del PDF al mismo modelo que usa el asistente ---------- */
 const SECCION_DE = [
   ["blandas", ["habilidades blandas", "competencias blandas", "soft skills", "habilidades interpersonales", "competencias personales"]],
+  ["habilidades", ["habilidades duras", "habilidades tecnicas", "competencias tecnicas", "hard skills", "competencias clave", "conocimientos tecnicos"]],
   ["idiomas", ["idiomas", "idioma", "lenguas"]],
-  ["certs", ["certificaciones", "cursos", "cursos y certificaciones", "certificaciones y cursos", "diplomados", "capacitacion"]],
+  ["certs", ["certificaciones", "certificados", "cursos", "cursos y certificaciones", "certificaciones y cursos", "diplomados", "capacitacion", "logros y certificaciones"]],
   ["proyectos", ["proyectos", "proyectos destacados", "logros", "voluntariado"]],
   ["experiencia", SECCIONES["Experiencia"]], ["educacion", SECCIONES["Educación"]], ["habilidades", SECCIONES["Habilidades"]], ["perfil", SECCIONES["Perfil"]],
   ["otra", ["contacto", "datos de contacto", "referencias", "informacion adicional"]]
 ];
 const TITULOS_PDF = SECCION_DE.flatMap(x => x[1]);
-const tituloPdf = l => { const n = norm(l).replace(/[:•|]/g, "").trim(); if (n.length > 40 || words(n).length > 5) return ""; const k = SECCION_DE.find(([, al]) => al.some(t => n === t || n.startsWith(t + " ") || n.endsWith(" " + t) || n.startsWith(t + " y "))); return k ? k[0] : ""; };
+const tituloPdf = l => { let n = norm(l).replace(/[:•|]/g, "").trim();
+  if (espaciado(n)) { const j = n.replace(/\s/g, ""); const k = SECCION_DE.find(([, al]) => al.some(t => { const q = t.replace(/\s/g, ""); return j === q || j.startsWith(q) || j.endsWith(q); })); return k ? k[0] : ""; }
+  if (n.length > 40 || words(n).length > 5) return ""; const k = SECCION_DE.find(([, al]) => al.some(t => n === t || n.startsWith(t + " ") || n.endsWith(" " + t) || n.startsWith(t + " y "))); return k ? k[0] : ""; };
+/* ---------- Del PDF a renglones en orden de lectura ----------
+   paginas: [{ ancho, items: [{ x, y, w, s }] }] (coordenadas de pdf.js: y crece hacia arriba).
+   Diseños de Canva y similares:
+   - Dos columnas de texto (educación a la izquierda, habilidades a la derecha): cada columna se lee completa, primero la izquierda.
+   - Columna angosta solo con títulos («EXPERIENCIA», «SOBRE MÍ»): cada título se pone antes del bloque de texto que le toca.
+   - Un renglón con huecos grandes se parte en pedazos, salvo una fecha alineada a la derecha («… 2023 - 2025»), que se queda en su renglón.
+   Devuelve { lineas, columnas } (columnas: el diseño tiene columnas o tablas). */
+const ES_FECHA_SEG = t => /^((ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\w*\.?\s*(de\s*)?)?((19|20)\d{2}|actual|presente|actualidad|hoy)\b/i.test(norm(t).trim()) && words(t).length <= 7;
+function lineasPdf(paginas) {
+  const lineas = []; let conHueco = 0, total = 0, bandas = 0;
+  for (const pg of paginas || []) {
+    const W = pg.ancho || 600, filas = [];
+    for (const it of pg.items || []) {
+      if (!it.s || !it.s.trim()) continue;
+      let f = filas.find(r => Math.abs(r.y - it.y) < 3);
+      if (!f) { f = { y: it.y, items: [] }; filas.push(f); }
+      f.items.push(it);
+    }
+    filas.sort((a, b) => b.y - a.y);
+    filas.forEach(f => f.items.sort((a, b) => a.x - b.x));
+    // Pedazos de un renglón separados por huecos grandes
+    const segs = f => { const out = [[]]; let fin = null;
+      for (const it of f.items) { if (fin !== null && it.x - fin > W * .06) out.push([]); out[out.length - 1].push(it); fin = Math.max(fin ?? -1, it.x + (it.w || 0)); }
+      return out.map(sg => ({ x: sg[0].x, fin: Math.max(...sg.map(i => i.x + (i.w || 0))), t: sg.reduce((a, i, k) => a + (k && i.x - (sg[k - 1].x + (sg[k - 1].w || 0)) > 1.5 ? " " : "") + i.s, "").replace(/\s+/g, " ").trim() })).filter(s => s.t); };
+    const txt = f => segs(f).map(s => s.t).join(" ");
+    // ¿Hay una canaleta vertical (x = g) que ningún texto cruza en un tramo largo de renglones, con texto a ambos lados?
+    const cruza = (f, g) => f.items.some(i => i.x < g - 1 && i.x + (i.w || 0) > g + 1);
+    let usados = new Set(), salida = [];
+    const candidatos = [];
+    filas.forEach((f, k) => { const sg = segs(f); for (let j = 1; j < sg.length; j++) if (!ES_FECHA_SEG(sg[j].t)) candidatos.push({ k, g: (sg[j - 1].fin + sg[j].x) / 2 }); });
+    // Columnas que nunca comparten renglón (alturas distintas): la canaleta queda justo antes de donde empieza un renglón a media hoja
+    filas.forEach((f, k) => { const x0 = f.items[0].x; if (x0 > W * .25 && x0 < W * .8 && !ES_FECHA_SEG(txt(f))) candidatos.push({ k, g: x0 - 2 }); });
+    const tramos = [];
+    for (const c of candidatos) {
+      if (c.g < W * .2 || c.g > W * .8) continue;
+      let a = c.k, b = c.k;
+      while (a > 0 && !cruza(filas[a - 1], c.g)) a--;
+      while (b < filas.length - 1 && !cruza(filas[b + 1], c.g)) b++;
+      const izq = [], der = [];
+      // Cuentan los renglones con texto de verdad (no fechas sueltas ni viñetas)
+      const conTexto = its => { const t = its.map(i => i.s).join(" "), q = espaciado(norm(t).trim()) ? t.replace(/\s/g, "") : t; return /[a-záéíóúñ]{3}/i.test(q) && !ES_FECHA_SEG(t); };
+      for (let k = a; k <= b; k++) { const l = filas[k].items.filter(i => i.x + (i.w || 0) <= c.g), r = filas[k].items.filter(i => i.x >= c.g); if (conTexto(l)) izq.push(k); if (conTexto(r)) der.push(k); }
+      // El tramo va de donde ya hay texto en las dos columnas a donde una de ellas se acaba
+      let ta = Math.max(izq[0], der[0]); const tb = Math.min(izq[izq.length - 1], der[der.length - 1]);
+      // El primer renglón de la columna derecha puede ir un poco arriba del primero de la izquierda (párrafo que empieza antes que su título)
+      const gs = filas.slice(a, b + 1).map((f, j, xs) => j ? xs[j - 1].y - f.y : 0).filter(g => g > 3).sort((x, y) => x - y), paso = gs[Math.floor(gs.length / 4)] || 12;
+      while (ta > a && der.includes(ta - 1) && !izq.includes(ta - 1) && filas[ta - 1].y - filas[ta].y <= paso * 1.6) ta--;
+      if (izq.length >= 2 && der.length >= 2 && tb > ta) tramos.push({ a: ta, b: tb, g: c.g });
+    }
+    // Si varias canaletas se enciman, gana la que abarca más renglones
+    const elegidos = [];
+    tramos.sort((x, y) => (y.b - y.a) - (x.b - x.a)).forEach(t => { if (!elegidos.some(u => t.a <= u.b && t.b >= u.a)) elegidos.push(t); });
+    tramos.length = 0; tramos.push(...elegidos.sort((x, y) => x.a - y.a));
+    const lado = (f, g, izq) => ({ y: f.y, items: f.items.filter(i => izq ? i.x + (i.w || 0) <= g : i.x >= g) });
+    let k = 0;
+    while (k < filas.length) {
+      const t = tramos.find(t => t.a === k);
+      if (!t) { salida.push(...segsFila(filas[k])); k++; continue; }
+      bandas++;
+      const L = [], D = [];
+      for (let j = t.a; j <= t.b; j++) { const l = lado(filas[j], t.g, true), r = lado(filas[j], t.g, false); if (l.items.length) L.push(l); if (r.items.length) D.push(r); }
+      const lt = L.map(txt), dt = D.map(txt);
+      // Columna de títulos: casi todo lo de un lado son títulos → cada título va antes de su bloque del otro lado
+      const titulosL = lt.filter(x => esTitulo(x) || tituloPdf(x)).length;
+      if (lt.length && titulosL / lt.length >= .7 && D.length > L.length) {
+        const gaps = D.slice(1).map((r, j) => D[j].y - r.y).filter(g => g > 3).sort((a, b) => a - b), med = gaps[Math.floor(gaps.length / 4)] || 12;   // interlineado normal: el cuartil bajo
+        // Inicio de cada bloque: renglón separado del anterior por más de 1.4 veces el interlineado normal
+        const inicios = D.map((r, j) => j === 0 || D[j - 1].y - r.y > med * 1.4);
+        const antes = new Map();
+        L.forEach(h => { let j = D.findIndex(r => r.y <= h.y + 2); if (j < 0) j = D.length - 1; while (j > 0 && !inicios[j]) j--; if (D[j].y < h.y - med * 3) j = D.findIndex(r => r.y <= h.y + 2); antes.set(j, [...(antes.get(j) || []), h]); });
+        D.forEach((r, j) => { (antes.get(j) || []).forEach(h => salida.push(...segsFila(h))); salida.push(...segsFila(r)); });
+      } else { L.forEach(r => salida.push(...segsFila(r))); D.forEach(r => salida.push(...segsFila(r))); }
+      k = Math.max(k + 1, t.b + 1);
+    }
+    function segsFila(f) {
+      const sg = segs(f); if (!sg.length) return [];
+      total++;
+      // Una fecha alineada a la derecha se queda en el mismo renglón; un título pegado al texto se separa
+      const out = []; let cur = sg[0].t;
+      for (let j = 1; j < sg.length; j++) { if (ES_FECHA_SEG(sg[j].t)) cur += " " + sg[j].t; else { out.push(cur); cur = sg[j].t; } }
+      out.push(cur);
+      if (out.length > 1) conHueco++;
+      return out;
+    }
+    // Un párrafo partido en varios renglones («…mantenimiento de los» / «equipos del hotel…») se vuelve a unir:
+    // el siguiente empieza con minúscula y el actual no cierra con punto ni es título. «o Word» (viñeta «o») no se une.
+    const unidas = [];
+    for (const l0 of salida) { const l = l0.replace(/\s+/g, " ").trim(); if (!l) continue;
+      const prev = unidas[unidas.length - 1];
+      if (prev && /^[a-záéíóúñü]/.test(l) && !/^o\s+[A-ZÁÉÍÓÚÑ]/.test(l) && !/[.:;!?]$/.test(prev) && !esTitulo(prev) && !tituloPdf(prev) && !EMAIL_RX.test(prev) && !/https?:|www\./i.test(prev)) unidas[unidas.length - 1] = prev + " " + l;
+      else unidas.push(l); }
+    lineas.push(...unidas);
+  }
+  return { lineas, columnas: bandas > 0 || (total >= 8 && conHueco / total > .2 && conHueco >= 4) };
+}
 const VINETA = /^[•\-*▪●◦·–]\s*/;
+// Enlace o mención de portafolio: «Portafolio: https://…», Behance, sitio de Canva, GitHub, Drive, Wix…
+const portafolioEn = t => { const n = norm(t || ""); const m = String(t || "").match(/https?:\/\/\S+|\b[\w-]+\.(my\.canva\.site|canva\.site|behance\.net|github\.io|wixsite\.com|carrd\.co)\S*/i);
+  return (m && /canva\.site|behance|github|wixsite|carrd|drive\.google|portfolio|portafolio|dribbble|notion\.site|youtube\.com\/@/i.test(m[0])) || (m && /\b(portafolio|portfolio)\b/.test(n)) ? m[0] : ""; };
 function modeloDesdePDF(e) {
   const texto = e.texto || "", crudas = (e.lineas || texto.split("\n")).map(l => l.trim()).filter(Boolean);
   // Une los renglones que el PDF partió por el ancho de la hoja (la continuación empieza en minúscula o la línea anterior quedó abierta)
@@ -1304,7 +1418,8 @@ function modeloDesdePDF(e) {
   for (const l of crudas) {
     const prev = lineas[lineas.length - 1];
     // Solo en PDF (en Word cada párrafo ya viene completo) y si el renglón anterior llegó casi al margen
-    if (!e.word && prev && prev.length >= 55 && !tituloPdf(l) && !VINETA.test(l) && !tituloPdf(prev) && (/^[a-záéíóúüñ(]/.test(l) || /[,;:]$|\b(de|del|la|el|los|las|un|una|y|e|o|a|al|en|con|para|por|que)$/i.test(prev))) lineas[lineas.length - 1] = prev + " " + l;
+    // Nunca se pega un correo, enlace o teléfono, ni algo después de un punto final
+    if (!e.word && prev && prev.length >= 55 && !tituloPdf(l) && !VINETA.test(l) && !tituloPdf(prev) && !/@|https?:|www\./i.test(l) && !/[.!?]$/.test(prev) && (/^[a-záéíóúüñ(]/.test(l) || /[,;:]$|\b(de|del|la|el|los|las|un|una|y|e|o|a|al|en|con|para|por|que)$/i.test(prev))) lineas[lineas.length - 1] = prev + " " + l;
     else lineas.push(l);
   }
   const sec = {}; let cur = "cabecera";
@@ -1351,7 +1466,14 @@ function modeloDesdePDF(e) {
   for (const l of sec.habilidades || []) for (const t of trozos(l)) { if (IDI.test(norm(t))) idiomas.push({ idioma: t }); else if (!blandaDe(t)) skills.push(t); }
   for (const l of sec.idiomas || []) for (const t of trozos(l)) if (IDI.test(norm(t))) idiomas.push({ idioma: t });
   if (!idiomas.length) lineas.forEach(l => { const mm = norm(l).match(IDI); if (mm && /(nivel|a1|a2|b1|b2|c1|c2|basico|intermedio|avanzado|toefl|cambridge)/.test(norm(l))) idiomas.push({ idioma: mm[1] }); });
+  // Perfil sin título: un párrafo largo arriba, antes de la primera sección (lo común en Canva)
+  if (!sec.perfil) { const p = (sec.cabecera || []).find(l => words(l).length >= 18 && !/@|https?:|www\./i.test(l)); if (p) { sec.perfil = [p]; sec.cabecera = sec.cabecera.filter(l => l !== p); } }
   const perfil = (sec.perfil || []).join(" ");
+  // Herramientas que aparecen en cursos, idiomas, competencias o actividades («* Excel 70%», «en CONTPAQi») también cuentan
+  const vistasSk = new Set(skills.map(x => norm(x)));
+  herramientasEn(lineas.filter(l => !tituloPdf(l)).join("\n")).forEach(h => { if (![...vistasSk].some(v => v.includes(norm(h)))) { skills.push(h); vistasSk.add(norm(h)); } });
+  // Certificaciones fuera de su sección («Inglés: TOEFL ITP 540», «Certificado CCNA»)
+  const certsFuera = (sec.certs || []).length ? 0 : lineas.filter(l => !tituloPdf(l) && /\b(certificad[oa]|certificacion|diplomado|toefl|toeic|ielts|cambridge|ccna|cisco|first certificate)\b/.test(norm(l))).length;
   // Secciones que espera un reclutador
   const faltanSecciones = [["experiencia", "Experiencia"], ["educacion", "Educación"], ["habilidades", "Habilidades"], ["perfil", "Perfil"]]
     .filter(([k]) => !sec[k] && !(k === "experiencia" && sec.proyectos) && !(k === "habilidades" && sec.blandas)).map(x => x[1]);
@@ -1363,8 +1485,8 @@ function modeloDesdePDF(e) {
   const coherencia = fmts.size > 1 ? [["Usa el mismo formato en todas las fechas, por ejemplo 03/2025.", ""]] : [];
   const alumno = Object.entries(sec).filter(([k]) => k !== "cabecera").flatMap(([, ls]) => ls);
   return { fuente: "pdf", situacion: e.situacion, vacante: e.vacante, req: null, texto, alumno, perfil,
-    contacto: { correo: (texto.match(EMAIL_RX) || [])[0] || "", tel: telefono10(texto) || "", link: (texto.match(/(linkedin\.com\/\S+|https?:\/\/\S+)/i) || [])[0] || "" },
-    exps, pros, blandas, skills, idiomas, certs: (sec.certs || []).length, faltanSecciones, paginas: e.paginas, diseno: { imagenes: e.imagenes, columnas: e.columnas }, coherencia };
+    contacto: { correo: (texto.match(EMAIL_RX) || [])[0] || "", tel: telefono10(texto) || "", link: (texto.match(/(linkedin\.com\/\S+|https?:\/\/\S+)/i) || [])[0] || "", portafolio: portafolioEn(texto) },
+    exps, pros, blandas, skills, idiomas, certs: (sec.certs || []).length || certsFuera, faltanSecciones, paginas: e.paginas, diseno: { imagenes: e.imagenes, columnas: e.columnas }, coherencia };
 }
 
 /* ---------- Marca de agua de Carlos ----------
@@ -1782,5 +1904,5 @@ function matchVacante(v, { texto = "", respuestas = null, modelo = null } = {}) 
 
 window.CV_REGLAS = { recorta, nombrePropio, idiomaPropio, objetivoVago, evaluarCV, modeloDesdePDF, bandaCV, BLANDAS_SINONIMOS, acentos, corregirAcentos, incompleta, BLANDAS_GUIA, coachBlanda, coachLinea, analizarSTAR, verbosRepetidos, titulo, oracion, correoSugerido, normalizarLink, categoriaDe, IA_RX, tieneDato, cobertura, ORTO_VERBOS, CV_CONFIG, PESOS, POR_QUE, LECCION, DEBILES, GENERICAS, ORTOGRAFIA, APODOS,
   norm, words, datosSensibles, pareceDireccion, correoPocoProfesional, alertasLinea, cambiarInicio,
-  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca, herramientasEn, primeraPersona, ciudadEstado, ortoTitulo, ortoLista, sinVineta, lineas, idiomaReq, huecos, MARCA_CARLOS, esDeCarlos, sinMarca, importarCV, sinEtiquetas, nivelDe, EQUIVALENCIAS, rangosFechas, claveDe, clavesVacante, NIVEL_PALABRA };
+  revisarTexto, matchVacante, limpiaReq, contiene, EMAIL_RX, tipoReq, esEstadia, incoherencia, aPresente, cubreReq, mesesExperiencia, SIGLAS, informal, formalizar, informalMsg, telRelleno, marca, herramientasEn, primeraPersona, ciudadEstado, ortoTitulo, ortoLista, sinVineta, lineas, idiomaReq, huecos, MARCA_CARLOS, esDeCarlos, sinMarca, importarCV, lineasPdf, portafolioEn, tituloPdf, herramientasEn: herramientasEn, sinEtiquetas, nivelDe, EQUIVALENCIAS, rangosFechas, claveDe, clavesVacante, NIVEL_PALABRA };
 })();
