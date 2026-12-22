@@ -183,6 +183,12 @@ Se pasaron por «Revisar mi CV» 3 CV de egresados que sí consiguieron empleo y
   - «Autoestudio», «Enlace con…», «postural», «vitae», «min» y marcas de flyers.
   - Nuevo: «Integrate» → «Intégrate».
 
+## Buzón de quejas, sugerencias y fallas (22-12-2026) — pedido de Javier
+- Botón «!» en el encabezado de Carlos: abre el correo a bolsadetrabajo@utcancun.edu.mx con el asunto fijo «Sugerencia o falla que reportar de Carlos Veraza».
+- El cuerpo invita a describir la falla, decir qué esperaba y adjuntar capturas; agrega solo el paso en que estaba y si es celular o computadora (sin datos del CV).
+- Celular: botones del encabezado más compactos y sin la etiqueta BETA (el aviso de abajo ya dice «Versión beta»); la computadora no cambia.
+- Prueba: 1 recorrido crítico nuevo. (p7 vacante falló una vez porque LibreOffice no convirtió el Word en el entorno de pruebas; repetido, pasa con 95.)
+
 ## Simulación en vivo: Kevin, estudiante de Contaduría → Auxiliar contable (22-12-2026)
 Recorrido completo en Chrome con datos inventados (93 puntos). Correcciones aprobadas por Javier:
 - 🔴 La licenciatura **en curso** ya no cuenta como cumplida cuando la vacante la pide terminada: cuenta a medias, Carlos lo explica y, si el flyer es solo para egresados, lo avisa. Si la vacante acepta estudiantes o pasantes, cuenta completa.

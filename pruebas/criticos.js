@@ -302,6 +302,14 @@ async function prueba(nombre, fn) {
     return { ok: !/Y qué se logró/.test(t) && s !== "f_proy:0", nota: s };
   });
 
+  await prueba("Buzón (!) en el encabezado: abre el correo de Bolsa con el asunto fijo, invita a adjuntar capturas y dice el paso", async () => {
+    await estado(base({ terminado: false, step: "f_edu", hist: ["menu", "f_datos"] })); await abrir(); if (await paso() === "reanudar") await btn("Seguir");
+    await p.evaluate(() => { const a = document.querySelector("#cvBuzon"); a.addEventListener("click", ev => ev.preventDefault(), { once: true }); a.click(); });
+    const h = decodeURIComponent(await p.getAttribute("#cvBuzon", "href"));
+    return { ok: h.startsWith("mailto:bolsadetrabajo@utcancun.edu.mx?subject=Sugerencia o falla que reportar de Carlos Veraza&body=") && /adjunta capturas/.test(h) && /Paso en el que estaba: Educación · f_edu/.test(h) && !/Valeria|valeria\.gomez/.test(h),
+      nota: (h.match(/Paso en el que estaba: [^\n]*/) || [""])[0] };
+  });
+
   await b.close();
   let malas = 0;
   for (const [ok, n, nota, e] of res) { if (!ok) malas++; console.log(`${ok ? "✓" : "✗"} ${n}${nota ? "\n     " + nota : ""}${e ? "\n     errores JS: " + e : ""}`); }

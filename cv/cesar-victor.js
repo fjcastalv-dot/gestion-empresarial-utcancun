@@ -85,6 +85,7 @@ const avatar = (mood = "feliz", cls = "") => `<span class="cv-av ${cls}" data-mo
 const ICON = {
   son: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
   home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10"/></svg>',
+  buzon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5.5v8.5"/><path d="M12 18.4v.1"/></svg>',
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="on" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="off" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>',
   up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 18v-6M9 15l3-3 3 3"/></svg>',
@@ -94,6 +95,7 @@ document.body.insertAdjacentHTML("beforeend", `
 <button class="cv-fab" id="cvFab" type="button" aria-haspopup="dialog" aria-controls="cvPanel">${avatar("saluda")}<span class="long">Arma tu CV con Carlos Veraza</span><span class="short">Arma tu CV</span><span class="cv-tease" aria-hidden="true">¿Te ayudo con tu CV? 👋</span></button>
 <section class="cv-panel" id="cvPanel" role="dialog" aria-modal="false" aria-labelledby="cvTitle" hidden>
   <header class="cv-head">${avatar("feliz", "big")}<div><b id="cvTitle">Carlos Veraza <span class="cv-beta" title="Versión de prueba: sigo aprendiendo y mejorando con tus comentarios">Beta</span></b><small id="cvStatus"><i class="cv-online"></i><span>Asistente de CV · UT Cancún</span></small></div>
+    <a class="cv-x cv-buzon" id="cvBuzon" href="mailto:bolsadetrabajo@utcancun.edu.mx" aria-label="Reportar una falla o dejar una sugerencia" title="¿Encontraste una falla o tienes una sugerencia? Escríbenos">${ICON.buzon}</a>
     <button class="cv-x cv-sound" type="button" id="cvSound" aria-pressed="true" aria-label="Sonidos activados" title="Silenciar sonidos">${ICON.son}</button>
     <button class="cv-x cv-fullbtn" type="button" id="cvFull" aria-pressed="false" aria-label="Pantalla completa" title="Pantalla completa (con tu CV en vivo)">${ICON.full}</button>
     <button class="cv-x cv-home" type="button" id="cvHome" aria-label="Ir al menú principal" title="Menú principal">${ICON.home}</button>
@@ -2293,6 +2295,18 @@ function revisarSeccion() {
 if (vistaBolsa) new MutationObserver(revisarSeccion).observe(vistaBolsa, { attributes: true, attributeFilter: ["hidden"] });
 revisarSeccion();
 $("cvClose").addEventListener("click", cerrar);
+/* Buzón de quejas, sugerencias y fallas: abre el correo de Bolsa de Trabajo con un asunto fijo (para ubicarlo) y el paso en que estaba.
+   No incluye datos personales del CV. */
+const ASUNTO_BUZON = "Sugerencia o falla que reportar de Carlos Veraza";
+function correoBuzon() {
+  const st = STEPS[base(S.step)] || {}, donde = [st.bloque, S.step].filter(Boolean).join(" · ") || "Inicio";
+  const cuerpo = ["Hola, equipo de Bolsa de Trabajo:", "", "Quiero reportar una falla o dejar una sugerencia sobre Carlos Veraza.", "",
+    "¿Qué pasó o qué te gustaría mejorar?", "", "", "¿Qué esperabas que pasara?", "", "",
+    "Si puedes, adjunta capturas de pantalla de la falla que encontraste: nos ayudan a ubicarla y corregirla más rápido.", "",
+    `Paso en el que estaba: ${donde}`, `Dispositivo: ${innerWidth <= 560 ? "celular" : "computadora"}`, "", "¡Gracias por ayudarnos a mejorar!"].join("\n");
+  return `mailto:bolsadetrabajo@utcancun.edu.mx?subject=${encodeURIComponent(ASUNTO_BUZON)}&body=${encodeURIComponent(cuerpo)}`;
+}
+$("cvBuzon").addEventListener("click", ev => { ev.currentTarget.href = correoBuzon(); });
 $("cvFull").addEventListener("click", () => pantallaCompleta(!panel.classList.contains("cv-full")));
 pintarFlotante();
 // La ventana flotante también se arrastra tomándola por su barra superior (en computadora)

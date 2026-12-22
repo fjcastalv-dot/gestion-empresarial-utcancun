@@ -98,6 +98,8 @@
 .cv-head .cv-x:hover{background:rgba(255,255,255,.26);transform:rotate(90deg)}
 .cv-head > div{flex:1;min-width:0}
 .cv-head .cv-home:hover{transform:translateY(-2px)}
+.cv-head .cv-buzon{text-decoration:none}
+.cv-head .cv-buzon:hover{transform:translateY(-2px)}
 .cv-head .cv-x[hidden]{display:none}
 .cv-head .cv-x svg{width:18px;height:18px}
 
@@ -586,7 +588,12 @@
 }
 .cv-legal i{font-style:normal}.cv-legal .corto{display:none}
 @media (max-width:560px){
-  .cv-head b{font-size:.95rem}
+  /* Con el buzón (!) son 5 botones: más compactos y el título se recorta en vez de encimarse */
+  .cv-head .cv-x{width:32px;height:32px;margin-left:4px}
+  .cv-head .cv-x svg{width:16px;height:16px}
+  .cv-head > div{overflow:hidden}
+  .cv-head b{font-size:.95rem;display:block;overflow:hidden;text-overflow:ellipsis}
+  .cv-head b .cv-beta{display:none}   /* el aviso de abajo ya dice «Versión beta» */
   .cv-head .cv-beta{font-size:.58rem;padding:1px 6px;vertical-align:2px}
   .cv-legal .largo{display:none}.cv-legal .corto{display:inline}
 }
