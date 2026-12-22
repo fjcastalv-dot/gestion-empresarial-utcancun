@@ -1445,7 +1445,14 @@ function modeloDesdePDF(e) {
   const empiezaVerbo = l => { const w = primera(l), k = norm(w); return /[éí]$/.test(w) || !!ORTO_VERBOS[k] || !!PRESENTE[k] || IRREG_PASADO.includes(k); };
   const exps = []; let x = null;
   const lsExp = sec.experiencia || [];
+  // Renglones que no son puestos ni actividades: referencias, teléfonos, enlaces, idiomas
+  const NO_PUESTO = l => { const n = norm(l); return /^(jefe inmediato|referencia|referencias|contacto|tel(efono)?\b|cel(ular)?\b|num\.?\b|numero\b|portafolio|portfolio|linkedin)\b/.test(n) || /@|https?:|www\./.test(n)
+    || (/^[\d\s()+.-]{8,}$/.test(n.replace(/^(tel|cel|num)\.?:?\s*/, ""))) || (/\b(ingles|frances|aleman|italiano|portugues)\b/.test(n) && /\b(basico|intermedio|avanzado|nativo|[abc][12])\b/.test(n) && words(l).length <= 5); };
+  // El nombre de la persona que el diseño dejó dentro de Experiencia («Nombre Apellido»): coincide con su correo o con el primer renglón
+  const local = norm(((texto.match(EMAIL_RX) || [])[0] || "").split("@")[0]), primero = norm((sec.cabecera || [])[0] || "");
+  const esNombre = l => { const ws = l.trim().split(/\s+/); return ws.length <= 3 && ws.every(w => /^[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+$/.test(w)) && (local.includes(norm(ws[0])) || primero.includes(norm(ws[0]))) && norm(ws[0]).length >= 4; };
   for (const [ix, l] of lsExp.entries()) {
+    if (NO_PUESTO(l) || esNombre(l)) continue;
     const actual = /actualidad|presente/i.test(l);
     // Encabezado de puesto sin fecha en el mismo renglón: «Puesto · Empresa» o renglón seguido de uno que solo trae fechas
     const sig = lsExp[ix + 1] || "", soloFecha = t => conFecha(t) && words(sinFechas(t)).length <= 3;
@@ -1484,7 +1491,10 @@ function modeloDesdePDF(e) {
   for (const l of sec.idiomas || []) for (const t of trozos(l)) if (IDI.test(norm(t))) idiomas.push({ idioma: t });
   if (!idiomas.length) lineas.forEach(l => { const mm = norm(l).match(IDI); if (mm && /(nivel|a1|a2|b1|b2|c1|c2|basico|intermedio|avanzado|toefl|cambridge)/.test(norm(l))) idiomas.push({ idioma: mm[1] }); });
   // Perfil sin título: un párrafo largo arriba, antes de la primera sección (lo común en Canva)
-  if (!sec.perfil) { const p = (sec.cabecera || []).find(l => words(l).length >= 18 && !/@|https?:|www\./i.test(l)); if (p) { sec.perfil = [p]; sec.cabecera = sec.cabecera.filter(l => l !== p); } }
+  // Debe sonar a perfil y no traer datos personales ni ser una actividad con «Lugar: …»
+  const PARECE_PERFIL = /\b(soy|estudiante|egresad[oa]|profesional|busco|me (considero|caracterizo|interesa|motiva|gusta|apasiona)|con experiencia|responsable|proactiv[oa]|comprometid[oa]|interesad[oa]|tecnico|ingenier[oa]|licenciad[oa]|joven|enfocad[oa]|especialista|experiencia en|conocimientos en|habilidades (en|para)|mercadolog[oa]|contador[a]?|administrador[a]?|chef|cocinero|disenador[a]?|desarrollador[a]?)\b/;
+  const DATOS = /\bcurp\b|\brfc\b|\bnss\b|\b(sm|mz|lt|c\.?p)\.?\s*\d|\bcalle\b|\bcol(onia)?\.?\s|\d{5,}/i;
+  if (!sec.perfil) { const p = (sec.cabecera || []).find(l => words(l).length >= 18 && !/@|https?:|www\./i.test(l) && !DATOS.test(l) && !/^[^:]{3,40}:/.test(l) && PARECE_PERFIL.test(norm(l))); if (p) { sec.perfil = [p]; sec.cabecera = sec.cabecera.filter(l => l !== p); } }
   const perfil = (sec.perfil || []).join(" ");
   // Herramientas que aparecen en cursos, idiomas, competencias o actividades («* Excel 70%», «en CONTPAQi») también cuentan
   const vistasSk = new Set(skills.map(x => norm(x)));
@@ -1619,6 +1629,21 @@ function puntoFecha(t, fin) {
 const MES_SOLO = MES_RX.replace(/\\\.\?$/, "");
 function fechasCompletas(l) {
   let t = String(l);
+  // Formatos vistos en CV reales de egresados (22-12-2026):
+  // «05-09-2021 a 07-08-2025», «12/06/2023 - 06/10/2025» (día-mes-año) → «09/2021 – 08/2025»
+  t = t.replace(/\b(\d{1,2})[-\/.](\d{1,2})[-\/.]((?:19|20)\d{2}|\d{2})\b/g, (m, d, mm, a) => +mm >= 1 && +mm <= 12 && +d <= 31 ? `${mm}/${a.length === 2 ? "20" + a : a}` : m);
+  // «Abril/2024» → «Abril 2024»
+  t = t.replace(new RegExp(`\\b${MES_RX}\\s*\\/\\s*((?:19|20)\\d{2})`, "gi"), (m, mes, a) => `${mes} ${a}`);
+  // «7 de enero del 2025 al 26 de noviembre de 2026» → «enero 2025 al noviembre 2026»
+  t = t.replace(new RegExp(`\\b\\d{1,2}\\s+de\\s+${MES_RX}\\s+(?:de|del)\\s+((?:19|20)\\d{2})`, "gi"), (m, mes, a) => `${mes} ${a}`);
+  // «Abril 2025, Actualidad» → «Abril 2025 – Actualidad»
+  t = t.replace(/((?:19|20)\d{2})\s*,\s*(actual\w*|presente|a la fecha|hoy)\b/gi, "$1 – $2");
+  // «(2026) (ENERO - JUNIO)» → «ENERO 2026 – JUNIO 2026»
+  t = t.replace(new RegExp(`\\(\\s*((?:19|20)\\d{2})\\s*\\)\\s*\\(\\s*${MES_RX}\\s*[–—-]+\\s*${MES_RX}\\s*\\)`, "gi"), (m, a, m1, m2) => `${m1} ${a} – ${m2} ${a}`);
+  // «Mayo 2026 - Noviembre» (sin año al final): el segundo mes toma el mismo año
+  t = t.replace(new RegExp(`\\b${MES_RX}\\s*(?:de |del )?((?:19|20)\\d{2})\\s*([–—-]+|\\ba\\b|\\bal\\b)\\s*${MES_RX}(?![\\s\\w.,]*(?:19|20)\\d{2})`, "gi"), (m, m1, a, sep, m2) => `${m1} ${a} – ${m2} ${a}`);
+  // «2025- 2026», «2024-2024»: espacios disparejos alrededor del guion
+  t = t.replace(/\b((?:19|20)\d{2})\s*-\s*((?:19|20)\d{2}|actual\w*|presente)\b/gi, "$1 – $2");
   // mm/aa – mm/aa (año de dos dígitos solo dentro de un rango)
   t = t.replace(/\b(\d{1,2})\s*\/\s*(\d{2})\s*([–—-]+|\ba\b|\bal\b)\s*(\d{1,2})\s*\/\s*(\d{2})(?![\d\/])/g, (m, a, b, sep, c, d) => `${a}/20${b} – ${c}/20${d}`);
   t = t.replace(/\b(\d{1,2})\s*\/\s*(\d{2})\s*([–—-]+|\ba\b|\bal\b)\s*(actual\w*|presente|a la fecha|la fecha|hoy)/gi, (m, a, b, sep, f) => `${a}/20${b} – ${f}`);
@@ -1638,7 +1663,9 @@ function rangosFechas(texto) {
     for (const m of l.matchAll(RANGO_RX)) {
       const txt = m[0], partes = txt.split(/\s*(?:[–—]+|\s-+\s|(?<=\d)-(?=\d)|(?<=[a-z.])\s*-\s*(?=\d|[a-z])|\ba\b|\bal\b|\bhasta\b)\s*/i).filter(Boolean);
       const a = puntoFecha(partes[0], false), esAct = /actual|presente|la fecha|hoy/i.test(partes[partes.length - 1]);
-      const b = esAct ? ahora : puntoFecha(partes.slice(1).join(" ") || "", true);
+      let b = esAct ? ahora : puntoFecha(partes.slice(1).join(" ") || "", true);
+      // «2024-2024»: mismo año sin meses; cuenta como poco tiempo (igual que un año suelto), sin inflar
+      if (a !== null && b !== null && b < a && Math.floor(a / 12) === Math.floor(b / 12)) b = a;
       if (a === null || b === null || b < a || b - a > 600) continue;
       out.push({ a, b: Math.min(b, ahora), i, seccion });
     }
@@ -1646,7 +1673,8 @@ function rangosFechas(texto) {
   return out;
 }
 /* ¿El rango es de estudios y no de trabajo? Por su sección o, sin secciones, porque el renglón o el anterior hablan de una escuela */
-const esDeEstudios = (r, ls) => ["educacion", "certs", "proyectos", "idiomas"].includes(r.seccion) || (!r.seccion && ESCOLAR_RX.test(norm([ls[r.i - 1], ls[r.i]].join(" "))));
+// Fuera de Experiencia, un renglón que habla de una escuela es de estudios aunque el diseño lo haya dejado en otra sección (títulos en columna lateral)
+const esDeEstudios = (r, ls) => ["educacion", "certs", "proyectos", "idiomas"].includes(r.seccion) || (r.seccion !== "experiencia" && ESCOLAR_RX.test(norm([ls[r.i - 1], ls[r.i]].join(" "))));
 /* Meses trabajados según los rangos de fechas del CV, sin contar estadías, prácticas ni estudios, y sin duplicar traslapes */
 function mesesExperiencia(texto) {
   const ls = String(texto || "").split("\n"), meses = new Set();

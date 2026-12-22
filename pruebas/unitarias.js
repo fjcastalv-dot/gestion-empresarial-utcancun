@@ -402,6 +402,22 @@ R.CV_CONFIG.ejemplosPorCarrera.forEach(([k, o]) => {
  ["TSU en Tecnologías de la Información, área de infraestructura de redes digitales", "tecnolog|informacion|software|redes|sistemas|informatica"], ["Licenciatura en Gestión del Bienestar", "terapia|bienestar"]]
   .forEach(([prog, k]) => caso("ejemplos-carrera", `«${prog}» usa los ejemplos de ${k}`, (R.CV_CONFIG.ejemplosPorCarrera.find(([x]) => new RegExp(x).test(R.norm(prog))) || [])[0], k));
 
+/* ---------- 28. Revisión CV por CV (22-12-2026): fechas, estudios, puestos falsos y perfil ---------- */
+[["Periodo 05-09-2021 a 07-08-2025", [2021, 9, 2025, 8]], ["Inicio 12-06-2023 - 06-10-2025", [2023, 6, 2025, 10]], ["Abril/2024 – Octubre/2025", [2024, 4, 2025, 10]],
+ ["7 de enero del 2025 al 26 de noviembre de 2025", [2025, 1, 2025, 11]], ["Auxiliar técnico Abril 2025, Actualidad", [2025, 4, null, null]], ["FREELANCE (2025) (ENERO - JUNIO)", [2025, 1, 2025, 6]],
+ ["Bartender | Casino | Mayo 2024 - Noviembre", [2024, 5, 2024, 11]], ["2023- 2024 Cancún", [2023, 7, 2024, 6]], ["Recepcionista / mar. 2021 – feb. 2023", [2021, 3, 2023, 2]]]
+  .forEach(([t, e]) => { const r = R.rangosFechas("EXPERIENCIA\n" + t)[0]; caso("cv-por-cv", `fecha «${t}»`, r ? [Math.floor(r.a / 12), r.a % 12 + 1, e[2] === null ? null : Math.floor(r.b / 12), e[3] === null ? null : r.b % 12 + 1] : null, e); });
+caso("cv-por-cv", "«2024-2024» cuenta como poco tiempo (sin inflar)", R.rangosFechas("EXPERIENCIA\n2024-2024 Isla Mujeres").map(r => r.b - r.a), [0]);
+caso("cv-por-cv", "la ingeniería en curso no cuenta como experiencia aunque quede bajo otro título", R.mesesExperiencia("HABILIDADES\nIngeniería en redes 2025 - actual\nUniversidad Tecnológica de Cancún"), 0);
+caso("cv-por-cv", "un trabajo en la universidad sí cuenta si está en Experiencia", R.mesesExperiencia("EXPERIENCIA\nAuxiliar administrativa · Universidad Tecnológica de Cancún\n01/2024 – 12/2024") >= 12, true);
+{ const tx = ["Nombre Prueba", "correo.prueba@gmail.com", "EXPERIENCIA", "Mesero | Restaurante Ejemplo | Enero 2024 - Diciembre 2024", "Atendí 12 mesas por turno", "Jefe inmediato: Lic. Ejemplo", "Tel. 998 123 4567", "INGLÉS INTERMEDIO B1", "Portafolio: https://ejemplo.my.canva.site", "Nombre"];
+  const m = R.modeloDesdePDF({ texto: tx.join("\n"), lineas: tx });
+  caso("cv-por-cv", "referencias, teléfonos, idiomas, enlaces y el nombre no se vuelven puestos", m.exps.map(x => x.titulo), ["Mesero | Restaurante Ejemplo | Enero 2024 - Diciembre 2024"]); }
+{ const perf = l => R.modeloDesdePDF({ texto: ["Nombre Prueba", l, "EXPERIENCIA", "Mesero"].join("\n"), lineas: ["Nombre Prueba", l, "EXPERIENCIA", "Mesero"] }).perfil;
+  caso("cv-por-cv", "un renglón con CURP o dirección no es perfil", perf("Curp: XAXX010101HQRXXX09 Sm 307 Mz 91 Lt 15 Licenciatura en Negocios y Mercadotecnia en la Universidad Tecnológica de Cancún desde 2024"), "");
+  caso("cv-por-cv", "una actividad «Lugar: …» no es perfil", perf("Hotel Ejemplo: prácticas en el área fría, preparación de ensaladas, entradas y postres para el buffet del restaurante principal todos los días"), "");
+  caso("cv-por-cv", "un perfil de verdad sí se reconoce", perf("Estudiante de Gastronomía con experiencia en cocina caliente y fría, responsable y con buena disposición para aprender nuevas técnicas en hoteles de Cancún").length > 0, true); }
+
 /* ---------- Resumen ---------- */
 fallas.forEach(f => console.log(f));
 console.log(`\n${mal ? "❌" : "✅"} ${ok} de ${ok + mal} pruebas pasaron${mal ? `; ${mal} fallaron` : ""}.`);

@@ -183,6 +183,15 @@ Se pasaron por «Revisar mi CV» 3 CV de egresados que sí consiguieron empleo y
   - «Autoestudio», «Enlace con…», «postural», «vitae», «min» y marcas de flyers.
   - Nuevo: «Integrate» → «Intégrate».
 
+## Revisión CV por CV (22-12-2026) — punto 1, aprobado por Javier
+Se revisó, en los 32 CV reales, cada sección, fecha, experiencia e idioma que lee Carlos.
+- 🔴 Fechas que no leía (contaba 0 o pocos meses de experiencia): «05-09-2021 a 07-08-2025», «Abril/2024 – Octubre/2025», «7 de enero del 2025 al 26 de noviembre de 2026», «Abril 2025, Actualidad», «(2026) (ENERO - JUNIO)», «Mayo 2026 - Noviembre» (sin año final), «2025- 2026». «2024-2024» cuenta como poco tiempo, sin inflar.
+- 🔴 Estudios contados como experiencia cuando el diseño dejaba la escuela bajo otro título: fuera de Experiencia, un renglón de escuela es de estudios.
+- 🟡 Ya no se vuelven «puestos»: referencias («Jefe inmediato»), teléfonos, enlaces, renglones de idioma y el nombre de la persona.
+- 🟡 El perfil sin título debe sonar a perfil: no toma renglones con CURP, dirección o «Lugar: actividad».
+- Idiomas: sin fallas (ningún CV se quedó sin el idioma que sí escribió).
+- Pruebas: 16 casos con datos inventados. (p7 vacante falló una vez porque LibreOffice no convirtió el Word en el entorno de pruebas; repetido, pasa con 95.)
+
 ## Pendientes
 - Faltan los nombres oficiales de algunos TSU (Contaduría y TI) en `CV_CONFIG.tsu`: no se inventan; hay que tomarlos de la UT.
 - Carteles de vacantes (Outlook): cuando estén, sumar sus requisitos al banco de equivalencias.
