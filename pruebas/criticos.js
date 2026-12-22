@@ -267,6 +267,12 @@ async function prueba(nombre, fn) {
     return { ok: n < 70 && /Ya puedes postularte/.test(m) && /vacante te quieres postular/.test(m) && !(await p.locator("#cvCtl button", { hasText: "Ya revisé mi CV" }).count()), nota: `${n} puntos` };
   });
 
+  await prueba("Candado: CV con CURP no deja postularse, dice cuál dato quitar y no ofrece «Ya revisé»", async () => {
+    await sube(path.join(__dirname, "archivos", "cv_sensibles.docx"));
+    const m = (await msgs()).slice(-900);
+    return { ok: /Para postularte solo te falta/.test(m) && /XAXX010101MQRXXX01/.test(m) && !/vacante te quieres postular/.test(m) && !(await p.locator("#cvCtl button", { hasText: "Ya revisé mi CV" }).count()), nota: (m.match(/Quitar[^.]*\./) || [""])[0].slice(0, 120) };
+  });
+
   await b.close();
   let malas = 0;
   for (const [ok, n, nota, e] of res) { if (!ok) malas++; console.log(`${ok ? "✓" : "✗"} ${n}${nota ? "\n     " + nota : ""}${e ? "\n     errores JS: " + e : ""}`); }

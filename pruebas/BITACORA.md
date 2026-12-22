@@ -183,12 +183,13 @@ Se pasaron por «Revisar mi CV» 3 CV de egresados que sí consiguieron empleo y
   - «Autoestudio», «Enlace con…», «postural», «vitae», «min» y marcas de flyers.
   - Nuevo: «Integrate» → «Intégrate».
 
-## Candado de postulación: solo ortografía (22-12-2026) — decisión de Javier
+## Candado de postulación: ortografía y datos sensibles (22-12-2026) — decisión de Javier
 Dos casos de éxito contratados por la Bolsa de Trabajo (59 y 61 puntos) no habrían podido postularse con el candado de 70. Nuevo criterio:
 - 🔒 **Solo las faltas de ortografía bloquean «Postularme»**, y Carlos dice cuáles son («recepcion» → «recepción»), hasta 20.
 - ✅ Botón «Ya revisé mi CV y no tiene faltas de ortografía» por si Carlos se equivoca. Vale solo para esas faltas: si sube otro CV con faltas distintas, se vuelve a pedir.
-- 💡 Los 70 puntos, el lenguaje informal, los datos sensibles y el contacto pasan a **recomendación** antes del botón.
-- Pruebas: 2 recorridos críticos nuevos (cv_faltas.docx y cv_flojo.docx, datos inventados).
+- 🔒 **Los datos personales sensibles (CURP, RFC, NSS, dirección completa) también bloquean**, sin botón de confirmación: Carlos dice cuál quitar.
+- 💡 Los 70 puntos, el lenguaje informal y el contacto pasan a **recomendación** antes del botón.
+- Pruebas: 3 recorridos críticos nuevos (cv_faltas.docx, cv_flojo.docx y cv_sensibles.docx, datos inventados).
 
 ## Revisión CV por CV (22-12-2026) — punto 1, aprobado por Javier
 Se revisó, en los 32 CV reales, cada sección, fecha, experiencia e idioma que lee Carlos.
