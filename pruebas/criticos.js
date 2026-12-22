@@ -252,6 +252,21 @@ async function prueba(nombre, fn) {
     return { ok: /puesto afín a tu carrera/.test(si) && !/puesto afín a tu carrera/.test(no), nota: (si.match(/🎓[^\n]{0,120}/) || [""])[0] };
   });
 
+  // Candado de postulación (22-12-2026): solo la ortografía bloquea; lo demás es recomendación
+  await prueba("Candado: CV con faltas de ortografía muestra cuáles y se desbloquea con «Ya revisé mi CV»", async () => {
+    await sube(path.join(__dirname, "archivos", "cv_faltas.docx"));
+    const m1 = await msgs(), b = p.locator("#cvCtl button", { hasText: "Ya revisé mi CV" });
+    const hay = await b.count(); if (hay) { await b.first().click(); await W(3000); }
+    const m2 = (await msgs()).slice(-700);
+    return { ok: /«recepcion» → «recepción»/.test(m1) && /«atencion» → «atención»/.test(m1) && hay === 1 && /error mío/.test(m2) && /vacante te quieres postular/.test(m2),
+      nota: `botón: ${hay} · ${(m2.match(/Ya puedes postularte[^.]*\./) || ["sin aviso"])[0]}` };
+  });
+  await prueba("Candado: CV con menos de 70 y sin faltas puede postularse con recomendación", async () => {
+    await sube(path.join(__dirname, "archivos", "cv_flojo.docx"));
+    const m = (await msgs()).slice(-900), n = +((await p.$eval(".cv-score b, .cv-qa b", x => x.innerText).catch(() => "")).match(/\d+/) || [0])[0];
+    return { ok: n < 70 && /Ya puedes postularte/.test(m) && /vacante te quieres postular/.test(m) && !(await p.locator("#cvCtl button", { hasText: "Ya revisé mi CV" }).count()), nota: `${n} puntos` };
+  });
+
   await b.close();
   let malas = 0;
   for (const [ok, n, nota, e] of res) { if (!ok) malas++; console.log(`${ok ? "✓" : "✗"} ${n}${nota ? "\n     " + nota : ""}${e ? "\n     errores JS: " + e : ""}`); }

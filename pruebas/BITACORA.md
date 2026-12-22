@@ -183,6 +183,13 @@ Se pasaron por «Revisar mi CV» 3 CV de egresados que sí consiguieron empleo y
   - «Autoestudio», «Enlace con…», «postural», «vitae», «min» y marcas de flyers.
   - Nuevo: «Integrate» → «Intégrate».
 
+## Candado de postulación: solo ortografía (22-12-2026) — decisión de Javier
+Dos casos de éxito contratados por la Bolsa de Trabajo (59 y 61 puntos) no habrían podido postularse con el candado de 70. Nuevo criterio:
+- 🔒 **Solo las faltas de ortografía bloquean «Postularme»**, y Carlos dice cuáles son («recepcion» → «recepción»), hasta 20.
+- ✅ Botón «Ya revisé mi CV y no tiene faltas de ortografía» por si Carlos se equivoca. Vale solo para esas faltas: si sube otro CV con faltas distintas, se vuelve a pedir.
+- 💡 Los 70 puntos, el lenguaje informal, los datos sensibles y el contacto pasan a **recomendación** antes del botón.
+- Pruebas: 2 recorridos críticos nuevos (cv_faltas.docx y cv_flojo.docx, datos inventados).
+
 ## Revisión CV por CV (22-12-2026) — punto 1, aprobado por Javier
 Se revisó, en los 32 CV reales, cada sección, fecha, experiencia e idioma que lee Carlos.
 - 🔴 Fechas que no leía (contaba 0 o pocos meses de experiencia): «05-09-2021 a 07-08-2025», «Abril/2024 – Octubre/2025», «7 de enero del 2025 al 26 de noviembre de 2026», «Abril 2025, Actualidad», «(2026) (ENERO - JUNIO)», «Mayo 2026 - Noviembre» (sin año final), «2025- 2026». «2024-2024» cuenta como poco tiempo, sin inflar.

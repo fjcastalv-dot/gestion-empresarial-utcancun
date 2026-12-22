@@ -1951,7 +1951,8 @@ STEPS.b8_preview = { bloque: "Tu CV", run() {
     if (s) { S.cv.skills.push(s.dataset.addSkill); S.flash = `Listo, agregué «${e(s.dataset.addSkill)}» a tus habilidades. ✅`; S.flashMood = "feliz"; ultimo = ""; pintar(); }
     if (ev.target.closest("[data-acentos]")) { corregirTodo(); if (!S.cv.perfilEditado) S.cv.perfil = perfilAuto(); S.flash = "¡Listo! Corregí los acentos en todo tu CV. ✨"; S.flashMood = "fiesta"; ultimo = ""; pintar(); }
   });
-  if (q.score < MIN_POSTULAR || q.faltas.length || q.sensibles.length || (q.informal || []).length) bot(`Puedes descargarlo cuando quieras. Solo te cuento: para postularte desde aquí tu CV necesita <b>al menos ${MIN_POSTULAR} puntos</b>, sin faltas de ortografía, lenguaje informal ni datos personales sensibles. Con los «Corregir» de arriba lo logras rápido. 😉`, "", "guino");
+  if (q.faltas.length && !ortoConfirmada(q)) bot(`Puedes descargarlo cuando quieras. Solo te cuento: para postularte desde aquí tu CV no debe tener <b>faltas de ortografía</b>. Con el botón «Corregir» de arriba lo arreglas en un clic. 😉`, "", "guino");
+  else if (q.score < MIN_POSTULAR) bot(`Ya puedes postularte. Te recomiendo llegar a <b>${MIN_POSTULAR} puntos</b> o más con los «Corregir» de arriba: así compites mejor. 😉`, "", "guino");
   if (v && v.deEntrada) bot(valoranHTML(v));
   if (v && reqsDe(v).length) { autoReqs(); bot(matchHTML(R.matchVacante(v, { texto: DX.textoPlano(S.cv, v), respuestas: S.req, modelo: { blandas: S.cv.blandas || [] } }))); }
   const ap = aprendiste(); if (ap) bloque(ap);
@@ -2114,7 +2115,9 @@ STEPS.rev_res = { bloque: "Resultado", run() {
   const ap = aprendiste(); if (ap) bloque(ap);
   if (!S.final && listoParaPostular(r).ok) {
     // Revisión de un CV que ya cumple: puede postularse sin rehacerlo
-    bot(`¡Tu CV ya cumple lo necesario para postularte, ${nom()}! 🙌 Si quieres, todavía puedes mejorarlo con los consejos de arriba.`, "", "fiesta");
+    const chk = listoParaPostular(r);
+    if (chk.avisos.length) bot(`Ya puedes postularte, ${nom()}. Antes te recomiendo atender los consejos de arriba: con ellos tu CV compite mejor. 💡`, "", "piensa");
+    else bot(`¡Tu CV ya cumple lo necesario para postularte, ${nom()}! 🙌 Si quieres, todavía puedes mejorarlo con los consejos de arriba.`, "", "fiesta");
     if (v) postularUI(v);
     else { bot("¿A qué vacante te quieres postular?"); if (!tarjetasVacantes(x => { S.vacId = idDe(x); S.eco = x.puesto; go("post"); })) bot("Por ahora no hay vacantes activas. Únete al canal de WhatsApp de Bolsa de Trabajo para enterarte primero."); ctl.appendChild(navegacion()); }
     const ex = document.createElement("div"); ex.className = "cv-nav";
@@ -2129,10 +2132,16 @@ STEPS.rev_res = { bloque: "Resultado", run() {
     botones([[S.revCarlos ? "Corregir solo lo necesario" : "Mejorarlo con Carlos paso a paso", "crear", "", "✍️"], ["Subir otro archivo", "otro", "", "📄"]].map(x => [x[3] + " " + x[0], x[1]]), o => {
       if (o === "crear") mejorarConCarlos(v); else go("rev_pdf");
     }, { col: true });
+    if (listoParaPostular(r).ortografia) { bot(`Para postularte solo te falta ${listoParaPostular(r).motivos[0].charAt(0).toLowerCase() + listoParaPostular(r).motivos[0].slice(1)}Si alguna palabra en realidad está bien escrita, revisa tu CV y confírmamelo:`, "", "guino"); ctl.appendChild(botonOrtoOk(r, () => {
+      if (v) return postularUI(v);
+      bot("Ya puedes postularte. ¿A qué vacante te quieres postular?");
+      if (!tarjetasVacantes(x => { S.vacId = idDe(x); S.eco = x.puesto; go("post"); })) bot("Por ahora no hay vacantes activas. Únete al canal de WhatsApp de Bolsa de Trabajo para enterarte primero.");
+      ctl.appendChild(navegacion());
+    })); }
     ctl.appendChild(navegacion());
     return;
   }
-  if (listoParaPostular(r).ok && r.score >= 75) { bot(`¡Tu CV quedó muy bien, ${nom()}! 🙌 Ya estás listo(a) para postularte.`, "", "fiesta"); if (vez("confetiFinal")) setTimeout(confeti, 600); }
+  if (listoParaPostular(r).ok && !listoParaPostular(r).avisos.length && r.score >= 75) { bot(`¡Tu CV quedó muy bien, ${nom()}! 🙌 Ya estás listo(a) para postularte.`, "", "fiesta"); if (vez("confetiFinal")) setTimeout(confeti, 600); }
   if (v || !listoParaPostular(r).ok) return postularUI(v || { puesto: "una vacante", empresa: "" });
   bot("¿A qué vacante te quieres postular?");
   if (!tarjetasVacantes(x => { S.vacId = idDe(x); S.eco = x.puesto; go("post"); })) bot("Por ahora no hay vacantes activas. Únete al canal de WhatsApp de Bolsa de Trabajo para enterarte primero.");
@@ -2141,31 +2150,50 @@ STEPS.rev_res = { bloque: "Resultado", run() {
 } };
 
 /* ---- Postulación (reutiliza postularHref de js/app.js) ---- */
-/* Candado amable: para postularse el CV necesita 70 puntos o más, sin faltas de ortografía, lenguaje informal ni datos graves */
+/* Candado: solo las faltas de ortografía bloquean «Postularme» (decisión de Bolsa de Trabajo, 22-12-2026).
+   Los 70 puntos, el lenguaje informal, los datos sensibles y el contacto son recomendaciones: un CV con detalles
+   también consigue empleo (casos de éxito por bolsa). Si Carlos se equivoca con una palabra, el estudiante
+   confirma «Ya revisé mi CV…» y se desbloquea para ESAS faltas; si sube otro CV con faltas distintas, vuelve a pedirse. */
 const MIN_POSTULAR = 70;
+const firmaFaltas = r => (r.faltas || []).map(a => norm(a.mal)).sort().join("|");
+const ortoConfirmada = r => !!(r && (r.faltas || []).length && S.ortoOk === firmaFaltas(r));
 function listoParaPostular(r) {
-  if (!r) return { ok: false, sinRevision: true, motivos: [] };
-  const m = [];
-  if (r.score < MIN_POSTULAR) m.push(`Llegar a <b>${MIN_POSTULAR} puntos</b> (hoy tienes ${r.score}).`);
-  if ((r.informal || []).length) m.push(`Cambiar el lenguaje informal: ${R.informalMsg(r.informal)}`);
-  if ((r.faltas || []).length) m.push(`Corregir ${r.faltas.length === 1 ? "1 palabra" : r.faltas.length + " palabras"} sin acento: ${r.faltas.slice(0, 3).map(a => `«${e(a.mal)}» → «${e(a.bien)}»`).join(", ")}.`);
-  if ((r.sensibles || []).length) m.push(`Quitar ${r.sensibles.length === 1 ? "un dato personal" : "datos personales"} que no van en el CV (${r.sensibles.map(x => x.tipo === "dirección" ? "tu dirección" : e(x.texto)).join(", ")}).`);
-  r.mejoras.filter(x => x.danger && x.zona === "contacto").forEach(x => m.push(e(x.msg)));
-  return { ok: !m.length, motivos: m };
+  if (!r) return { ok: false, sinRevision: true, motivos: [], avisos: [] };
+  const m = [], av = [], f = r.faltas || [];
+  if (f.length && !ortoConfirmada(r)) m.push(`Corregir ${f.length === 1 ? "esta falta de ortografía" : `estas ${f.length} faltas de ortografía`}:<ul>${f.slice(0, 20).map(a => `<li>«${e(a.mal)}» → «${e(a.bien)}»</li>`).join("")}</ul>${f.length > 20 ? `<p class="cv-note">…y ${f.length - 20} más.</p>` : ""}`);
+  if (r.score < MIN_POSTULAR) av.push(`Subir tu calificación a <b>${MIN_POSTULAR} puntos</b> o más (hoy tienes ${r.score}).`);
+  if ((r.informal || []).length) av.push(`Cambiar el lenguaje informal: ${R.informalMsg(r.informal)}`);
+  if ((r.sensibles || []).length) av.push(`Quitar ${r.sensibles.length === 1 ? "un dato personal" : "datos personales"} que no van en el CV (${r.sensibles.map(x => x.tipo === "dirección" ? "tu dirección" : e(x.texto)).join(", ")}).`);
+  r.mejoras.filter(x => x.danger && x.zona === "contacto").forEach(x => av.push(e(x.msg)));
+  return { ok: !m.length, motivos: m, avisos: av, ortografia: m.length > 0 };
+}
+/* Botón para cuando Carlos marcó como falta una palabra que está bien escrita */
+function botonOrtoOk(r, luego) {
+  const b = document.createElement("button"); b.type = "button"; b.className = "btn btn-ghost cv-big"; b.style.justifySelf = "start";
+  b.textContent = "✅ Ya revisé mi CV y no tiene faltas de ortografía";
+  b.addEventListener("click", () => {
+    S.ortoOk = firmaFaltas(r); S.ortoOkPalabras = (r.faltas || []).map(a => a.mal); guardar();
+    ctl.innerHTML = "";
+    bot("¡Gracias por revisarlo! 🙏 Si marqué una palabra que está bien escrita, fue un error mío.", "", "feliz");
+    luego();
+  });
+  return b;
 }
 function postularUI(v) {
   const chk = listoParaPostular(S.res);
   if (!chk.ok) {
     if (chk.sinRevision) bot(`Antes de postularte, déjame darle una última revisada a tu CV, ${nom()}. 🔍 Súbelo en PDF o Word y enseguida te digo si está listo.`, "", "guino");
     else {
-      bot(`¡Ya casi, ${nom()}! 💪 Antes de postularte a <b>${e(v.puesto)}</b>, vamos a dejar tu CV listo. Las empresas reciben muchos CV, y no quiero que el tuyo se quede fuera por ${chk.motivos.length === 1 ? "un detalle que se arregla rápido" : "detalles que se arreglan rápido"}.`, "", "piensa");
-      bot(`Para desbloquear «Postularme» solo falta:<ul>${chk.motivos.map(x => `<li>${x}</li>`).join("")}</ul>Cuando lo corrijas, súbelo de nuevo y te dejo postularte. ¡Tú puedes! 🙌`, "", "guino");
+      bot(`¡Ya casi, ${nom()}! 💪 Antes de postularte a <b>${e(v.puesto)}</b>, hay que corregir la ortografía: una falta es lo primero que nota un reclutador.`, "", "piensa");
+      bot(`Para desbloquear «Postularme» solo falta ${chk.motivos[0].charAt(0).toLowerCase() + chk.motivos[0].slice(1)}Cuando lo corrijas, súbelo de nuevo y te dejo postularte. Si alguna palabra en realidad está bien escrita, revisa tu CV y confírmamelo abajo.`, "", "guino");
     }
+    if (chk.ortografia) ctl.appendChild(botonOrtoOk(S.res, () => postularUI(v)));
     const ops = [...(S.cv.nombreCompleto && S.terminado ? [["✍️ Corregir mi CV con Carlos", "editar"]] : []), ["📄 Subir mi CV corregido", "subir"]];
     botones(ops, o => { if (o === "editar") { S.final = false; S.editando = ""; go("b8_preview"); } else { S.final = true; go("rev_pdf"); } }, { col: true });
     ctl.appendChild(navegacion());
     return;
   }
+  if (chk.avisos.length) bot(`Ya puedes postularte. 💡 Te recomiendo antes, para que tu CV no se quede fuera en una postulación sin recomendación:<ul>${chk.avisos.map(x => `<li>${x}</li>`).join("")}</ul>`, "", "piensa");
   bot(`¿Listo(a) para dar el siguiente paso? ¡Postúlate a la vacante de <b>${e(v.puesto)}</b> en <b>${e(v.empresa)}</b>! 🚀`, "", "fiesta");
   const d = document.createElement("div"); d.style.display = "grid"; d.style.gap = "10px";
   d.innerHTML = `<p class="cv-note">📎 Importante: al abrirse tu correo, <b>adjunta tu CV en PDF</b> antes de enviarlo.</p>
